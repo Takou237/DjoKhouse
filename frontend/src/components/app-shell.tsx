@@ -14,6 +14,7 @@ import {
   FileClock,
   FileSignature,
   FolderKanban,
+  Landmark,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -169,6 +170,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       label: t("nav.attendance"),
       icon: Clock,
       show: true,
+    },
+    {
+      href: `/${locale}/land-registry`,
+      label: t("nav.landRegistry"),
+      icon: Landmark,
+      show:
+        hasPermission("land_registry.view") ||
+        hasPermission("properties.view") ||
+        hasPermission("properties.view_assigned"),
     },
     {
       href: `/${locale}/treasury`,

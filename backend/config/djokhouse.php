@@ -35,5 +35,6 @@ return [
         'event' => 'DJK-EVT',
         'prospect' => 'DJK-PRO',
         'report' => 'DJK-RPT',
+        'land_dossier' => 'DJK-FON',
     ],
 ];

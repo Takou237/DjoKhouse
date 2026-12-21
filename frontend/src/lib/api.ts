@@ -1298,3 +1298,58 @@ export interface AttendanceTeamResponse {
     total_hours: number;
   };
 }
+
+export type LandLegalStatus =
+  | "tf_established"
+  | "subdivision_in_progress"
+  | "registration_in_progress"
+  | "abandonment_cert"
+  | "sale_convention";
+
+export type LandDevelopmentStage =
+  | "acquisition"
+  | "subdivision_study"
+  | "demarcation_vrd"
+  | "marketing"
+  | "notarial_closing"
+  | "delivered";
+
+export type LandNotaryStep =
+  | "technical_file"
+  | "urbanism_cert"
+  | "sale_deed"
+  | "dgi_registration"
+  | "mutation_tf"
+  | "title_withdrawn";
+
+export interface LandDossierItem {
+  id: number;
+  reference: string;
+  property_id: number | null;
+  property: {
+    id: number;
+    reference: string;
+    name: string;
+    city: string | null;
+    neighborhood: string | null;
+    status: string;
+  } | null;
+  title: string;
+  land_title_number: string | null;
+  lot_number: string | null;
+  conservation_office: string | null;
+  area_sqm: number | null;
+  legal_status: LandLegalStatus;
+  development_stage: LandDevelopmentStage;
+  notary_name: string | null;
+  notary_phone: string | null;
+  notary_step: LandNotaryStep;
+  encumbrances: string | null;
+  acquisition_price_xaf: number;
+  notes: string | null;
+  creator_name: string | null;
+  archive_reason: string | null;
+  deleted_at: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
