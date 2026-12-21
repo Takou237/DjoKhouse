@@ -2,11 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\AuditLogController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\UserController;
 use App\Support\DoualaTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::prefix('v1')->group(function (): void {
+    // Santé de l'API (public)
     Route::get('/health', function () {
         return response()->json([
             'status' => 'ok',
@@ -19,7 +25,61 @@ Route::prefix('v1')->group(function (): void {
         ]);
     })->name('api.v1.health');
 
-    Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-        return $request->user();
-    })->name('api.v1.user');
+    // Téléchargement sécurisé par URL signée temporaire (disque privé local)
+    Route::get('/files/download', function (Request $request) {
+        $disk = (string) $request->query('disk', 'local');
+        $path = base64_decode((string) $request->query('path', ''), true);
+
+        abort_if($path === false || $path === '' || str_contains($path, '..'), 404);
+        abort_unless(Storage::disk($disk)->exists($path), 404);
+
+        return Storage::disk($disk)->download($path);
+    })->middleware('signed')->name('api.v1.files.download');
+
+    // Authentification (rate-limited)
+    Route::prefix('auth')->group(function (): void {
+        Route::post('/login', [AuthController::class, 'login'])
+            ->middleware('throttle:10,1')
+            ->name('api.v1.auth.login');
+
+        Route::middleware('auth:sanctum')->group(function (): void {
+            Route::get('/me', [AuthController::class, 'me'])->name('api.v1.auth.me');
+            Route::post('/logout', [AuthController::class, 'logout'])->name('api.v1.auth.logout');
+            Route::patch('/locale', [AuthController::class, 'updateLocale'])->name('api.v1.auth.locale');
+
+            // Setup & Challenge 2FA (accessibles avant validation complète de la session)
+            Route::post('/2fa/setup', [AuthController::class, 'setupTwoFactor'])->name('api.v1.auth.2fa.setup');
+            Route::post('/2fa/confirm', [AuthController::class, 'confirmTwoFactor'])
+                ->middleware('throttle:10,1')
+                ->name('api.v1.auth.2fa.confirm');
+            Route::post('/2fa/challenge', [AuthController::class, 'challengeTwoFactor'])
+                ->middleware('throttle:10,1')
+                ->name('api.v1.auth.2fa.challenge');
+
+            // Actions compte protégées par 2FA
+            Route::middleware('two_factor')->group(function (): void {
+                Route::post('/2fa/disable', [AuthController::class, 'disableTwoFactor'])->name('api.v1.auth.2fa.disable');
+                Route::patch('/password', [AuthController::class, 'updatePassword'])->name('api.v1.auth.password');
+            });
+        });
+    });
+
+    // Routes métier protégées (Auth + 2FA vérifiée si applicable/obligatoire)
+    Route::middleware(['auth:sanctum', 'two_factor'])->group(function (): void {
+        // Utilisateurs (CRUD + archivage logique + restauration + reset 2FA)
+        Route::get('/users', [UserController::class, 'index'])->name('api.v1.users.index');
+        Route::post('/users', [UserController::class, 'store'])->name('api.v1.users.store');
+        Route::get('/users/{id}', [UserController::class, 'show'])->whereNumber('id')->name('api.v1.users.show');
+        Route::patch('/users/{id}', [UserController::class, 'update'])->whereNumber('id')->name('api.v1.users.update');
+        Route::delete('/users/{id}', [UserController::class, 'destroy'])->whereNumber('id')->name('api.v1.users.destroy');
+        Route::post('/users/{id}/restore', [UserController::class, 'restore'])->whereNumber('id')->name('api.v1.users.restore');
+        Route::post('/users/{id}/reset-2fa', [UserController::class, 'resetTwoFactor'])->whereNumber('id')->name('api.v1.users.reset-2fa');
+
+        // Rôles & Permissions RBAC
+        Route::get('/roles', [RoleController::class, 'index'])->name('api.v1.roles.index');
+        Route::put('/roles/{role}/permissions', [RoleController::class, 'syncPermissions'])->name('api.v1.roles.sync-permissions');
+
+        // Journal d'audit (lecture seule stricte)
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('api.v1.audit-logs.index');
+    });
 });

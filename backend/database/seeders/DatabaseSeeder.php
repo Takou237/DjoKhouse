@@ -1,23 +1,38 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Support\RolesAndPermissions;
 use Illuminate\Database\Seeder;
 
-class DatabaseSeeder extends Seeder
+final class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(RolesAndPermissionsSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Compte DG / Super-Admin de démonstration uniquement hors production
+        if (! app()->environment('production')) {
+            $email = (string) env('DJK_SEED_DG_EMAIL', 'dg@djokhouse.cm');
+            $password = (string) env('DJK_SEED_DG_PASSWORD', 'DjoKhouse@2026!');
+
+            $dg = User::query()->firstOrCreate(
+                ['email' => $email],
+                [
+                    'name' => 'Direction Générale DjoKhouse',
+                    'phone' => '+237690000000',
+                    'job_title' => 'Directeur Général',
+                    'locale' => 'fr',
+                    'is_active' => true,
+                    'password' => $password,
+                    'email_verified_at' => now(),
+                ],
+            );
+
+            $dg->syncRoles([RolesAndPermissions::ROLE_DG]);
+        }
     }
 }

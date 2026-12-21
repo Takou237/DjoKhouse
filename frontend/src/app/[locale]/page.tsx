@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   Building2,
@@ -86,6 +87,12 @@ export default async function HomePage({
           <div className="flex flex-wrap items-center gap-3">
             <ApiStatusBadge />
             <LocaleSwitcher />
+            <Link
+              href={`/${safeLocale}/login`}
+              className="rounded-lg bg-djk-green px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-djk-green/90"
+            >
+              {t("common.signIn")}
+            </Link>
           </div>
         </div>
       </header>

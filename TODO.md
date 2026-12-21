@@ -126,7 +126,7 @@
 ### 4.4 Socle Frontend (Next.js)
 - [x] Initialiser Next.js (App Router) + TypeScript strict + Tailwind CSS + thème DjoKhouse (couleurs & typographie).
 - [x] Installer et configurer `lucide-react`, `TanStack Query`, `TanStack Table`, `React Hook Form`, `Zod`, `Recharts`, `next-intl` (locales `fr` et `en`) + `clsx` / `tailwind-merge`.
-- [ ] Construire le layout principal responsive (sidebar collapsible desktop, drawer mobile 375px+, topbar avec recherche rapide, sélecteur langue FR/EN, notifications, profil/déconnexion).
+- [x] Construire le layout principal responsive (`AppShell` : sidebar desktop, drawer mobile 375px+, topbar avec sélecteur langue FR/EN, profil/déconnexion — recherche rapide & notifications à ajouter en Phase 2).
 - [x] Mettre en place le client HTTP API typé (`src/lib/api.ts`, credentials Sanctum SPA cookies, `ApiError`, `/health`).
 - [ ] Créer des composants réutilisables clés : `DataTable` serveur (filtres, tri, pagination, export), `MoneyDisplay` / `MoneyInput` (FCFA entier), `DateDisplay` (`Africa/Douala`), `FileUploader` privé (progression + preview), `ConfirmArchiveModal` (motif obligatoire Soft Delete), `StatusBadge`.
 
@@ -145,24 +145,24 @@
 
 ### 5.1 Authentification, 2FA, RBAC, Audit & Socle métier (Semaines 1–2)
 **Backend**
-- [ ] Migrations `users` (langue `fr/en`, statut actif, `two_factor_secret` chiffré, `two_factor_recovery_codes` chiffrés, `two_factor_confirmed_at`, `last_login_at`, soft delete), `roles`, `permissions` (Spatie).
-- [ ] Seeder des **7 rôles** internes (`dg_super_admin`, `admin_systeme`, `comptable`, `gestionnaire_immo`, `chef_projet`, `commercial`, `assistant_admin`) et de toutes les permissions atomiques conformes à la **Table 1** (p. 7).
-- [ ] Auth complète : login/logout, politique complexité mot de passe (`Argon2id` ou `bcrypt`), reset mot de passe, expiration session inactive, *rate limiting* & verrouillage temporaire après échecs.
-- [ ] **2FA TOTP** complet : génération secret + QR code, vérification/activation, codes de secours à usage unique (consommables), obligation forcée via middleware pour `dg_super_admin`, `admin_systeme`, `comptable` (et optionnel activable pour tous).
-- [ ] **Journal d'audit immuable (append-only)** :
-  - [ ] Configurer `audit_logs` / Spatie Activitylog (avant/après JSON, auteur, rôle, IP, user-agent, horodatage UTC, action).
-  - [ ] Logger automatiquement : créations, modifications, archivages, restaurations, validations, rejets, téléchargements de pièces sensibles, connexions, échecs de connexion, déconnexions.
-  - [ ] Bloquer strictement `UPDATE` et `DELETE` sur `audit_logs` (au niveau modèle Eloquent + trigger/droits PostgreSQL).
-- [ ] **Soft Delete global (`RG-04`)** : trait `Archivable` imposant `archive_reason`, `archived_by`, `deleted_at`, interdiction de `forceDelete` en API, endpoint de restauration réservé à la DG.
-- [ ] **Service de numérotation séquentielle (`RG-01`)** : table `number_sequences` avec verrouillage pessimiste (`lockForUpdate`) pour garantir l'unicité sans collision (`DJK-BIEN-2026-0001`, etc.).
-- [ ] **Service stockage documentaire privé** : upload vérifié (MIME réel, taille max, renommage UUID), compression auto images (WebP/JPEG), stockage S3/MinIO privé, endpoint de téléchargement/visualisation via **URL signée temporaire** après contrôle RBAC + log audit.
-- [ ] CRUD Utilisateurs, Rôles & Permissions (réservé DG / Admin Système) + endpoint `/audit-logs` en lecture seule avec filtres avancés.
-- [ ] Tests : 2FA obligatoire, rate limiting, `403` sur permissions refusées, immutabilité audit, archivage/restauration, unicité séquences concurrentes.
+- [x] Migrations `users` (langue `fr/en`, statut actif, `two_factor_secret` chiffré, `two_factor_recovery_codes` chiffrés, `two_factor_confirmed_at`, `last_login_at`, `locked_until`, soft delete), `roles`, `permissions` (Spatie v8.6).
+- [x] Seeder des **7 rôles** internes (`dg_super_admin`, `admin_systeme`, `comptable`, `gestionnaire_immo`, `chef_projet`, `commercial`, `assistant_admin`) et de toutes les permissions atomiques conformes à la **Table 1** (p. 7).
+- [x] Auth complète : login/logout, politique complexité mot de passe (`min 10`, maj/min/chiffre/symbole), *rate limiting* & verrouillage temporaire après 5 échecs (`423`). *(Reset mot de passe par e-mail à raccorder au SMTP en Phase 2.)*
+- [x] **2FA TOTP** complet : génération secret + QR code SVG, vérification/activation, 8 codes de secours à usage unique (SHA-256), obligation forcée via middleware `EnsureTwoFactorVerified` pour `dg_super_admin`, `admin_systeme`, `comptable` (et optionnel activable pour tous).
+- [x] **Journal d'audit immuable (append-only)** :
+  - [x] Configurer `audit_logs` via Spatie Activitylog v4.12 (avant/après JSON, auteur, rôle, IP, user-agent, horodatage UTC, action via `tap()` — zéro `UPDATE`).
+  - [x] Logger automatiquement : connexions, échecs, blocages, déconnexions, 2FA, créations/modifications/archivages/restaurations utilisateurs et rôles. *(Logs téléchargements pièces sensibles à brancher sur les modules métier.)*
+  - [x] Bloquer strictement `UPDATE` et `DELETE` sur `audit_logs` (modèle Eloquent + trigger PostgreSQL `trg_audit_logs_immutable`).
+- [x] **Soft Delete global (`RG-04`)** : trait `Archivable` imposant `archive_reason`, `archived_by`, `deleted_at`, interdiction de `forceDelete`, endpoint de restauration réservé à la DG.
+- [x] **Service de numérotation séquentielle (`RG-01`)** : table `number_sequences` avec verrouillage pessimiste (`lockForUpdate`) (`DJK-BIEN-2026-0001`, etc.).
+- [x] **Service stockage documentaire privé** : `PrivateStorage` (validation MIME réelle, taille max, UUID, URL signée temporaire S3/MinIO ou route signée locale). *(Compression auto images WebP/JPEG via `intervention/image` à brancher en Phase 1.3.)*
+- [x] CRUD Utilisateurs, Rôles & Permissions + endpoint `/api/v1/audit-logs` en lecture seule avec filtres avancés.
+- [x] Tests : 2FA obligatoire, verrouillage 5 échecs, `403` sur permissions refusées, immutabilité audit, archivage/restauration, unicité séquences (`15/15` tests, `74` assertions).
 
 **Frontend**
-- [ ] Écrans : Connexion, Challenge 2FA, Enrollment 2FA obligatoire (QR + codes secours), Mot de passe oublié / réinitialisation, Profil utilisateur (langue, mot de passe, 2FA).
-- [ ] Écrans Admin : Gestion utilisateurs (création, rôles, reset 2FA, désactivation), Gestion rôles & matrice permissions, Consultation Audit Log (filtres date/utilisateur/module/action + diff avant/après JSON).
-- [ ] Garde de navigation & masquage conditionnel UI selon permissions (tout en gardant la sécurité 100 % côté serveur).
+- [x] Écrans : Connexion, Challenge 2FA, Enrollment 2FA obligatoire (QR SVG + clé + 8 codes secours), Dashboard authentifié. *(Mot de passe oublié & Profil utilisateur complet à ajouter avec SMTP.)*
+- [x] Écrans Admin : Gestion utilisateurs (création, rôles, reset 2FA, archivage logique motif obligatoire, restauration), Rôles & Permissions (aperçu matrice), Consultation Audit Log (filtres + modal JSON).
+- [x] Garde de navigation & masquage conditionnel UI selon permissions (`useAuth().hasPermission`).
 
 ### 5.2 Paramétrage DjoKhouse & Bilinguisme FR/EN (Semaine 2–3)
 **Backend**
