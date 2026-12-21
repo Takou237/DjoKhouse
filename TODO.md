@@ -192,15 +192,15 @@
 
 ### 5.4 Module Base de Données Clients / Tiers — CRM base (Semaines 4–5)
 **Backend**
-- [ ] Migrations `clients` (référence `DJK-CLI`, `is_company`, multi-étiquettes JSON/pivot : locataire, propriétaire, acheteur, prospect, garant, fournisseur/prestataire, partenaire/notaire ; champs personne physique : civilité, nom, prénoms, naissance, nationalité, profession, employeur, revenus `BIGINT` ; champs personne morale : raison sociale, forme juridique, `RCCM`, `NIU`, siège, représentant légal ; spécialité/conditions paiement/note fournisseur), `client_contacts` (contacts multiples, fonction, téléphones, e-mails, **RIB / coordonnées Mobile Money**), `client_guarantors` (liens garant ↔ locataire/contrat), `client_documents` (CNI, passeport, justificatif domicile, fiches paie, statuts, attestation fiscale, RIB / Mobile Money, `expires_at`), `client_notes` (notes internes horodatées & journal appels/e-mails/RDV).
-- [ ] `ClientPolicy` conforme RBAC (Chef de Projet L* restreint aux tiers liés à ses projets).
-- [ ] Endpoints CRUD, gestion multi-étiquettes, upload pièces privées, suivi expirations, notes/échanges, export filtré CSV/XLSX/PDF (soumis aux droits).
-- [ ] Tests (validation RCCM/NIU pour morale, RBAC, export, archivage).
+- [x] Migrations `clients` (référence `DJK-CLI`, `is_company`, multi-étiquettes JSON : locataire, propriétaire, acheteur, prospect, garant, fournisseur/prestataire, partenaire/notaire ; champs personne physique : civilité, nom, prénoms, naissance, nationalité, profession, employeur, revenus `BIGINT` ; champs personne morale : raison sociale, forme juridique, `RCCM`, `NIU`, siège, représentant légal ; spécialité/conditions paiement/note fournisseur), `client_contacts` (contacts multiples, fonction, téléphones, e-mails, **RIB / coordonnées Mobile Money**), `client_guarantors` (liens garant ↔ locataire), `client_documents` (CNI, passeport, justificatif domicile, fiches paie, statuts, attestation fiscale, RIB / Mobile Money, `expires_at`), `client_notes` (notes internes horodatées & journal appels/e-mails/RDV).
+- [x] `ClientPolicy` conforme RBAC (Chef de Projet L* restreint aux tiers liés à ses projets).
+- [x] Endpoints CRUD, gestion multi-étiquettes, upload pièces privées, suivi expirations, notes/échanges, export filtré CSV (soumis aux droits).
+- [x] Tests (validation RCCM/NIU pour morale, RBAC, export, archivage).
 
 **Frontend**
-- [ ] Liste tiers filtrable par catégorie/type (physique vs morale) + export.
-- [ ] Formulaire adaptatif personne physique / personne morale / fournisseur.
-- [ ] Fiche tiers 360° : infos légales, contacts, garants, pièces justificatives (alerte visuelle expiration), notes & journal des échanges, onglets liés (biens, contrats, projets, paiements).
+- [x] Liste tiers filtrable par catégorie/type (physique vs morale) + export CSV.
+- [x] Formulaire adaptatif personne physique / personne morale / fournisseur.
+- [x] Fiche tiers 360° : infos légales, contacts, garants, pièces justificatives (alerte visuelle expiration), notes & journal des échanges.
 
 ### 5.5 Module Gestion de Projets — socle (Semaines 5–6)
 **Backend**

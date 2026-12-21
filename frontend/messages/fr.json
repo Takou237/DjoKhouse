@@ -221,5 +221,47 @@
       "diagnostic": "Diagnostic",
       "other": "Autre"
     }
+  },
+  "clients": {
+    "title": "Clients & Tiers",
+    "subtitle": "Locataires, propriétaires, acheteurs, prospects, garants, fournisseurs et partenaires.",
+    "newClient": "Nouveau tiers",
+    "editClient": "Modifier le tiers",
+    "exportCsv": "Exporter CSV",
+    "searchPlaceholder": "Rechercher réf, nom, email, téléphone, RCCM, NIU...",
+    "allCategories": "Toutes catégories",
+    "allTypes": "Physique & Morale",
+    "individual": "Personne physique",
+    "company": "Personne morale",
+    "statsTotal": "Total tiers",
+    "statsIndividuals": "Physiques",
+    "statsCompanies": "Morales",
+    "statsExpiring": "Pièces à renouveler",
+    "empty": "Aucun tiers trouvé.",
+    "categories": {
+      "tenant": "Locataire",
+      "owner": "Propriétaire",
+      "buyer": "Acheteur",
+      "prospect": "Prospect",
+      "guarantor": "Garant",
+      "supplier": "Fournisseur",
+      "partner": "Partenaire"
+    },
+    "docTypes": {
+      "cni": "CNI",
+      "passport": "Passeport",
+      "residence_proof": "Justificatif domicile",
+      "payslip": "Fiche de paie",
+      "bylaws": "Statuts",
+      "tax_clearance": "Attestation fiscale",
+      "rib": "RIB / MoMo",
+      "other": "Autre"
+    },
+    "channels": {
+      "note": "Note interne",
+      "call": "Appel",
+      "email": "E-mail",
+      "meeting": "Rendez-vous"
+    }
   }
 }

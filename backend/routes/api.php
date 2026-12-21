@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
@@ -108,5 +109,21 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/properties/{id}/media', [PropertyController::class, 'uploadMedia'])->name('api.v1.properties.media.upload');
         Route::patch('/properties/{id}/media/reorder', [PropertyController::class, 'reorderMedia'])->name('api.v1.properties.media.reorder');
         Route::delete('/properties/{id}/media/{mediaId}', [PropertyController::class, 'deleteMedia'])->name('api.v1.properties.media.delete');
+
+        // Clients / Tiers CRM (Phase 1.4)
+        Route::get('/clients/export', [ClientController::class, 'exportCsv'])->name('api.v1.clients.export');
+        Route::get('/clients', [ClientController::class, 'index'])->name('api.v1.clients.index');
+        Route::post('/clients', [ClientController::class, 'store'])->name('api.v1.clients.store');
+        Route::get('/clients/{id}', [ClientController::class, 'show'])->name('api.v1.clients.show');
+        Route::put('/clients/{id}', [ClientController::class, 'update'])->name('api.v1.clients.update');
+        Route::post('/clients/{id}/archive', [ClientController::class, 'archive'])->name('api.v1.clients.archive');
+        Route::post('/clients/{id}/restore', [ClientController::class, 'restore'])->name('api.v1.clients.restore');
+        Route::post('/clients/{id}/contacts', [ClientController::class, 'storeContact'])->name('api.v1.clients.contacts.store');
+        Route::delete('/clients/{id}/contacts/{contactId}', [ClientController::class, 'deleteContact'])->name('api.v1.clients.contacts.delete');
+        Route::post('/clients/{id}/guarantors', [ClientController::class, 'attachGuarantor'])->name('api.v1.clients.guarantors.attach');
+        Route::delete('/clients/{id}/guarantors/{guarantorId}', [ClientController::class, 'detachGuarantor'])->name('api.v1.clients.guarantors.detach');
+        Route::post('/clients/{id}/documents', [ClientController::class, 'uploadDocument'])->name('api.v1.clients.documents.upload');
+        Route::delete('/clients/{id}/documents/{documentId}', [ClientController::class, 'deleteDocument'])->name('api.v1.clients.documents.delete');
+        Route::post('/clients/{id}/notes', [ClientController::class, 'storeNote'])->name('api.v1.clients.notes.store');
     });
 });

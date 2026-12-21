@@ -14,6 +14,7 @@ import {
   Moon,
   Settings,
   Sun,
+  UserRound,
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
@@ -76,6 +77,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       label: t("nav.properties"),
       icon: Building2,
       show: hasPermission("properties.view") || hasPermission("properties.view_assigned"),
+    },
+    {
+      href: `/${locale}/clients`,
+      label: t("nav.clients"),
+      icon: UserRound,
+      show: hasPermission("clients.view") || hasPermission("clients.view_assigned"),
     },
     {
       href: `/${locale}/admin/audit-logs`,

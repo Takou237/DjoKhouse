@@ -221,5 +221,47 @@
       "diagnostic": "Diagnostic",
       "other": "Other"
     }
+  },
+  "clients": {
+    "title": "Clients & Parties",
+    "subtitle": "Tenants, owners, buyers, prospects, guarantors, suppliers and partners.",
+    "newClient": "New party",
+    "editClient": "Edit party",
+    "exportCsv": "Export CSV",
+    "searchPlaceholder": "Search ref, name, email, phone, RCCM, NIU...",
+    "allCategories": "All categories",
+    "allTypes": "Individual & Company",
+    "individual": "Individual",
+    "company": "Company",
+    "statsTotal": "Total parties",
+    "statsIndividuals": "Individuals",
+    "statsCompanies": "Companies",
+    "statsExpiring": "Expiring docs",
+    "empty": "No parties found.",
+    "categories": {
+      "tenant": "Tenant",
+      "owner": "Owner",
+      "buyer": "Buyer",
+      "prospect": "Prospect",
+      "guarantor": "Guarantor",
+      "supplier": "Supplier",
+      "partner": "Partner"
+    },
+    "docTypes": {
+      "cni": "ID card",
+      "passport": "Passport",
+      "residence_proof": "Proof of residence",
+      "payslip": "Payslip",
+      "bylaws": "Bylaws",
+      "tax_clearance": "Tax clearance",
+      "rib": "Bank / MoMo",
+      "other": "Other"
+    },
+    "channels": {
+      "note": "Internal note",
+      "call": "Call",
+      "email": "Email",
+      "meeting": "Meeting"
+    }
   }
 }

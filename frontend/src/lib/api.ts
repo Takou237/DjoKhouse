@@ -290,3 +290,131 @@ export async function apiUpload<T>(path: string, formData: FormData): Promise<T>
 
   return response.json() as Promise<T>;
 }
+
+export type ClientCategory =
+  | "tenant"
+  | "owner"
+  | "buyer"
+  | "prospect"
+  | "guarantor"
+  | "supplier"
+  | "partner";
+
+export type ClientDocType =
+  | "cni"
+  | "passport"
+  | "residence_proof"
+  | "payslip"
+  | "bylaws"
+  | "tax_clearance"
+  | "rib"
+  | "other";
+
+export type ClientNoteChannel = "note" | "call" | "email" | "meeting";
+
+export interface ClientContactItem {
+  id: number;
+  full_name: string;
+  job_title: string | null;
+  phone: string | null;
+  secondary_phone: string | null;
+  email: string | null;
+  bank_name: string | null;
+  bank_account: string | null;
+  mobile_money_operator: "mtn" | "orange" | null;
+  mobile_money_number: string | null;
+  is_primary: boolean;
+}
+
+export interface ClientDocumentItem {
+  id: number;
+  doc_type: ClientDocType;
+  title: string | null;
+  original_name: string;
+  mime_type: string;
+  size_bytes: number;
+  expires_at: string | null;
+  is_expired: boolean;
+  is_expiring_soon: boolean;
+  url: string;
+  uploaded_by: string | null;
+  created_at: string | null;
+}
+
+export interface ClientNoteItem {
+  id: number;
+  channel: ClientNoteChannel;
+  content: string;
+  author: string | null;
+  occurred_at: string | null;
+}
+
+export interface ClientGuarantorItem {
+  id: number;
+  reference: string;
+  display_name: string;
+  phone: string | null;
+  email: string | null;
+  relationship: string | null;
+}
+
+export interface ClientItem {
+  id: number;
+  reference: string;
+  is_company: boolean;
+  categories: ClientCategory[];
+  display_name: string;
+  civility: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  birth_date: string | null;
+  nationality: string | null;
+  profession: string | null;
+  employer: string | null;
+  monthly_income_xaf: number | null;
+  id_type: string | null;
+  id_number: string | null;
+  company_name: string | null;
+  legal_form: string | null;
+  rccm: string | null;
+  niu: string | null;
+  headquarters_address: string | null;
+  legal_representative: string | null;
+  phone: string | null;
+  email: string | null;
+  city: string | null;
+  address: string | null;
+  supplier_specialty: string | null;
+  payment_terms: string | null;
+  supplier_rating: number | null;
+  notes: string | null;
+  contacts_count: number;
+  documents_count: number;
+  guarantors_count: number;
+  properties_count: number;
+  archive_reason: string | null;
+  deleted_at: string | null;
+  created_at: string | null;
+  contacts?: ClientContactItem[];
+  documents?: ClientDocumentItem[];
+  note_entries?: ClientNoteItem[];
+  guarantors?: ClientGuarantorItem[];
+}
+
+export interface ClientListResponse {
+  data: ClientItem[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+  stats: {
+    total: number;
+    individuals: number;
+    companies: number;
+    expiring_docs: number;
+  };
+}
+
+export const API_EXPORT_BASE = API_BASE;
