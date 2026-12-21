@@ -8,7 +8,7 @@ export function BrandLogo({
   size?: "sm" | "md" | "lg";
 }) {
   const height =
-    size === "sm" ? "h-8" : size === "lg" ? "h-16" : "h-10";
+    size === "sm" ? "h-12" : size === "lg" ? "h-24" : "h-20";
 
   const content = (
     <span className="inline-flex items-center">
