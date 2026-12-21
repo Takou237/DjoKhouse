@@ -7,6 +7,7 @@
   "nav": {
     "dashboard": "Dashboard",
     "properties": "Properties & Units",
+    "properties": "Properties",
     "clients": "Clients / Parties",
     "projects": "Projects",
     "contracts": "Contracts & DMS",
@@ -163,5 +164,62 @@
     "labelFr": "Label (FR)",
     "labelEn": "Label (EN)",
     "notes": "Notes"
+  },
+  "properties": {
+    "title": "Portfolio & Properties",
+    "subtitle": "Owned and managed portfolio: sites, buildings, units, private media and timeline.",
+    "newProperty": "New property",
+    "addUnit": "Add sub-unit",
+    "editProperty": "Edit property",
+    "tableView": "Table",
+    "gridView": "Cards",
+    "treeView": "Tree",
+    "searchPlaceholder": "Search ref, name, city, district, land title...",
+    "allTypes": "All types",
+    "allStatuses": "All statuses",
+    "allOwnership": "Owned & Managed",
+    "own": "Owned",
+    "mandate": "Under mandate",
+    "statsTotal": "Total properties",
+    "statsAvailable": "Available",
+    "statsRented": "Rented",
+    "statsMaintenance": "Work / Maint.",
+    "empty": "No properties found.",
+    "tabOverview": "Overview",
+    "tabUnits": "Sub-units",
+    "tabMedia": "Photos & Documents",
+    "tabTimeline": "Timeline & History",
+    "changeStatus": "Change status",
+    "uploadMedia": "Upload file",
+    "noMedia": "No media or documents uploaded yet.",
+    "noUnits": "No sub-units linked to this property.",
+    "types": {
+      "land": "Land",
+      "house": "House / Villa",
+      "building": "Building",
+      "apartment": "Apartment",
+      "commercial": "Commercial space",
+      "warehouse": "Warehouse",
+      "parking": "Parking"
+    },
+    "statuses": {
+      "available": "Available",
+      "reserved": "Reserved",
+      "rented": "Rented",
+      "for_sale": "For sale",
+      "sold": "Sold",
+      "under_construction": "Under construction",
+      "maintenance": "Maintenance",
+      "archived": "Archived"
+    },
+    "mediaCategories": {
+      "photo": "Photo",
+      "plan": "Plan",
+      "land_title": "Land title",
+      "certificate": "Certificate",
+      "urbanism": "Urbanism certificate",
+      "diagnostic": "Diagnostic",
+      "other": "Other"
+    }
   }
 }

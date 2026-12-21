@@ -6,15 +6,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Bell,
+  Building2,
   FileClock,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
   Settings,
-  Shield,
   Sun,
-  Users,
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
@@ -73,16 +72,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       show: true,
     },
     {
-      href: `/${locale}/admin/users`,
-      label: t("nav.users"),
-      icon: Users,
-      show: hasPermission("users.view"),
-    },
-    {
-      href: `/${locale}/admin/roles`,
-      label: t("nav.roles"),
-      icon: Shield,
-      show: hasPermission("roles.view"),
+      href: `/${locale}/properties`,
+      label: t("nav.properties"),
+      icon: Building2,
+      show: hasPermission("properties.view") || hasPermission("properties.view_assigned"),
     },
     {
       href: `/${locale}/admin/audit-logs`,
@@ -94,7 +87,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       href: `/${locale}/admin/settings`,
       label: t("nav.settings"),
       icon: Settings,
-      show: hasPermission("settings.view") || hasPermission("settings.manage"),
+      show:
+        hasPermission("settings.view") ||
+        hasPermission("settings.manage") ||
+        hasPermission("users.view") ||
+        hasPermission("roles.view"),
     },
   ].filter((item) => item.show);
 

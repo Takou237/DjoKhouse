@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\TaxRateController;
@@ -93,5 +94,19 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/tax-rates', [TaxRateController::class, 'index'])->name('api.v1.tax-rates.index');
         Route::post('/tax-rates', [TaxRateController::class, 'store'])->name('api.v1.tax-rates.store');
         Route::patch('/tax-rates/{taxRate}', [TaxRateController::class, 'update'])->name('api.v1.tax-rates.update');
+
+        // Patrimoine & Biens immobiliers (Phase 1.3)
+        Route::get('/properties', [PropertyController::class, 'index'])->name('api.v1.properties.index');
+        Route::post('/properties', [PropertyController::class, 'store'])->name('api.v1.properties.store');
+        Route::get('/properties/{id}', [PropertyController::class, 'show'])->name('api.v1.properties.show');
+        Route::put('/properties/{id}', [PropertyController::class, 'update'])->name('api.v1.properties.update');
+        Route::post('/properties/{id}/status', [PropertyController::class, 'changeStatus'])->name('api.v1.properties.status');
+        Route::get('/properties/{id}/tree', [PropertyController::class, 'tree'])->name('api.v1.properties.tree');
+        Route::get('/properties/{id}/timeline', [PropertyController::class, 'timeline'])->name('api.v1.properties.timeline');
+        Route::post('/properties/{id}/archive', [PropertyController::class, 'archive'])->name('api.v1.properties.archive');
+        Route::post('/properties/{id}/restore', [PropertyController::class, 'restore'])->name('api.v1.properties.restore');
+        Route::post('/properties/{id}/media', [PropertyController::class, 'uploadMedia'])->name('api.v1.properties.media.upload');
+        Route::patch('/properties/{id}/media/reorder', [PropertyController::class, 'reorderMedia'])->name('api.v1.properties.media.reorder');
+        Route::delete('/properties/{id}/media/{mediaId}', [PropertyController::class, 'deleteMedia'])->name('api.v1.properties.media.delete');
     });
 });

@@ -138,3 +138,155 @@ export interface AuditLogEntry {
   properties: Record<string, unknown>;
   created_at: string | null;
 }
+
+export type PropertyOwnershipType = "own" | "mandate";
+export type PropertyType =
+  | "land"
+  | "house"
+  | "building"
+  | "apartment"
+  | "commercial"
+  | "warehouse"
+  | "parking";
+export type PropertyStatus =
+  | "available"
+  | "reserved"
+  | "rented"
+  | "for_sale"
+  | "sold"
+  | "under_construction"
+  | "maintenance"
+  | "archived";
+
+export type PropertyMediaCategory =
+  | "photo"
+  | "plan"
+  | "land_title"
+  | "certificate"
+  | "urbanism"
+  | "diagnostic"
+  | "other";
+
+export interface PropertyMediaItem {
+  id: number;
+  category: PropertyMediaCategory;
+  title: string | null;
+  original_name: string;
+  mime_type: string;
+  size_bytes: number;
+  is_primary: boolean;
+  sort_order: number;
+  url: string;
+  uploaded_by: string | null;
+  created_at: string | null;
+}
+
+export interface PropertyStatusHistoryItem {
+  id: number;
+  from_status: string | null;
+  to_status: string;
+  reason: string | null;
+  actor: string | null;
+  created_at: string | null;
+}
+
+export interface PropertyItem {
+  id: number;
+  reference: string;
+  parent_id: number | null;
+  parent: { id: number; reference: string; name: string } | null;
+  name: string;
+  ownership_type: PropertyOwnershipType;
+  owner_id: number | null;
+  owner_name: string | null;
+  property_type: PropertyType;
+  status: PropertyStatus;
+  city: string;
+  neighborhood: string | null;
+  landmark: string | null;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  area_sqm: number | null;
+  rooms: number | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  floor: string | null;
+  amenities: Record<string, boolean>;
+  reference_rent_xaf: number | null;
+  reference_sale_price_xaf: number | null;
+  monthly_charges_xaf: number | null;
+  land_title_number: string | null;
+  description: string | null;
+  children_count: number;
+  primary_photo_url: string | null;
+  archive_reason: string | null;
+  deleted_at: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  creator?: { id: number; name: string } | null;
+  media?: PropertyMediaItem[];
+  children?: PropertyItem[];
+  status_histories?: PropertyStatusHistoryItem[];
+}
+
+export interface PropertyListResponse {
+  data: PropertyItem[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+  stats: {
+    total: number;
+    available: number;
+    rented: number;
+    for_sale: number;
+    under_construction: number;
+    maintenance: number;
+  };
+}
+
+export interface PropertyTimelineEvent {
+  type: string;
+  title: string;
+  description: string | null;
+  actor: string | null;
+  occurred_at: string | null;
+}
+
+export async function apiUpload<T>(path: string, formData: FormData): Promise<T> {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  if (!getCookie("XSRF-TOKEN")) {
+    await ensureCsrfCookie();
+  }
+  const xsrf = getCookie("XSRF-TOKEN");
+
+  const response = await fetch(`${API_BASE}${normalized}`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      ...(xsrf ? { "X-XSRF-TOKEN": xsrf } : {}),
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    let payload: { message?: string; code?: string; errors?: Record<string, string[]> } = {};
+    try {
+      payload = await response.json();
+    } catch {
+      // ignore
+    }
+    throw new ApiError(
+      response.status,
+      payload.message ?? `HTTP ${response.status}`,
+      payload.code,
+      payload.errors,
+    );
+  }
+
+  return response.json() as Promise<T>;
+}

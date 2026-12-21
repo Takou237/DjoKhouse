@@ -7,6 +7,7 @@
   "nav": {
     "dashboard": "Tableau de bord",
     "properties": "Patrimoine & Biens",
+    "properties": "Patrimoine",
     "clients": "Clients / Tiers",
     "projects": "Projets",
     "contracts": "Contrats & GED",
@@ -163,5 +164,62 @@
     "labelFr": "Libellé (FR)",
     "labelEn": "Libellé (EN)",
     "notes": "Notes"
+  },
+  "properties": {
+    "title": "Patrimoine & Biens immobiliers",
+    "subtitle": "Parc propre et sous mandat : sites, immeubles, lots, médias privés et historique.",
+    "newProperty": "Nouveau bien",
+    "addUnit": "Ajouter un sous-lot",
+    "editProperty": "Modifier le bien",
+    "tableView": "Tableau",
+    "gridView": "Cartes",
+    "treeView": "Arborescence",
+    "searchPlaceholder": "Rechercher réf, nom, ville, quartier, titre foncier...",
+    "allTypes": "Tous les types",
+    "allStatuses": "Tous les statuts",
+    "allOwnership": "Propre & Mandat",
+    "own": "Patrimoine propre",
+    "mandate": "Sous mandat",
+    "statsTotal": "Total biens",
+    "statsAvailable": "Disponibles",
+    "statsRented": "Loués",
+    "statsMaintenance": "Travaux / Maint.",
+    "empty": "Aucun bien immobilier trouvé.",
+    "tabOverview": "Synthèse",
+    "tabUnits": "Sous-lots",
+    "tabMedia": "Photos & Documents",
+    "tabTimeline": "Timeline & Historique",
+    "changeStatus": "Changer le statut",
+    "uploadMedia": "Ajouter un fichier",
+    "noMedia": "Aucun média ou document ajouté pour ce bien.",
+    "noUnits": "Aucun sous-lot rattaché à ce bien.",
+    "types": {
+      "land": "Terrain",
+      "house": "Maison / Villa",
+      "building": "Immeuble",
+      "apartment": "Appartement",
+      "commercial": "Local commercial",
+      "warehouse": "Entrepôt",
+      "parking": "Parking"
+    },
+    "statuses": {
+      "available": "Disponible",
+      "reserved": "Réservé",
+      "rented": "Loué",
+      "for_sale": "En vente",
+      "sold": "Vendu",
+      "under_construction": "En construction",
+      "maintenance": "En maintenance",
+      "archived": "Archivé"
+    },
+    "mediaCategories": {
+      "photo": "Photo",
+      "plan": "Plan",
+      "land_title": "Titre foncier",
+      "certificate": "Attestation",
+      "urbanism": "Certificat urbanisme",
+      "diagnostic": "Diagnostic",
+      "other": "Autre"
+    }
   }
 }

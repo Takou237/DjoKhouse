@@ -178,17 +178,17 @@
 
 ### 5.3 Module Patrimoine & Biens Immobiliers (Semaines 3–4)
 **Backend**
-- [ ] Migrations `properties` (`reference`, `parent_id` auto-référencé multi-niveaux Site/Immeuble → Bâtiment/Étage → Lot/Parcelle, `ownership_type` propre/mandat, `owner_id`, `property_type` terrain/maison/immeuble/appartement/local commercial/entrepôt/parking, `status` parmi les 8 statuts, ville, quartier, repère local, lat/lng GPS, superficie m², pièces/chambres/salles d'eau, étage, équipements JSONB ENEO prépayé/postpayé, eau CAMWATER, forage, groupe électrogène, parking, sécurité, climatisation, meublé, valeurs de référence en `BIGINT` XAF, soft delete), `property_media` (catégorie : photo, plan, titre foncier, attestation, certificat urbanisme, diagnostic).
-- [ ] `PropertyPolicy` conforme à la matrice RBAC (DG complet, Gestion. Immo. L/C/M/A, Comptable L, Chef de Projet L*, Commercial/Assistant L/C).
-- [ ] Endpoints CRUD, arborescence hiérarchique (`/properties/{id}/tree`), changement statut historisé, upload/ordonnancement médias & documents privés, endpoint timeline consolidée (contrats, locataires, maintenance, travaux, finances).
-- [ ] Filtres avancés & recherche (type, statut, ville/quartier, propriétaire, propre/mandat, prix/loyer, superficie, disponibilité).
-- [ ] Tests RBAC + hiérarchie + filtres + archivage.
+- [x] Migrations `properties` (`reference`, `parent_id` auto-référencé multi-niveaux Site/Immeuble → Bâtiment/Étage → Lot/Parcelle, `ownership_type` propre/mandat, `owner_id`, `property_type` terrain/maison/immeuble/appartement/local commercial/entrepôt/parking, `status` parmi les 8 statuts, ville, quartier, repère local, lat/lng GPS, superficie m², pièces/chambres/salles d'eau, étage, équipements JSON ENEO prépayé/postpayé, eau CAMWATER, forage, groupe électrogène, parking, sécurité, climatisation, meublé, valeurs de référence en `BIGINT` XAF, soft delete), `property_media` (catégorie : photo, plan, titre foncier, attestation, certificat urbanisme, diagnostic).
+- [x] `PropertyPolicy` conforme à la matrice RBAC (DG complet, Gestion. Immo. L/C/M/A, Comptable L, Chef de Projet L*, Commercial/Assistant L/C).
+- [x] Endpoints CRUD, arborescence hiérarchique (`/properties/{id}/tree`), changement statut historisé, upload/ordonnancement médias & documents privés, endpoint timeline consolidée (contrats, locataires, maintenance, travaux, finances).
+- [x] Filtres avancés & recherche (type, statut, ville/quartier, propriétaire, propre/mandat, prix/loyer, superficie, disponibilité).
+- [x] Tests RBAC + hiérarchie + filtres + archivage.
 
 **Frontend**
-- [ ] Liste biens (vues Tableau & Cartes) avec filtres multi-critères et indicateurs rapides.
-- [ ] Vue arborescente (Immeuble/Lotissement → Lots/Parcelles) avec création d'enfant directe.
-- [ ] Formulaire création/édition complet (incluant sélecteur GPS / carte Leaflet ou OpenStreetMap).
-- [ ] Fiche détail bien : synthèse, sous-lots, galerie photos (lazy loading), documents privés, équipements, valeurs de référence, timeline d'historique.
+- [x] Liste biens (vues Tableau, Cartes & Arborescence) avec filtres multi-critères et indicateurs rapides.
+- [x] Vue arborescente (Immeuble/Lotissement → Lots/Parcelles) avec création d'enfant directe.
+- [x] Formulaire création/édition complet *(coordonnées GPS lat/lng intégrées — carte interactive Leaflet/OSM optionnelle à ajouter)*.
+- [x] Fiche détail bien : synthèse, sous-lots, galerie photos & documents privés, équipements, valeurs de référence, timeline d'historique.
 
 ### 5.4 Module Base de Données Clients / Tiers — CRM base (Semaines 4–5)
 **Backend**

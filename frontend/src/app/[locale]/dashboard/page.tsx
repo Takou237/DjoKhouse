@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
+  Building2,
   Clock,
   FileClock,
   Settings,
@@ -22,6 +23,14 @@ export default function DashboardPage() {
   const { user, hasPermission } = useAuth();
 
   const links = [
+    {
+      href: `/${locale}/properties`,
+      label: t("properties.title"),
+      desc: t("properties.subtitle"),
+      icon: Building2,
+      tone: "bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500",
+      show: hasPermission("properties.view") || hasPermission("properties.view_assigned"),
+    },
     {
       href: `/${locale}/admin/users`,
       label: t("admin.usersTitle"),
