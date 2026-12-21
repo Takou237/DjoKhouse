@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\ContractController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\RoleController;
@@ -184,5 +185,8 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/report', [TreasuryController::class, 'report'])->name('api.v1.treasury.report');
             Route::get('/report/export', [TreasuryController::class, 'exportReportCsv'])->name('api.v1.treasury.report.export');
         });
+
+        // Dashboard KPIs par rôle (Phase 1.8)
+        Route::get('/dashboard/kpis', [DashboardController::class, 'kpis'])->name('api.v1.dashboard.kpis');
     });
 });

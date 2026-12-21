@@ -767,3 +767,57 @@ export interface TreasuryReportRow {
   total_xaf: number;
   count: number;
 }
+
+export interface DashboardKpisResponse {
+  role: string | null;
+  permissions_scope: {
+    finance: boolean;
+    properties: boolean;
+    projects: boolean;
+    contracts: boolean;
+    clients: boolean;
+  };
+  kpis: {
+    total_balance_xaf: number;
+    income_xaf: number;
+    expense_xaf: number;
+    total_properties: number;
+    rented_properties: number;
+    occupancy_rate: number;
+    total_clients: number;
+    projects_total: number;
+    projects_in_progress: number;
+    projects_completed: number;
+  };
+  expiring_counts: {
+    d30: number;
+    d60: number;
+    d90: number;
+  };
+  expiring_contracts: Array<{
+    id: number;
+    reference: string;
+    title: string;
+    end_date: string | null;
+    property_name: string | null;
+    client_name: string | null;
+  }>;
+  accounts_summary: Array<{
+    id: number;
+    name: string;
+    type: "cash" | "bank" | "mobile_money";
+    balance_xaf: number;
+  }>;
+  monthly_cashflow: Array<{
+    month: string;
+    label: string;
+    income_xaf: number;
+    expense_xaf: number;
+  }>;
+  category_breakdown: Array<{
+    name_fr: string;
+    name_en: string;
+    type: "income" | "expense";
+    total_xaf: number;
+  }>;
+}

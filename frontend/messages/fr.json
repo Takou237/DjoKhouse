@@ -112,7 +112,22 @@
     "subtitle": "Vue synthétique adaptée à votre rôle.",
     "signedInAs": "Connecté en tant que",
     "securityStatus": "Sécurité du compte",
-    "quickAccess": "Accès rapides"
+    "quickAccess": "Accès rapides",
+    "totalBalance": "Solde trésorerie",
+    "occupancyRate": "Taux d'occupation",
+    "activeProjects": "Projets en cours",
+    "totalClients": "Clients & tiers",
+    "income": "Entrées",
+    "expense": "Sorties",
+    "cashflowTitle": "Flux de trésorerie (6 derniers mois)",
+    "cashflowSubtitle": "Entrées et sorties validées en FCFA (hors virements internes)",
+    "categoriesTitle": "Répartition par catégorie",
+    "accountsTitle": "Soldes par compte",
+    "expiringTitle": "Contrats à échéance",
+    "noExpiring": "Aucun contrat n'arrive à échéance dans les 90 prochains jours.",
+    "noCashflow": "Aucune écriture validée sur la période.",
+    "completed": "terminé(s)",
+    "rented": "loué(s)"
   },
   "settings": {
     "title": "Paramètres généraux",

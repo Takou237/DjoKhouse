@@ -248,11 +248,11 @@
 
 ### 5.8 Dashboard essentiel & Mise en production V1.0 (Semaine 10)
 **Backend**
-- [ ] Endpoints KPIs adaptés dynamiquement au rôle connecté (filtrés par période, projet, compte) : solde total & par compte (propre vs mandant), entrées vs sorties mensuel/annuel, répartition par catégories, taux d'occupation des biens, projets en cours vs terminés, contrats arrivant à échéance (30/60/90j).
+- [x] Endpoints KPIs adaptés dynamiquement au rôle connecté (filtrés par période, projet, compte) : solde total & par compte (propre vs mandant), entrées vs sorties mensuel/annuel, répartition par catégories, taux d'occupation des biens, projets en cours vs terminés, contrats arrivant à échéance (30/60/90j).
 - [ ] Optimisations index SQL + mise en cache légère Redis sur référentiels/KPIs (`< 400 ms`).
 
 **Frontend**
-- [ ] Tableau de bord par rôle avec graphiques Recharts (barres entrées/sorties, secteurs catégories, cartes KPIs, tableaux échéances proches) + filtres période/compte/projet.
+- [x] Tableau de bord par rôle avec graphiques Recharts (barres entrées/sorties, secteurs catégories, cartes KPIs, tableaux échéances proches) + filtres période/compte/projet.
 - [ ] Vérification responsive desktop (`1280px+`), tablette & mobile (`375px+`).
 - [ ] Vérification traduction intégrale FR/EN des écrans Phase 1.
 

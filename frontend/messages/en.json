@@ -112,7 +112,22 @@
     "subtitle": "Overview tailored to your role.",
     "signedInAs": "Signed in as",
     "securityStatus": "Account security",
-    "quickAccess": "Quick access"
+    "quickAccess": "Quick access",
+    "totalBalance": "Treasury balance",
+    "occupancyRate": "Occupancy rate",
+    "activeProjects": "Active projects",
+    "totalClients": "Clients & parties",
+    "income": "Income",
+    "expense": "Expenses",
+    "cashflowTitle": "Cashflow (last 6 months)",
+    "cashflowSubtitle": "Validated income and expenses in XAF (excl. internal transfers)",
+    "categoriesTitle": "Breakdown by category",
+    "accountsTitle": "Balances by account",
+    "expiringTitle": "Expiring contracts",
+    "noExpiring": "No contracts expiring within the next 90 days.",
+    "noCashflow": "No validated transactions for this period.",
+    "completed": "completed",
+    "rented": "rented"
   },
   "settings": {
     "title": "General Settings",
