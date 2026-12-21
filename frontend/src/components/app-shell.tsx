@@ -9,6 +9,7 @@ import {
   Building2,
   CalendarRange,
   ChevronDown,
+  FileBarChart2,
   FileClock,
   FileSignature,
   FolderKanban,
@@ -154,6 +155,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       href: `/${locale}/map`,
       label: t("nav.map"),
       icon: MapPin,
+      show: true,
+    },
+    {
+      href: `/${locale}/reports`,
+      label: t("nav.reports"),
+      icon: FileBarChart2,
       show: true,
     },
     {

@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\ProspectController;
 use App\Http\Controllers\Api\V1\QuoteController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\TaxRateController;
@@ -261,6 +262,16 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/markers', [MapController::class, 'markers'])->name('api.v1.map.markers');
             Route::post('/services', [MapController::class, 'storeService'])->name('api.v1.map.services.store');
             Route::delete('/services/{id}', [MapController::class, 'deleteService'])->whereNumber('id')->name('api.v1.map.services.delete');
+        });
+
+        // Rapports — dépôt, validation DG & exports automatiques (§ 11.4)
+        Route::prefix('reports')->group(function (): void {
+            Route::get('/', [ReportController::class, 'index'])->name('api.v1.reports.index');
+            Route::post('/', [ReportController::class, 'store'])->name('api.v1.reports.store');
+            Route::get('/auto-export/{type}', [ReportController::class, 'autoExport'])->name('api.v1.reports.auto-export');
+            Route::post('/{id}/review', [ReportController::class, 'review'])->whereNumber('id')->name('api.v1.reports.review');
+            Route::get('/{id}/download', [ReportController::class, 'download'])->whereNumber('id')->name('api.v1.reports.download');
+            Route::post('/{id}/archive', [ReportController::class, 'archive'])->whereNumber('id')->name('api.v1.reports.archive');
         });
     });
 });

@@ -599,13 +599,13 @@ DjoKhouse/
 
 ### 11.4 Menu Rapports (Dépôt, Suivi & Exports)
 **Backend**
-- [ ] Migration `reports` (référence `DJK-RPT-YYYY-0001`, titre, catégorie : terrain / commercial / événement / chantier / financier / foncier / hebdomadaire / mensuel / autre, auteur, période couverte, description/synthèse, lien optionnel vers un projet / bien / événement / zone, statut : brouillon / soumis / validé / archivé, fichier privé joint PDF/DOCX/XLSX/images, soft delete `RG-04`).
-- [ ] API CRUD + upload/téléchargement via URL signée privée, filtres par catégorie/auteur/période/statut, validation DG + commentaires de relecture.
-- [ ] Génération de rapports automatiques exportables (PDF/CSV/XLSX) en complément des rapports déposés manuellement.
+- [x] Migration `reports` (référence `DJK-RPT-YYYY-0001`, titre, catégorie : terrain / commercial / événement / chantier / financier / foncier / hebdomadaire / mensuel / autre, auteur, période couverte, description/synthèse, lien optionnel vers un projet / bien / événement / zone, statut : brouillon / soumis / validé / archivé, fichier privé joint PDF/DOCX/XLSX/images, soft delete `RG-04`).
+- [x] API CRUD + upload/téléchargement via URL signée privée, filtres par catégorie/auteur/période/statut, validation DG + commentaires de relecture.
+- [x] Génération de rapports automatiques exportables (PDF/CSV/XLSX) en complément des rapports déposés manuellement.
 
 **Frontend**
-- [ ] Entrée dédiée **Rapports** dans le menu principal.
-- [ ] Deux onglets clairs : **Rapports déposés** (formulaire dépôt rapide mobile/desktop, filtres, aperçu/téléchargement, validation DG) et **Rapports automatiques** (bilan financier, commercial, occupation, foncier).
+- [x] Entrée dédiée **Rapports** dans le menu principal.
+- [x] Deux onglets clairs : **Rapports déposés** (formulaire dépôt rapide mobile/desktop, filtres, aperçu/téléchargement, validation DG) et **Rapports automatiques** (bilan financier, commercial, occupation, foncier).
 
 ### 11.5 Gestion des Utilisateurs & Contrôle d'Accès (Renforcement)
 - [ ] Rappel/consolidation de l'existant (`Paramètres → Utilisateurs` et `Rôles & permissions`, déjà livré en Phase 1.1–1.3) : ajouter les permissions granulaires pour les nouveaux modules (`events.*`, `zones.*`, `prospects.*`, `map.view`, `reports.*`, `attendance.*`, `invoices.*`, `quotes.*`, `land_registry.*`).

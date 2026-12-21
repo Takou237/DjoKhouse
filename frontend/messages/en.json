@@ -15,6 +15,7 @@
     "billing": "Invoices & Quotes",
     "events": "Events & Zones",
     "map": "Map",
+    "reports": "Reports",
     "finance": "Treasury & Finance",
     "maintenance": "Maintenance / Support",
     "admin": "Administration",
@@ -385,5 +386,12 @@
     "subtitle": "Geolocated plots, properties, DjoKhouse offices and commercial deployment zones.",
     "addService": "Add service / agency",
     "directions": "Google Maps directions"
+  },
+  "reports": {
+    "title": "Reports & Exports",
+    "subtitle": "Upload field, construction or sales reports, DG validation and automated CSV exports.",
+    "tabUploaded": "Uploaded reports",
+    "tabAuto": "Automated reports",
+    "newReport": "Upload report"
   }
 }

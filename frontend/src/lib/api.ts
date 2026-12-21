@@ -1201,3 +1201,48 @@ export interface MapMarkersResponse {
     unmapped_properties_count: number;
   };
 }
+
+export type ReportCategory =
+  | "field"
+  | "commercial"
+  | "event"
+  | "construction"
+  | "financial"
+  | "land"
+  | "weekly"
+  | "monthly"
+  | "other";
+
+export type ReportStatus = "draft" | "submitted" | "validated" | "archived";
+
+export interface ReportItem {
+  id: number;
+  reference: string;
+  title: string;
+  category: ReportCategory;
+  status: ReportStatus;
+  period_start: string | null;
+  period_end: string | null;
+  summary: string | null;
+  file_name: string | null;
+  file_size: number | null;
+  has_file: boolean;
+  download_url: string | null;
+  author: { id: number; name: string } | null;
+  reviewer: { id: number; name: string } | null;
+  reviewed_at: string | null;
+  review_comment: string | null;
+  archived: boolean;
+  created_at: string | null;
+}
+
+export interface ReportListResponse {
+  data: ReportItem[];
+  counts_by_status: Record<ReportStatus, number>;
+  stats: {
+    total: number;
+    submitted: number;
+    validated: number;
+    draft: number;
+  };
+}

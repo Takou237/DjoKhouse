@@ -34,5 +34,6 @@ return [
         'funding_call' => 'DJK-ADF',
         'event' => 'DJK-EVT',
         'prospect' => 'DJK-PRO',
+        'report' => 'DJK-RPT',
     ],
 ];

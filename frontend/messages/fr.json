@@ -15,6 +15,7 @@
     "billing": "Factures & Devis",
     "events": "Événements & Zones",
     "map": "Cartographie",
+    "reports": "Rapports",
     "finance": "Trésorerie & Finances",
     "maintenance": "Maintenance / SAV",
     "admin": "Administration",
@@ -385,5 +386,12 @@
     "subtitle": "Terrains, biens immobiliers, agences DjoKhouse et zones commerciales géolocalisés.",
     "addService": "Ajouter un service / agence",
     "directions": "Itinéraire Google Maps"
+  },
+  "reports": {
+    "title": "Rapports & Exports",
+    "subtitle": "Dépôt de rapports terrain/chantier/commerciaux, validation Direction Générale et exports automatiques.",
+    "tabUploaded": "Rapports déposés",
+    "tabAuto": "Rapports automatiques",
+    "newReport": "Déposer un rapport"
   }
 }
