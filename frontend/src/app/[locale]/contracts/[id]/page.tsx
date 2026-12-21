@@ -41,6 +41,7 @@ export default function ContractDetailPage() {
   const [contract, setContract] = useState<ContractItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const [scanFile, setScanFile] = useState<File | null>(null);
@@ -75,12 +76,22 @@ export default function ContractDetailPage() {
   async function runAction(path: string, body?: Record<string, unknown>) {
     setBusy(true);
     setError(null);
+    setNotice(null);
     try {
-      const updated = await apiFetch<ContractItem>(path, {
+      const updated = await apiFetch<
+        ContractItem & { commission_booked_xaf?: number }
+      >(path, {
         method: "POST",
         body: body ? JSON.stringify(body) : undefined,
       });
       setContract(updated);
+      if (updated.commission_booked_xaf && updated.commission_booked_xaf > 0) {
+        setNotice(
+          locale === "fr"
+            ? `Contrat validé et commission de ${formatXaf(updated.commission_booked_xaf)} enregistrée automatiquement en caisse.`
+            : `Contract validated and ${formatXaf(updated.commission_booked_xaf)} commission automatically recorded in cash.`,
+        );
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
     } finally {
@@ -253,6 +264,7 @@ export default function ContractDetailPage() {
         </div>
 
         {error && <Alert variant="error">{error}</Alert>}
+        {notice && <Alert variant="success">{notice}</Alert>}
 
         {loading || !contract ? (
           <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center text-sm text-gray-500 dark:border-gray-800 dark:bg-gray-900">

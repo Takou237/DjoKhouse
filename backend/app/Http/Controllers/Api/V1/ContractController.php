@@ -7,6 +7,9 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Contract;
 use App\Models\ContractTemplate;
+use App\Models\FinancialAccount;
+use App\Models\FinancialCategory;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Services\ContractPdfService;
 use App\Support\AuditLogger;
@@ -277,11 +280,18 @@ final class ContractController extends Controller
             return response()->json(['message' => 'Ce contrat ne peut plus être validé.'], 422);
         }
 
-        $contract->status = 'validated';
-        $contract->validated_at = now();
-        $contract->validated_by = $actor->id;
-        $contract->updated_by = $actor->id;
-        $contract->save();
+        $commissionBookedXaf = 0;
+
+        DB::transaction(function () use ($contract, $actor, $request, &$commissionBookedXaf): void {
+            $contract->status = 'validated';
+            $contract->validated_at = now();
+            $contract->validated_by = $actor->id;
+            $contract->updated_by = $actor->id;
+            $contract->save();
+
+            // Enregistrement automatique de la commission en trésorerie (fonds propres DjoKhouse)
+            $commissionBookedXaf = $this->bookContractCommission($contract, $actor, $request->integer('account_id') ?: null);
+        });
 
         // Régénération officielle AVEC cachet et SANS filigrane (CA-04)
         $this->pdfService->generate($contract);
@@ -291,12 +301,113 @@ final class ContractController extends Controller
             "Contrat {$contract->reference} validé par la DG (PDF officiel cacheté)",
             $contract,
             $actor,
+            ['commission_booked_xaf' => $commissionBookedXaf],
             logName: 'contracts',
         );
 
-        return response()->json($this->formatContract($contract->fresh([
+        $payload = $this->formatContract($contract->fresh([
             'property', 'client', 'owner', 'guarantor', 'project', 'template', 'validator',
-        ]), true));
+        ]), true);
+        $payload['commission_booked_xaf'] = $commissionBookedXaf;
+
+        return response()->json($payload);
+    }
+
+    /**
+     * Crée automatiquement une écriture d'entrée (fonds propres) pour la commission du contrat validé.
+     */
+    private function bookContractCommission(Contract $contract, User $actor, ?int $accountId = null): int
+    {
+        if (! $contract->commission_rate_bps || $contract->commission_rate_bps <= 0) {
+            return 0;
+        }
+
+        $isSale = in_array($contract->type, ['sale_mandate', 'sale_agreement'], true);
+        $isManagement = $contract->type === 'management_mandate';
+        if (! $isSale && ! $isManagement) {
+            return 0;
+        }
+
+        $baseAmount = $isSale
+            ? $contract->total_amount_xaf
+            : ($contract->rent_amount_xaf > 0 ? $contract->rent_amount_xaf : $contract->total_amount_xaf);
+
+        if ($baseAmount <= 0) {
+            return 0;
+        }
+
+        $commissionXaf = intdiv($baseAmount * $contract->commission_rate_bps, 10000);
+        if ($commissionXaf <= 0) {
+            return 0;
+        }
+
+        $categoryCode = $isSale ? 'INC-FEE-SALE' : 'INC-FEE-MGT';
+        $category = FinancialCategory::query()->where('code', $categoryCode)->first();
+
+        // Idempotence : éviter tout doublon sur le même contrat
+        $alreadyExists = Transaction::query()
+            ->where('contract_id', $contract->id)
+            ->where('type', 'income')
+            ->when($category, fn ($q) => $q->where('category_id', $category->id))
+            ->exists();
+        if ($alreadyExists) {
+            return 0;
+        }
+
+        $account = $accountId
+            ? FinancialAccount::query()->where('is_active', true)->find($accountId)
+            : null;
+        $account ??= FinancialAccount::query()->where('is_active', true)->where('type', 'cash')->orderBy('id')->first()
+            ?? FinancialAccount::query()->where('is_active', true)->orderBy('id')->first();
+
+        if (! $account) {
+            return 0;
+        }
+
+        $paymentMethod = match ($account->type) {
+            'bank' => 'bank_transfer',
+            'mobile_money' => str_contains(strtolower($account->name), 'orange') ? 'orange_money' : 'mtn_momo',
+            default => 'cash',
+        };
+
+        $label = $isSale
+            ? "Commission de vente — {$contract->reference} ({$contract->title})"
+            : "Commission gestion locative — {$contract->reference} ({$contract->title})";
+
+        $tx = Transaction::query()->create([
+            'reference' => SequenceGenerator::next('transaction'),
+            'type' => 'income',
+            'account_id' => $account->id,
+            'category_id' => $category?->id,
+            'scope' => 'own',
+            'owner_id' => $contract->owner_id,
+            'project_id' => $contract->project_id,
+            'property_id' => $contract->property_id,
+            'client_id' => $contract->client_id,
+            'contract_id' => $contract->id,
+            'payment_method' => $paymentMethod,
+            'payment_reference' => $contract->reference,
+            'amount_xaf' => $commissionXaf,
+            'transaction_date' => now()->toDateString(),
+            'label' => $label,
+            'notes' => 'Écriture générée automatiquement lors de la validation DG du contrat.',
+            'status' => 'validated',
+            'validated_by' => $actor->id,
+            'validated_at' => now(),
+            'created_by' => $actor->id,
+            'updated_by' => $actor->id,
+        ]);
+
+        AuditLogger::log(
+            'commission_booked',
+            "Commission {$tx->reference} ({$commissionXaf} FCFA) enregistrée en caisse suite au contrat {$contract->reference}",
+            $tx,
+            $actor,
+            ['contract_id' => $contract->id, 'amount_xaf' => $commissionXaf, 'account_id' => $account->id],
+            logName: 'treasury',
+        );
+
+        return $commissionXaf;
     }
 
     public function regeneratePdf(int $id): JsonResponse

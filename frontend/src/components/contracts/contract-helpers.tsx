@@ -82,7 +82,17 @@ export function ContractCreateModal({
   );
   const [templates, setTemplates] = useState<ContractTemplateItem[]>([]);
   const [properties, setProperties] = useState<
-    Array<{ id: number; name: string; reference: string }>
+    Array<{
+      id: number;
+      name: string;
+      reference: string;
+      owner_id: number | null;
+      owner_name: string | null;
+      reference_rent_xaf: number | null;
+      reference_sale_price_xaf: number | null;
+      deposit_amount_xaf: number | null;
+      advance_months: number | null;
+    }>
   >([]);
   const [clients, setClients] = useState<
     Array<{ id: number; display_name: string; reference: string }>
@@ -121,9 +131,19 @@ export function ContractCreateModal({
 
   useEffect(() => {
     if (!open) return;
-    apiFetch<{ data: Array<{ id: number; name: string; reference: string }> }>(
-      "/properties?per_page=100",
-    )
+    apiFetch<{
+      data: Array<{
+        id: number;
+        name: string;
+        reference: string;
+        owner_id: number | null;
+        owner_name: string | null;
+        reference_rent_xaf: number | null;
+        reference_sale_price_xaf: number | null;
+        deposit_amount_xaf: number | null;
+        advance_months: number | null;
+      }>;
+    }>("/properties?per_page=100")
       .then((r) => setProperties(r.data ?? []))
       .catch(() => {});
     apiFetch<{
@@ -140,7 +160,54 @@ export function ContractCreateModal({
 
   if (!open) return null;
 
+  function applyPropertyDefaults(propId: string, nextType: ContractType) {
+    const prop = properties.find((p) => String(p.id) === propId);
+    if (!prop) return;
+
+    // Auto-remplir le propriétaire / vendeur / mandant
+    if (prop.owner_id) {
+      setOwnerId(String(prop.owner_id));
+    } else if (prop.owner_name) {
+      const normalized = prop.owner_name.trim().toLowerCase();
+      const matched = clients.find(
+        (c) => c.display_name.trim().toLowerCase() === normalized,
+      );
+      if (matched) {
+        setOwnerId(String(matched.id));
+      }
+    }
+
+    // Auto-remplir les montants connus du bien selon le type de contrat
+    const nextIsLease = [
+      "lease_furnished",
+      "lease_unfurnished",
+      "lease_commercial",
+      "lease_seasonal",
+    ].includes(nextType);
+    const nextIsSale = ["sale_mandate", "sale_agreement"].includes(nextType);
+
+    if (nextIsLease) {
+      if (prop.reference_rent_xaf !== null && prop.reference_rent_xaf !== undefined) {
+        setRentAmount(String(prop.reference_rent_xaf));
+      }
+      if (prop.advance_months !== null && prop.advance_months !== undefined) {
+        setAdvanceMonths(String(prop.advance_months));
+      }
+      if (prop.deposit_amount_xaf !== null && prop.deposit_amount_xaf !== undefined) {
+        setDepositAmount(String(prop.deposit_amount_xaf));
+      }
+    } else if (nextIsSale) {
+      if (
+        prop.reference_sale_price_xaf !== null &&
+        prop.reference_sale_price_xaf !== undefined
+      ) {
+        setTotalAmount(String(prop.reference_sale_price_xaf));
+      }
+    }
+  }
+
   // Adaptation des champs selon le modèle / type de contrat
+  const selectedProperty = properties.find((p) => String(p.id) === propertyId) ?? null;
   const isLease = [
     "lease_furnished",
     "lease_unfurnished",
@@ -257,6 +324,9 @@ export function ContractCreateModal({
                   if (found) {
                     setType(found.type);
                     setTitle(found.name);
+                    if (propertyId) {
+                      applyPropertyDefaults(propertyId, found.type);
+                    }
                   }
                 }}
                 className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
@@ -296,7 +366,11 @@ export function ContractCreateModal({
               </label>
               <select
                 value={propertyId}
-                onChange={(e) => setPropertyId(e.target.value)}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setPropertyId(id);
+                  applyPropertyDefaults(id, type);
+                }}
                 className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
               >
                 <option value="">—</option>
@@ -447,6 +521,13 @@ export function ContractCreateModal({
                   </option>
                 ))}
               </select>
+              {!ownerId && selectedProperty?.owner_name && (
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  {locale === "fr"
+                    ? `Propriétaire indiqué sur le bien : ${selectedProperty.owner_name}`
+                    : `Owner noted on property: ${selectedProperty.owner_name}`}
+                </p>
+              )}
             </div>
           )}
 

@@ -6,11 +6,14 @@ namespace Tests\Feature;
 
 use App\Models\Contract;
 use App\Models\ContractTemplate;
+use App\Models\FinancialAccount;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Support\RolesAndPermissions;
 use Database\Seeders\ContractTemplatesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsAndTaxRatesSeeder;
+use Database\Seeders\TreasurySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -27,6 +30,7 @@ final class ContractManagementTest extends TestCase
             RolesAndPermissionsSeeder::class,
             SettingsAndTaxRatesSeeder::class,
             ContractTemplatesSeeder::class,
+            TreasurySeeder::class,
         ]);
     }
 
@@ -117,5 +121,40 @@ final class ContractManagementTest extends TestCase
         $this->actingAs($dg)->postJson("/api/v1/contracts/{$contractId}/signed-scan", [
             'file' => UploadedFile::fake()->create('signed.pdf', 120, 'application/pdf'),
         ])->assertOk()->assertJsonPath('status', 'active');
+    }
+
+    public function test_validating_sale_mandate_books_commission_to_treasury(): void
+    {
+        Storage::fake('local');
+
+        $dg = User::factory()->create();
+        $dg->assignRole(RolesAndPermissions::ROLE_DG);
+
+        $created = $this->actingAs($dg)->postJson('/api/v1/contracts', [
+            'type' => 'sale_mandate',
+            'locale' => 'fr',
+            'title' => 'Mandat de vente Immeuble ANTIC',
+            'total_amount_xaf' => 100000000,
+            'commission_rate_bps' => 1000, // 10 %
+        ])->assertCreated()->json();
+
+        $response = $this->actingAs($dg)
+            ->postJson("/api/v1/contracts/{$created['id']}/validate")
+            ->assertOk()
+            ->assertJsonPath('status', 'validated')
+            ->assertJsonPath('commission_booked_xaf', 10000000);
+
+        $tx = Transaction::query()
+            ->where('contract_id', $created['id'])
+            ->where('type', 'income')
+            ->first();
+
+        $this->assertNotNull($tx);
+        $this->assertSame(10000000, $tx->amount_xaf);
+        $this->assertSame('own', $tx->scope);
+        $this->assertSame('validated', $tx->status);
+
+        $cashAccount = FinancialAccount::query()->where('type', 'cash')->firstOrFail();
+        $this->assertSame(10000000, $cashAccount->currentBalanceXaf());
     }
 }
