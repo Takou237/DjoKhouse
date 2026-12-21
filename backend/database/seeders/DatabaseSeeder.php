@@ -19,10 +19,14 @@ final class DatabaseSeeder extends Seeder
             TreasurySeeder::class,
         ]);
 
-        // Compte DG / Super-Admin de démonstration uniquement hors production
-        if (! app()->environment('production')) {
-            $email = (string) env('DJK_SEED_DG_EMAIL', 'dg@djokhouse.cm');
-            $password = (string) env('DJK_SEED_DG_PASSWORD', 'DjoKhouse@2026!');
+        // Compte DG / Super-Admin : démo hors prod, ou amorçage explicite via env en prod
+        $explicitEmail = env('DJK_SEED_DG_EMAIL');
+        $explicitPassword = env('DJK_SEED_DG_PASSWORD');
+        $shouldSeedDg = ! app()->environment('production') || (! empty($explicitEmail) && ! empty($explicitPassword));
+
+        if ($shouldSeedDg) {
+            $email = (string) ($explicitEmail ?: 'dg@djokhouse.cm');
+            $password = (string) ($explicitPassword ?: 'DjoKhouse@2026!');
 
             $dg = User::query()->firstOrCreate(
                 ['email' => $email],
