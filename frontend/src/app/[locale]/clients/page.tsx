@@ -9,6 +9,7 @@ import {
   Download,
   Plus,
   Search,
+  Trash2,
   UserRound,
   Users,
 } from "lucide-react";
@@ -34,6 +35,7 @@ export default function ClientsPage() {
   const locale = useLocale();
   const { hasPermission } = useAuth();
   const canCreate = hasPermission("clients.create");
+  const canArchive = hasPermission("clients.archive");
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -82,6 +84,25 @@ export default function ClientsPage() {
     ...(typeFilter === "company" ? { is_company: "1" } : {}),
     ...(typeFilter === "individual" ? { is_company: "0" } : {}),
   }).toString()}`;
+
+  async function handleArchiveClient(id: number, label: string) {
+    const reason = window.prompt(
+      locale === "fr"
+        ? `Motif de suppression du tiers ${label} :`
+        : `Reason for deleting party ${label}:`,
+      locale === "fr" ? "Suppression par l'administrateur" : "Deleted by administrator",
+    );
+    if (!reason || reason.trim().length < 3) return;
+    try {
+      await apiFetch(`/clients/${id}/archive`, {
+        method: "POST",
+        body: JSON.stringify({ reason: reason.trim() }),
+      });
+      void loadClients();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Erreur lors de la suppression.");
+    }
+  }
 
   return (
     <AppShell>
@@ -212,18 +233,23 @@ export default function ClientsPage() {
                   <th className="px-5 py-3.5">{locale === "fr" ? "Catégories" : "Categories"}</th>
                   <th className="px-5 py-3.5">{locale === "fr" ? "Contact" : "Contact"}</th>
                   <th className="px-5 py-3.5">{locale === "fr" ? "Ville" : "City"}</th>
+                  {canArchive && (
+                    <th className="px-5 py-3.5 text-right">
+                      {locale === "fr" ? "Actions" : "Actions"}
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-10 text-center text-gray-400">
+                    <td colSpan={canArchive ? 7 : 6} className="px-5 py-10 text-center text-gray-400">
                       {locale === "fr" ? "Chargement..." : "Loading..."}
                     </td>
                   </tr>
                 ) : items.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-10 text-center text-gray-400">
+                    <td colSpan={canArchive ? 7 : 6} className="px-5 py-10 text-center text-gray-400">
                       {t("empty")}
                     </td>
                   </tr>
@@ -268,6 +294,18 @@ export default function ClientsPage() {
                       <td className="px-5 py-3.5 text-gray-600 dark:text-gray-300">
                         {c.city ?? "—"}
                       </td>
+                      {canArchive && (
+                        <td className="px-5 py-3.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => void handleArchiveClient(c.id, c.display_name)}
+                            title={locale === "fr" ? "Supprimer" : "Delete"}
+                            className="inline-flex items-center justify-center rounded-lg border border-gray-200 p-1.5 text-error-600 hover:bg-error-50 dark:border-gray-700 dark:hover:bg-error-500/15"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))
                 )}

@@ -14,6 +14,7 @@ import {
   MapPin,
   Plus,
   Search,
+  Trash2,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { useAuth } from "@/components/auth-provider";
@@ -42,6 +43,7 @@ export default function PropertiesPage() {
   const locale = useLocale();
   const { hasPermission } = useAuth();
   const canCreate = hasPermission("properties.create");
+  const canArchive = hasPermission("properties.archive");
 
   const [view, setView] = useState<ViewMode>("table");
   const [search, setSearch] = useState("");
@@ -102,6 +104,25 @@ export default function PropertiesPage() {
       const arr = childrenMap.get(p.parent_id) ?? [];
       arr.push(p);
       childrenMap.set(p.parent_id, arr);
+    }
+  }
+
+  async function handleArchiveProperty(p: PropertyItem) {
+    const reason = window.prompt(
+      locale === "fr"
+        ? `Motif de suppression du bien ${p.reference} :`
+        : `Reason for deleting property ${p.reference}:`,
+      locale === "fr" ? "Suppression par l'administrateur" : "Deleted by administrator",
+    );
+    if (!reason || reason.trim().length < 3) return;
+    try {
+      await apiFetch(`/properties/${p.id}/archive`, {
+        method: "POST",
+        body: JSON.stringify({ reason: reason.trim() }),
+      });
+      void loadProperties();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Erreur lors de la suppression.");
     }
   }
 
@@ -282,6 +303,11 @@ export default function PropertiesPage() {
                     <th className="px-5 py-3.5">{locale === "fr" ? "Surface" : "Area"}</th>
                     <th className="px-5 py-3.5">{locale === "fr" ? "Loyer réf." : "Ref. rent"}</th>
                     <th className="px-5 py-3.5">{locale === "fr" ? "Statut" : "Status"}</th>
+                    {canArchive && (
+                      <th className="px-5 py-3.5 text-right">
+                        {locale === "fr" ? "Actions" : "Actions"}
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -323,6 +349,18 @@ export default function PropertiesPage() {
                       <td className="px-5 py-3.5">
                         <PropertyStatusBadge status={p.status} />
                       </td>
+                      {canArchive && (
+                        <td className="px-5 py-3.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => void handleArchiveProperty(p)}
+                            title={locale === "fr" ? "Supprimer" : "Delete"}
+                            className="inline-flex items-center justify-center rounded-lg border border-gray-200 p-1.5 text-error-600 hover:bg-error-50 dark:border-gray-700 dark:hover:bg-error-500/15"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

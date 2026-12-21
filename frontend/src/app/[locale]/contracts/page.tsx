@@ -4,9 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { FileDown, FileSignature, Plus, Search, ShieldCheck } from "lucide-react";
+import { FileDown, FileSignature, Plus, Search, ShieldCheck, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { useAuth } from "@/components/auth-provider";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -31,9 +32,11 @@ export default function ContractsPage() {
   const canCreate =
     hasPermission("contracts.create") ||
     hasPermission("contracts.create_draft");
+  const canArchive = hasPermission("contracts.archive");
 
   const [contracts, setContracts] = useState<ContractItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -63,6 +66,32 @@ export default function ContractsPage() {
     }, 150);
     return () => clearTimeout(timer);
   }, [loadContracts]);
+
+  async function handleArchiveContract(c: ContractItem) {
+    const reason = window.prompt(
+      locale === "fr"
+        ? `Motif de suppression du contrat ${c.reference} :`
+        : `Reason for deleting contract ${c.reference}:`,
+      locale === "fr" ? "Suppression par l'administrateur" : "Deleted by administrator",
+    );
+    if (!reason || reason.trim().length < 3) return;
+    setNotice(null);
+    const res = await apiFetch<{ message: string; commission_reversed_xaf?: number }>(
+      `/contracts/${c.id}/archive`,
+      {
+        method: "POST",
+        body: JSON.stringify({ reason: reason.trim() }),
+      },
+    );
+    if (res.commission_reversed_xaf && res.commission_reversed_xaf > 0) {
+      setNotice(
+        locale === "fr"
+          ? `Contrat supprimé et commission de ${formatXaf(res.commission_reversed_xaf)} retirée de la caisse.`
+          : `Contract deleted and ${formatXaf(res.commission_reversed_xaf)} commission removed from cash.`,
+      );
+    }
+    void loadContracts();
+  }
 
   return (
     <AppShell>
@@ -129,6 +158,8 @@ export default function ContractsPage() {
           </label>
         </div>
 
+        {notice && <Alert variant="success">{notice}</Alert>}
+
         {loading ? (
           <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center text-sm text-gray-500 dark:border-gray-800 dark:bg-gray-900">
             {locale === "fr" ? "Chargement..." : "Loading..."}
@@ -161,7 +192,9 @@ export default function ContractsPage() {
                     <th className="px-4 py-3.5 text-right">
                       {locale === "fr" ? "Montant" : "Amount"}
                     </th>
-                    <th className="px-5 py-3.5 text-right">PDF</th>
+                    <th className="px-5 py-3.5 text-right">
+                      {locale === "fr" ? "Actions" : "Actions"}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -219,17 +252,29 @@ export default function ContractsPage() {
                         )}
                       </td>
                       <td className="px-5 py-4 text-right">
-                        {c.pdf_url && (
-                          <a
-                            href={c.pdf_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-medium text-brand-600 hover:bg-brand-50 dark:border-gray-700 dark:text-brand-300"
-                          >
-                            <FileDown className="h-3.5 w-3.5" />
-                            PDF
-                          </a>
-                        )}
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {c.pdf_url && (
+                            <a
+                              href={c.pdf_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-medium text-brand-600 hover:bg-brand-50 dark:border-gray-700 dark:text-brand-300"
+                            >
+                              <FileDown className="h-3.5 w-3.5" />
+                              PDF
+                            </a>
+                          )}
+                          {canArchive && !c.deleted_at && (
+                            <button
+                              type="button"
+                              onClick={() => void handleArchiveContract(c)}
+                              title={locale === "fr" ? "Supprimer" : "Delete"}
+                              className="inline-flex items-center justify-center rounded-lg border border-gray-200 p-1.5 text-error-600 hover:bg-error-50 dark:border-gray-700 dark:hover:bg-error-500/15"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

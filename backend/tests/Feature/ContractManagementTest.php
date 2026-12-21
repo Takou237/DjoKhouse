@@ -156,5 +156,23 @@ final class ContractManagementTest extends TestCase
 
         $cashAccount = FinancialAccount::query()->where('type', 'cash')->firstOrFail();
         $this->assertSame(10000000, $cashAccount->currentBalanceXaf());
+
+        // Archiving / deleting the contract removes the commission from cash
+        $this->actingAs($dg)
+            ->postJson("/api/v1/contracts/{$created['id']}/archive", [
+                'reason' => 'Annulation du mandat',
+            ])
+            ->assertOk()
+            ->assertJsonPath('commission_reversed_xaf', 10000000);
+
+        $this->assertSame(0, $cashAccount->fresh()->currentBalanceXaf());
+        $this->assertSoftDeleted('transactions', ['id' => $tx->id]);
+
+        // Restoring the contract restores the commission back to cash
+        $this->actingAs($dg)
+            ->postJson("/api/v1/contracts/{$created['id']}/restore")
+            ->assertOk();
+
+        $this->assertSame(10000000, $cashAccount->fresh()->currentBalanceXaf());
     }
 }

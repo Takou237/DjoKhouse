@@ -467,18 +467,50 @@ final class ContractController extends Controller
             'reason' => ['required', 'string', 'min:3', 'max:500'],
         ]);
 
-        $contract->archive($data['reason'], $actor);
+        $commissionReversedXaf = 0;
+
+        DB::transaction(function () use ($contract, $data, $actor, &$commissionReversedXaf): void {
+            $contract->archive($data['reason'], $actor);
+
+            // Retirer automatiquement de la caisse toute commission générée par ce contrat
+            $feeCategoryIds = FinancialCategory::query()
+                ->whereIn('code', ['INC-FEE-SALE', 'INC-FEE-MGT'])
+                ->pluck('id');
+
+            $commissionTxs = Transaction::query()
+                ->where('contract_id', $contract->id)
+                ->where('type', 'income')
+                ->when($feeCategoryIds->isNotEmpty(), fn ($q) => $q->whereIn('category_id', $feeCategoryIds))
+                ->get();
+
+            foreach ($commissionTxs as $tx) {
+                $commissionReversedXaf += (int) $tx->amount_xaf;
+                $tx->archive("Suppression du contrat {$contract->reference} : {$data['reason']}", $actor);
+
+                AuditLogger::log(
+                    'commission_reversed',
+                    "Commission {$tx->reference} ({$tx->amount_xaf} FCFA) retirée de la caisse suite à la suppression du contrat {$contract->reference}",
+                    $tx,
+                    $actor,
+                    ['contract_id' => $contract->id, 'amount_xaf' => $tx->amount_xaf],
+                    logName: 'treasury',
+                );
+            }
+        });
 
         AuditLogger::log(
             'contract_archived',
             "Contrat {$contract->reference} archivé",
             $contract,
             $actor,
-            ['reason' => $data['reason']],
+            ['reason' => $data['reason'], 'commission_reversed_xaf' => $commissionReversedXaf],
             logName: 'contracts',
         );
 
-        return response()->json(['message' => 'Contrat archivé avec succès.']);
+        return response()->json([
+            'message' => 'Contrat archivé avec succès.',
+            'commission_reversed_xaf' => $commissionReversedXaf,
+        ]);
     }
 
     public function restore(Request $request, int $id): JsonResponse
@@ -488,7 +520,24 @@ final class ContractController extends Controller
         $contract = Contract::withTrashed()->findOrFail($id);
         $this->authorize('restore', $contract);
 
-        $contract->restoreArchive($actor);
+        DB::transaction(function () use ($contract, $actor): void {
+            $contract->restoreArchive($actor);
+
+            // Restaurer les commissions archivées liées à ce contrat
+            $feeCategoryIds = FinancialCategory::query()
+                ->whereIn('code', ['INC-FEE-SALE', 'INC-FEE-MGT'])
+                ->pluck('id');
+
+            $archivedTxs = Transaction::onlyTrashed()
+                ->where('contract_id', $contract->id)
+                ->where('type', 'income')
+                ->when($feeCategoryIds->isNotEmpty(), fn ($q) => $q->whereIn('category_id', $feeCategoryIds))
+                ->get();
+
+            foreach ($archivedTxs as $tx) {
+                $tx->restoreArchive($actor);
+            }
+        });
 
         AuditLogger::log(
             'contract_restored',

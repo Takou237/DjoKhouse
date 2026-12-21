@@ -10,6 +10,7 @@ import {
   MapPin,
   Plus,
   Search,
+  Trash2,
   UserRound,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
@@ -40,6 +41,7 @@ export default function ProjectsPage() {
   const canCreate =
     hasPermission("projects.create") ||
     hasPermission("projects.create_assigned");
+  const canArchive = hasPermission("projects.archive");
 
   const [projects, setProjects] = useState<ProjectSummaryItem[]>([]);
   const [counts, setCounts] = useState<Record<ProjectStatus, number>>({
@@ -97,6 +99,21 @@ export default function ProjectsPage() {
   }, [hasPermission]);
 
   const totalCount = Object.values(counts).reduce((a, b) => a + b, 0);
+
+  async function handleArchiveProject(p: ProjectSummaryItem) {
+    const reason = window.prompt(
+      locale === "fr"
+        ? `Motif de suppression du projet ${p.reference} :`
+        : `Reason for deleting project ${p.reference}:`,
+      locale === "fr" ? "Suppression par l'administrateur" : "Deleted by administrator",
+    );
+    if (!reason || reason.trim().length < 3) return;
+    await apiFetch(`/projects/${p.id}/archive`, {
+      method: "POST",
+      body: JSON.stringify({ reason: reason.trim() }),
+    });
+    void loadProjects();
+  }
 
   return (
     <AppShell>
@@ -253,6 +270,11 @@ export default function ProjectsPage() {
                     <th className="px-5 py-3.5 text-right">
                       {locale === "fr" ? "Budget prévu" : "Planned budget"}
                     </th>
+                    {canArchive && (
+                      <th className="px-4 py-3.5 text-right">
+                        {locale === "fr" ? "Actions" : "Actions"}
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -307,6 +329,18 @@ export default function ProjectsPage() {
                       <td className="px-5 py-4 text-right font-mono text-xs font-medium text-gray-900 dark:text-white">
                         {formatXaf(p.budget_planned_xaf)}
                       </td>
+                      {canArchive && (
+                        <td className="px-4 py-4 text-right">
+                          <button
+                            type="button"
+                            onClick={() => void handleArchiveProject(p)}
+                            title={locale === "fr" ? "Supprimer" : "Delete"}
+                            className="inline-flex items-center justify-center rounded-lg border border-gray-200 p-1.5 text-error-600 hover:bg-error-50 dark:border-gray-700 dark:hover:bg-error-500/15"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
