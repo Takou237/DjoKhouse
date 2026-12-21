@@ -1076,3 +1076,95 @@ export interface CommercialPerformanceItem {
   collected_xaf: number;
   commissions_xaf: number;
 }
+
+export type ProspectStatus =
+  | "new"
+  | "contacted"
+  | "qualified"
+  | "visit_scheduled"
+  | "negotiation"
+  | "converted"
+  | "lost";
+
+export type ProspectSource =
+  | "event"
+  | "zone"
+  | "social_media"
+  | "referral"
+  | "website"
+  | "walk_in"
+  | "other";
+
+export type ProspectInterestType =
+  | "rent"
+  | "buy"
+  | "invest"
+  | "construction"
+  | "other";
+
+export interface ProspectActivityItem {
+  id: number;
+  type: "note" | "call" | "email" | "visit" | "status_change" | "conversion";
+  content: string;
+  occurred_at: string | null;
+  author_name: string | null;
+}
+
+export interface ProspectItem {
+  id: number;
+  reference: string;
+  display_name: string;
+  is_company: boolean;
+  company_name: string | null;
+  phone: string | null;
+  email: string | null;
+  city: string | null;
+  district: string | null;
+  status: ProspectStatus;
+  lost_reason: string | null;
+  source: ProspectSource;
+  interest_type: ProspectInterestType;
+  budget_xaf: number;
+  assigned_to: number | null;
+  assignee: { id: number; name: string; email: string } | null;
+  commercial_zone_id: number | null;
+  zone: { id: number; name: string; city: string } | null;
+  event_id: number | null;
+  event: { id: number; reference: string; title: string; status: string } | null;
+  property_id: number | null;
+  property: {
+    id: number;
+    reference: string;
+    name: string;
+    city: string | null;
+    district: string | null;
+    property_type: string;
+  } | null;
+  client_id: number | null;
+  client: {
+    id: number;
+    reference: string;
+    display_name: string;
+    categories: string[];
+  } | null;
+  contract_id: number | null;
+  next_action_at: string | null;
+  converted_at: string | null;
+  notes: string | null;
+  archived: boolean;
+  activities?: ProspectActivityItem[];
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface ProspectListResponse {
+  data: ProspectItem[];
+  counts_by_status: Record<ProspectStatus, number>;
+  stats: {
+    total: number;
+    pipeline_xaf: number;
+    negotiation: number;
+    converted: number;
+    conversion_rate: number;
+  };
+}

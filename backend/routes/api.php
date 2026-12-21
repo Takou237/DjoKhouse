@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\PropertyController;
+use App\Http\Controllers\Api\V1\ProspectController;
 use App\Http\Controllers\Api\V1\QuoteController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
@@ -240,5 +241,18 @@ Route::prefix('v1')->group(function (): void {
         });
 
         Route::get('/commercial-performances', [CommercialFieldController::class, 'performances'])->name('api.v1.commercial.performances');
+
+        // Prospects & Conversion en client (§ 11.2)
+        Route::prefix('prospects')->group(function (): void {
+            Route::get('/', [ProspectController::class, 'index'])->name('api.v1.prospects.index');
+            Route::post('/', [ProspectController::class, 'store'])->name('api.v1.prospects.store');
+            Route::get('/{id}', [ProspectController::class, 'show'])->whereNumber('id')->name('api.v1.prospects.show');
+            Route::put('/{id}', [ProspectController::class, 'update'])->whereNumber('id')->name('api.v1.prospects.update');
+            Route::post('/{id}/status', [ProspectController::class, 'changeStatus'])->whereNumber('id')->name('api.v1.prospects.status');
+            Route::post('/{id}/activities', [ProspectController::class, 'storeActivity'])->whereNumber('id')->name('api.v1.prospects.activities.store');
+            Route::post('/{id}/convert', [ProspectController::class, 'convert'])->whereNumber('id')->name('api.v1.prospects.convert');
+            Route::post('/{id}/archive', [ProspectController::class, 'archive'])->whereNumber('id')->name('api.v1.prospects.archive');
+            Route::post('/{id}/restore', [ProspectController::class, 'restore'])->whereNumber('id')->name('api.v1.prospects.restore');
+        });
     });
 });

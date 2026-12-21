@@ -19,6 +19,7 @@ import {
   ReceiptText,
   Settings,
   Sun,
+  Target,
   UserRound,
   Wallet,
   X,
@@ -110,6 +111,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       label: t("nav.clients"),
       icon: UserRound,
       show: hasPermission("clients.view") || hasPermission("clients.view_assigned"),
+    },
+    {
+      href: `/${locale}/prospects`,
+      label: t("nav.prospects"),
+      icon: Target,
+      show:
+        hasPermission("clients.view") ||
+        hasPermission("clients.view_assigned") ||
+        hasPermission("clients.create"),
     },
     {
       href: `/${locale}/projects`,

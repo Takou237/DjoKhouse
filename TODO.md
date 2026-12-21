@@ -578,14 +578,14 @@ DjoKhouse/
 
 ### 11.2 Menu Prospects dédié & Conversion en Client
 **Backend**
-- [ ] Endpoint / vue dédiée **Prospects** (`clients` étiquetés `prospect` ou table dédiée `leads` liée) avec pipeline commercial (nouveau, contacté, qualifié, visite planifiée, négociation, **converti**, perdu + motif), origine (événement, zone, réseau social, recommandation), commercial assigné, bien(s) d'intérêt et budget estimé `BIGINT` XAF.
-- [ ] Action métier **« Convertir en client »** (automatique ou en 1 clic lors de la validation d'une vente ou d'un bail) : bascule vers `tenant` / `buyer`, conservation de tout l'historique d'échanges/notes/visites/événements d'origine, liaison au contrat créé.
-- [ ] Tests RBAC (chaque commercial voit ses prospects / sa zone ; DG & Responsable Commercial voient tout).
+- [x] Endpoint / vue dédiée **Prospects** (`clients` étiquetés `prospect` ou table dédiée `leads` liée) avec pipeline commercial (nouveau, contacté, qualifié, visite planifiée, négociation, **converti**, perdu + motif), origine (événement, zone, réseau social, recommandation), commercial assigné, bien(s) d'intérêt et budget estimé `BIGINT` XAF.
+- [x] Action métier **« Convertir en client »** (automatique ou en 1 clic lors de la validation d'une vente ou d'un bail) : bascule vers `tenant` / `buyer`, conservation de tout l'historique d'échanges/notes/visites/événements d'origine, liaison au contrat créé.
+- [x] Tests RBAC (chaque commercial voit ses prospects / sa zone ; DG & Responsable Commercial voient tout).
 
 **Frontend**
-- [ ] Entrée dédiée **Prospects** dans le menu principal (en plus de **Clients / Tiers**).
-- [ ] Vues **Liste** et **Kanban** filtrables par commercial, zone, événement d'origine, statut et bien d'intérêt.
-- [ ] Bouton **« Convertir en client »** (vente ou location) ouvrant directement le brouillon de contrat pré-rempli.
+- [x] Entrée dédiée **Prospects** dans le menu principal (en plus de **Clients / Tiers**).
+- [x] Vues **Liste** et **Kanban** filtrables par commercial, zone, événement d'origine, statut et bien d'intérêt.
+- [x] Bouton **« Convertir en client »** (vente ou location) ouvrant directement le brouillon de contrat pré-rempli.
 
 ### 11.3 Cartographie Google Maps (Terrains, Biens & Services)
 **Backend**

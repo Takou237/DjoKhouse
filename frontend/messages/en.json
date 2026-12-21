@@ -9,6 +9,7 @@
     "properties": "Properties & Units",
     "properties": "Properties",
     "clients": "Clients / Parties",
+    "prospects": "Prospects",
     "projects": "Projects",
     "contracts": "Contracts & DMS",
     "billing": "Invoices & Quotes",
@@ -369,5 +370,13 @@
     "tabPerformances": "Sales & performance",
     "newEvent": "New event",
     "newZone": "New zone"
+  },
+  "prospects": {
+    "title": "Prospects & Sales Pipeline",
+    "subtitle": "Track leads by sales rep, zone and event with 1-click conversion into clients.",
+    "newProspect": "New prospect",
+    "listView": "List",
+    "kanbanView": "Kanban",
+    "convert": "Convert to client"
   }
 }

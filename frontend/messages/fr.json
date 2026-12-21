@@ -9,6 +9,7 @@
     "properties": "Patrimoine & Biens",
     "properties": "Patrimoine",
     "clients": "Clients / Tiers",
+    "prospects": "Prospects",
     "projects": "Projets",
     "contracts": "Contrats & GED",
     "billing": "Factures & Devis",
@@ -369,5 +370,13 @@
     "tabPerformances": "Commerciaux & performances",
     "newEvent": "Nouvel événement",
     "newZone": "Nouvelle zone"
+  },
+  "prospects": {
+    "title": "Prospects & Pipeline commercial",
+    "subtitle": "Suivi des prospects par commercial, zone et événement avec conversion en client en 1 clic.",
+    "newProspect": "Nouveau prospect",
+    "listView": "Liste",
+    "kanbanView": "Kanban",
+    "convert": "Convertir en client"
   }
 }
