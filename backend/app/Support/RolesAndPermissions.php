@@ -105,6 +105,22 @@ final class RolesAndPermissions
             'mandants.view', 'mandants.create', 'mandants.update', 'mandants.validate',
             // Maintenance / SAV
             'maintenance.view', 'maintenance.view_assigned', 'maintenance.create', 'maintenance.create_assigned', 'maintenance.update', 'maintenance.update_assigned', 'maintenance.validate', 'maintenance.archive',
+            // Événements & Commerciaux (§ 11.1)
+            'events.view', 'events.create', 'events.update', 'events.archive',
+            'zones.view', 'zones.create', 'zones.update', 'zones.archive',
+            // Prospects / Pipeline commercial (§ 11.2)
+            'prospects.view', 'prospects.view_assigned', 'prospects.create', 'prospects.update', 'prospects.convert', 'prospects.archive',
+            // Cartographie (§ 11.3)
+            'map.view',
+            // Rapports (§ 11.4)
+            'reports.view', 'reports.create', 'reports.update', 'reports.validate', 'reports.archive',
+            // Pointage quotidien (§ 11.6)
+            'attendance.view', 'attendance.check_in', 'attendance.manage',
+            // Devis & Factures (§ 11.7)
+            'quotes.view', 'quotes.create', 'quotes.update', 'quotes.convert', 'quotes.archive',
+            'invoices.view', 'invoices.create', 'invoices.update', 'invoices.validate', 'invoices.archive',
+            // Registre foncier (§ 11.8)
+            'land_registry.view', 'land_registry.create', 'land_registry.update', 'land_registry.validate',
             // Dashboard & Rapports
             'dashboard.global', 'dashboard.financial', 'dashboard.rental', 'dashboard.projects_assigned', 'dashboard.crm', 'dashboard.limited',
             // Administration (Utilisateurs, Rôles & Paramètres)
@@ -137,6 +153,8 @@ final class RolesAndPermissions
                 'settings.view', 'settings.manage',
                 'audit.view',
                 'contract_templates.view', 'contract_templates.create', 'contract_templates.update',
+                'attendance.view', 'attendance.check_in', 'attendance.manage',
+                'map.view',
                 'dashboard.limited',
             ],
 
@@ -153,6 +171,11 @@ final class RolesAndPermissions
                 'fiscal_periods.view', 'fiscal_periods.create', 'fiscal_periods.update',
                 'mandants.view', 'mandants.create', 'mandants.update',
                 'maintenance.view',
+                'quotes.view',
+                'invoices.view', 'invoices.create', 'invoices.update', 'invoices.validate',
+                'reports.view', 'reports.create',
+                'attendance.check_in',
+                'map.view',
                 'dashboard.financial',
             ],
 
@@ -168,6 +191,12 @@ final class RolesAndPermissions
                 'transactions.view', 'transactions.create_rent',
                 'mandants.view',
                 'maintenance.view', 'maintenance.create', 'maintenance.update', 'maintenance.validate',
+                'land_registry.view', 'land_registry.create', 'land_registry.update',
+                'quotes.view', 'quotes.create',
+                'invoices.view', 'invoices.create',
+                'reports.view', 'reports.create',
+                'attendance.check_in',
+                'map.view',
                 'dashboard.rental',
             ],
 
@@ -180,6 +209,9 @@ final class RolesAndPermissions
                 'documents.view_assigned', 'documents.create_assigned',
                 'transactions.request_expense',
                 'maintenance.view_assigned', 'maintenance.create_assigned', 'maintenance.update_assigned',
+                'reports.view', 'reports.create',
+                'attendance.check_in',
+                'map.view',
                 'dashboard.projects_assigned',
             ],
 
@@ -191,6 +223,14 @@ final class RolesAndPermissions
                 'contracts.view', 'contracts.create_draft',
                 'documents.view', 'documents.create',
                 'maintenance.view',
+                'events.view', 'events.create', 'events.update',
+                'zones.view',
+                'prospects.view_assigned', 'prospects.create', 'prospects.update', 'prospects.convert',
+                'quotes.view', 'quotes.create', 'quotes.update', 'quotes.convert',
+                'invoices.view', 'invoices.create',
+                'reports.view', 'reports.create',
+                'attendance.check_in',
+                'map.view',
                 'dashboard.crm',
             ],
 
@@ -203,6 +243,14 @@ final class RolesAndPermissions
                 'documents.view', 'documents.create',
                 'transactions.request_expense',
                 'maintenance.view', 'maintenance.create',
+                'events.view',
+                'zones.view',
+                'prospects.view', 'prospects.create',
+                'quotes.view',
+                'invoices.view',
+                'reports.view', 'reports.create',
+                'attendance.check_in',
+                'map.view',
                 'dashboard.limited',
             ],
         ];

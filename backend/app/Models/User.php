@@ -8,6 +8,7 @@ use App\Support\Concerns\Archivable;
 use App\Support\RolesAndPermissions;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -33,6 +34,9 @@ class User extends Authenticatable
         'email',
         'phone',
         'job_title',
+        'commercial_zone_id',
+        'service_location_id',
+        'project_id',
         'locale',
         'is_active',
         'password',
@@ -63,10 +67,45 @@ class User extends Authenticatable
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'email', 'phone', 'job_title', 'locale', 'is_active', 'archive_reason'])
+            ->logOnly([
+                'name',
+                'email',
+                'phone',
+                'job_title',
+                'commercial_zone_id',
+                'service_location_id',
+                'project_id',
+                'locale',
+                'is_active',
+                'archive_reason',
+            ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs()
             ->useLogName('users');
+    }
+
+    /**
+     * @return BelongsTo<CommercialZone, $this>
+     */
+    public function commercialZone(): BelongsTo
+    {
+        return $this->belongsTo(CommercialZone::class);
+    }
+
+    /**
+     * @return BelongsTo<ServiceLocation, $this>
+     */
+    public function serviceLocation(): BelongsTo
+    {
+        return $this->belongsTo(ServiceLocation::class);
+    }
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function hasTwoFactorEnabled(): bool

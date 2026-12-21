@@ -608,9 +608,9 @@ DjoKhouse/
 - [x] Deux onglets clairs : **Rapports déposés** (formulaire dépôt rapide mobile/desktop, filtres, aperçu/téléchargement, validation DG) et **Rapports automatiques** (bilan financier, commercial, occupation, foncier).
 
 ### 11.5 Gestion des Utilisateurs & Contrôle d'Accès (Renforcement)
-- [ ] Rappel/consolidation de l'existant (`Paramètres → Utilisateurs` et `Rôles & permissions`, déjà livré en Phase 1.1–1.3) : ajouter les permissions granulaires pour les nouveaux modules (`events.*`, `zones.*`, `prospects.*`, `map.view`, `reports.*`, `attendance.*`, `invoices.*`, `quotes.*`, `land_registry.*`).
-- [ ] Permettre une gestion fine **par utilisateur** (surcharges optionnelles de permissions, rattachement à une zone commerciale / agence / projet) en plus du rôle principal.
-- [ ] Journaliser chaque changement de rôle, de permission ou de zone dans `audit_logs`.
+- [x] Rappel/consolidation de l'existant (`Paramètres → Utilisateurs` et `Rôles & permissions`, déjà livré en Phase 1.1–1.3) : ajouter les permissions granulaires pour les nouveaux modules (`events.*`, `zones.*`, `prospects.*`, `map.view`, `reports.*`, `attendance.*`, `invoices.*`, `quotes.*`, `land_registry.*`).
+- [x] Permettre une gestion fine **par utilisateur** (surcharges optionnelles de permissions, rattachement à une zone commerciale / agence / projet) en plus du rôle principal.
+- [x] Journaliser chaque changement de rôle, de permission ou de zone dans `audit_logs`.
 
 ### 11.6 Menu Pointage quotidien du personnel (Arrivée / Départ)
 **Backend**

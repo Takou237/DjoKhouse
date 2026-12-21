@@ -3,7 +3,15 @@
 import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, KeyRound, Plus, RotateCcw, Search, X } from "lucide-react";
+import {
+  Archive,
+  KeyRound,
+  Plus,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +31,20 @@ export function UsersTab() {
   const [showCreate, setShowCreate] = useState(false);
   const [archiveTarget, setArchiveTarget] = useState<AuthUser | null>(null);
   const [archiveReason, setArchiveReason] = useState("");
+  const [editTarget, setEditTarget] = useState<AuthUser | null>(null);
+  const [editForm, setEditForm] = useState<{
+    role: string;
+    commercial_zone_id: string;
+    service_location_id: string;
+    project_id: string;
+    direct_permissions: string[];
+  }>({
+    role: "assistant_admin",
+    commercial_zone_id: "",
+    service_location_id: "",
+    project_id: "",
+    direct_permissions: [],
+  });
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const [form, setForm] = useState({
@@ -42,10 +64,55 @@ export function UsersTab() {
       ),
   });
 
-  const { data: rolesRes } = useQuery<{ roles: RoleInfo[] }>({
+  const { data: rolesRes } = useQuery<{ roles: RoleInfo[]; permissions: string[] }>({
     queryKey: ["roles"],
     queryFn: () => apiFetch("/roles"),
     enabled: hasPermission("roles.view"),
+  });
+
+  const { data: zonesRes } = useQuery<{ data?: Array<{ id: number; name: string }> } | Array<{ id: number; name: string }>>({
+    queryKey: ["users-modal-zones"],
+    queryFn: () => apiFetch("/commercial-zones"),
+    enabled: Boolean(editTarget),
+  });
+
+  const { data: locationsRes } = useQuery<{ data?: Array<{ id: number; name: string }> } | Array<{ id: number; name: string }>>({
+    queryKey: ["users-modal-locations"],
+    queryFn: () => apiFetch("/map/service-locations"),
+    enabled: Boolean(editTarget),
+  });
+
+  const { data: projectsRes } = useQuery<{ data?: Array<{ id: number; title?: string; name?: string }> } | Array<{ id: number; title?: string; name?: string }>>({
+    queryKey: ["users-modal-projects"],
+    queryFn: () => apiFetch("/projects?per_page=100"),
+    enabled: Boolean(editTarget),
+  });
+
+  const updateAccessMutation = useMutation({
+    mutationFn: () => {
+      if (!editTarget) throw new Error("No user selected");
+      return apiFetch(`/users/${editTarget.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          roles: [editForm.role],
+          commercial_zone_id: editForm.commercial_zone_id
+            ? Number(editForm.commercial_zone_id)
+            : null,
+          service_location_id: editForm.service_location_id
+            ? Number(editForm.service_location_id)
+            : null,
+          project_id: editForm.project_id ? Number(editForm.project_id) : null,
+          direct_permissions: editForm.direct_permissions,
+        }),
+      });
+    },
+    onSuccess: async () => {
+      setEditTarget(null);
+      await queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+    onError: (err) => {
+      setFeedback(err instanceof ApiError ? err.message : t("common.offline"));
+    },
   });
 
   const createMutation = useMutation({
@@ -113,6 +180,36 @@ export function UsersTab() {
   };
 
   const roles = rolesRes?.roles ?? [];
+  const allPermissions = rolesRes?.permissions ?? [];
+  const zones = Array.isArray(zonesRes) ? zonesRes : (zonesRes?.data ?? []);
+  const locations = Array.isArray(locationsRes)
+    ? locationsRes
+    : (locationsRes?.data ?? []);
+  const projects = Array.isArray(projectsRes)
+    ? projectsRes
+    : (projectsRes?.data ?? []);
+
+  const openEditAccess = (u: AuthUser) => {
+    setFeedback(null);
+    setEditTarget(u);
+    setEditForm({
+      role: u.roles[0] ?? "assistant_admin",
+      commercial_zone_id: u.commercial_zone_id ? String(u.commercial_zone_id) : "",
+      service_location_id: u.service_location_id ? String(u.service_location_id) : "",
+      project_id: u.project_id ? String(u.project_id) : "",
+      direct_permissions: u.direct_permissions ?? [],
+    });
+  };
+
+  const toggleDirectPerm = (perm: string) => {
+    setEditForm((prev) => ({
+      ...prev,
+      direct_permissions: prev.direct_permissions.includes(perm)
+        ? prev.direct_permissions.filter((p) => p !== perm)
+        : [...prev.direct_permissions, perm],
+    }));
+  };
+
   const roleLabel = (name: string) =>
     roles.find((r) => r.name === name)?.labels[locale] ?? name;
 
@@ -240,7 +337,19 @@ export function UsersTab() {
                             {roleLabel(r)}
                           </Badge>
                         ))}
+                        {(u.direct_permissions?.length ?? 0) > 0 && (
+                          <Badge variant="warning">
+                            +{u.direct_permissions?.length} perm.
+                          </Badge>
+                        )}
                       </div>
+                      {(u.commercial_zone_name || u.service_location_name || u.project_name) && (
+                        <p className="mt-1 text-xs text-gray-400">
+                          {[u.commercial_zone_name, u.service_location_name, u.project_name]
+                            .filter(Boolean)
+                            .join(" • ")}
+                        </p>
+                      )}
                     </td>
                     <td className="px-5 py-3.5">
                       {u.deleted_at ? (
@@ -253,6 +362,20 @@ export function UsersTab() {
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center justify-end gap-1.5">
+                        {!u.deleted_at && hasPermission("users.update") && (
+                          <button
+                            type="button"
+                            onClick={() => openEditAccess(u)}
+                            title={
+                              locale === "fr"
+                                ? "Accès & rattachements"
+                                : "Access & assignments"
+                            }
+                            className="rounded-lg p-1.5 text-gray-400 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-500/15 dark:hover:text-brand-300"
+                          >
+                            <SlidersHorizontal className="h-4 w-4" />
+                          </button>
+                        )}
                         {!u.deleted_at && hasPermission("users.reset_2fa") && (
                           <button
                             type="button"
@@ -392,6 +515,170 @@ export function UsersTab() {
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit access & assignments modal (§ 11.5) */}
+      {editTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/60 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-gray-100 bg-white p-6 shadow-xl dark:border-gray-800 dark:bg-gray-900">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  {locale === "fr"
+                    ? `Accès & rattachements — ${editTarget.name}`
+                    : `Access & assignments — ${editTarget.name}`}
+                </h3>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  {editTarget.email}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditTarget(null)}
+                className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                    {t("admin.role")}
+                  </label>
+                  <select
+                    value={editForm.role}
+                    onChange={(e) =>
+                      setEditForm((prev) => ({ ...prev, role: e.target.value }))
+                    }
+                    className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                  >
+                    {roles.map((r) => (
+                      <option key={r.name} value={r.name}>
+                        {r.labels[locale]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                    {locale === "fr" ? "Zone commerciale" : "Commercial zone"}
+                  </label>
+                  <select
+                    value={editForm.commercial_zone_id}
+                    onChange={(e) =>
+                      setEditForm((prev) => ({
+                        ...prev,
+                        commercial_zone_id: e.target.value,
+                      }))
+                    }
+                    className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                  >
+                    <option value="">—</option>
+                    {zones.map((z) => (
+                      <option key={z.id} value={String(z.id)}>
+                        {z.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                    {locale === "fr" ? "Agence / Site" : "Agency / Site"}
+                  </label>
+                  <select
+                    value={editForm.service_location_id}
+                    onChange={(e) =>
+                      setEditForm((prev) => ({
+                        ...prev,
+                        service_location_id: e.target.value,
+                      }))
+                    }
+                    className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                  >
+                    <option value="">—</option>
+                    {locations.map((loc) => (
+                      <option key={loc.id} value={String(loc.id)}>
+                        {loc.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                    {locale === "fr" ? "Projet rattaché" : "Assigned project"}
+                  </label>
+                  <select
+                    value={editForm.project_id}
+                    onChange={(e) =>
+                      setEditForm((prev) => ({ ...prev, project_id: e.target.value }))
+                    }
+                    className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                  >
+                    <option value="">—</option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={String(p.id)}>
+                        {p.title ?? p.name ?? `#${p.id}`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                    {locale === "fr"
+                      ? "Permissions directes additionnelles (hors rôle)"
+                      : "Additional direct permissions (outside role)"}
+                  </label>
+                  <span className="text-xs text-gray-400">
+                    {editForm.direct_permissions.length}
+                  </span>
+                </div>
+                <div className="max-h-56 overflow-y-auto rounded-xl border border-gray-200 p-3 dark:border-gray-700">
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {allPermissions.map((perm) => (
+                      <label
+                        key={perm}
+                        className="flex cursor-pointer items-center gap-2 text-xs text-gray-700 dark:text-gray-300"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={editForm.direct_permissions.includes(perm)}
+                          onChange={() => toggleDirectPerm(perm)}
+                          className="h-3.5 w-3.5 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                        />
+                        <span className="font-mono">{perm}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setEditTarget(null)}
+                >
+                  {locale === "fr" ? "Annuler" : "Cancel"}
+                </Button>
+                <Button
+                  type="button"
+                  isLoading={updateAccessMutation.isPending}
+                  onClick={() => updateAccessMutation.mutate()}
+                >
+                  {locale === "fr" ? "Enregistrer" : "Save"}
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       )}

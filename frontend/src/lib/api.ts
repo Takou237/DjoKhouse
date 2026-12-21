@@ -96,9 +96,16 @@ export interface AuthUser {
   email: string;
   phone: string | null;
   job_title: string | null;
+  commercial_zone_id?: number | null;
+  commercial_zone_name?: string | null;
+  service_location_id?: number | null;
+  service_location_name?: string | null;
+  project_id?: number | null;
+  project_name?: string | null;
   locale: "fr" | "en";
   is_active: boolean;
   roles: string[];
+  direct_permissions?: string[];
   permissions: string[];
   two_factor_enabled: boolean;
   two_factor_required: boolean;

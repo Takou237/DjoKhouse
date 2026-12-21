@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Spatie\Permission\PermissionRegistrar;
 
 final class UserController extends Controller
 {
@@ -21,7 +22,7 @@ final class UserController extends Controller
     {
         Gate::authorize('users.view');
 
-        $query = User::query()->with(['roles', 'permissions']);
+        $query = User::query()->with(['roles', 'permissions', 'commercialZone:id,name', 'serviceLocation:id,name', 'project:id,title']);
 
         if ($request->boolean('with_archived')) {
             $query->withTrashed();
@@ -57,11 +58,16 @@ final class UserController extends Controller
             'email' => ['required', 'email', 'max:180', Rule::unique('users', 'email')],
             'phone' => ['nullable', 'string', 'max:40'],
             'job_title' => ['nullable', 'string', 'max:120'],
+            'commercial_zone_id' => ['nullable', 'integer', 'exists:commercial_zones,id'],
+            'service_location_id' => ['nullable', 'integer', 'exists:service_locations,id'],
+            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'locale' => ['nullable', Rule::in(['fr', 'en'])],
             'is_active' => ['nullable', 'boolean'],
             'password' => ['required', Password::min(10)->mixedCase()->numbers()->symbols()],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', Rule::in($validRoles)],
+            'direct_permissions' => ['nullable', 'array'],
+            'direct_permissions.*' => ['string', 'exists:permissions,name'],
         ]);
 
         $user = User::query()->create([
@@ -69,6 +75,9 @@ final class UserController extends Controller
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
             'job_title' => $data['job_title'] ?? null,
+            'commercial_zone_id' => $data['commercial_zone_id'] ?? null,
+            'service_location_id' => $data['service_location_id'] ?? null,
+            'project_id' => $data['project_id'] ?? null,
             'locale' => $data['locale'] ?? 'fr',
             'is_active' => $data['is_active'] ?? true,
             'password' => $data['password'],
@@ -76,11 +85,21 @@ final class UserController extends Controller
 
         $user->syncRoles($data['roles']);
 
+        $directPermissions = array_values(array_unique($data['direct_permissions'] ?? []));
+        if ($directPermissions !== []) {
+            $user->syncPermissions($directPermissions);
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+        }
+
         AuditLogger::log('user_created', 'Création compte utilisateur', $user, $request->user(), [
             'roles' => $data['roles'],
+            'direct_permissions' => $directPermissions,
+            'commercial_zone_id' => $user->commercial_zone_id,
+            'service_location_id' => $user->service_location_id,
+            'project_id' => $user->project_id,
         ], $request, 'users');
 
-        return (new UserResource($user->load('roles', 'permissions')))
+        return (new UserResource($user->load(['roles', 'permissions', 'commercialZone:id,name', 'serviceLocation:id,name', 'project:id,title'])))
             ->response()
             ->setStatusCode(201);
     }
@@ -89,7 +108,7 @@ final class UserController extends Controller
     {
         Gate::authorize('users.view');
 
-        $user = User::withTrashed()->with(['roles', 'permissions'])->findOrFail($id);
+        $user = User::withTrashed()->with(['roles', 'permissions', 'commercialZone:id,name', 'serviceLocation:id,name', 'project:id,title'])->findOrFail($id);
 
         return response()->json([
             'data' => new UserResource($user),
@@ -108,34 +127,63 @@ final class UserController extends Controller
             'email' => ['sometimes', 'email', 'max:180', Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:40'],
             'job_title' => ['nullable', 'string', 'max:120'],
+            'commercial_zone_id' => ['nullable', 'integer', 'exists:commercial_zones,id'],
+            'service_location_id' => ['nullable', 'integer', 'exists:service_locations,id'],
+            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'locale' => ['sometimes', Rule::in(['fr', 'en'])],
             'is_active' => ['sometimes', 'boolean'],
             'password' => ['nullable', Password::min(10)->mixedCase()->numbers()->symbols()],
             'roles' => ['sometimes', 'array', 'min:1'],
             'roles.*' => ['string', Rule::in($validRoles)],
+            'direct_permissions' => ['sometimes', 'array'],
+            'direct_permissions.*' => ['string', 'exists:permissions,name'],
         ]);
 
         $roles = $data['roles'] ?? null;
-        unset($data['roles']);
+        $hasDirectPermissions = array_key_exists('direct_permissions', $data);
+        $directPermissions = $hasDirectPermissions ? array_values(array_unique($data['direct_permissions'])) : null;
+        unset($data['roles'], $data['direct_permissions']);
 
         if (empty($data['password'])) {
             unset($data['password']);
         }
 
         $oldRoles = $user->getRoleNames()->values()->all();
+        $oldDirectPermissions = $user->getDirectPermissions()->pluck('name')->values()->all();
+        $oldAssignments = [
+            'commercial_zone_id' => $user->commercial_zone_id,
+            'service_location_id' => $user->service_location_id,
+            'project_id' => $user->project_id,
+        ];
+
         $user->update($data);
 
         if (is_array($roles)) {
             $user->syncRoles($roles);
         }
 
-        AuditLogger::log('user_updated', 'Modification compte utilisateur', $user, $request->user(), [
+        if ($hasDirectPermissions && is_array($directPermissions)) {
+            $user->syncPermissions($directPermissions);
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+        }
+
+        $freshUser = $user->fresh(['roles', 'permissions', 'commercialZone:id,name', 'serviceLocation:id,name', 'project:id,title']) ?? $user;
+
+        AuditLogger::log('user_updated', 'Modification compte utilisateur', $freshUser, $request->user(), [
             'old_roles' => $oldRoles,
-            'new_roles' => $user->fresh()?->getRoleNames()->values()->all(),
+            'new_roles' => $freshUser->getRoleNames()->values()->all(),
+            'old_direct_permissions' => $oldDirectPermissions,
+            'new_direct_permissions' => $freshUser->getDirectPermissions()->pluck('name')->values()->all(),
+            'old_assignments' => $oldAssignments,
+            'new_assignments' => [
+                'commercial_zone_id' => $freshUser->commercial_zone_id,
+                'service_location_id' => $freshUser->service_location_id,
+                'project_id' => $freshUser->project_id,
+            ],
         ], $request, 'users');
 
         return response()->json([
-            'data' => new UserResource($user->load('roles', 'permissions')),
+            'data' => new UserResource($freshUser),
         ]);
     }
 
