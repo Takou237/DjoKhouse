@@ -3,7 +3,11 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-const backendOrigin = process.env.BACKEND_ORIGIN?.replace(/\/$/, "");
+const rawBackendOrigin = process.env.BACKEND_ORIGIN?.trim().replace(/\/+$/, "");
+const backendOrigin =
+  rawBackendOrigin && /^https?:\/\//i.test(rawBackendOrigin)
+    ? rawBackendOrigin
+    : undefined;
 
 const nextConfig: NextConfig = {
   turbopack: {
