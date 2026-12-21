@@ -1,0 +1,42 @@
+{
+  "app": {
+    "name": "DjoKhouse",
+    "slogan": "Un Camerounais, un terrain",
+    "subtitle": "Plateforme interne de gestion immobilière, suivi de projets, contrats et trésorerie"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "properties": "Patrimoine & Biens",
+    "clients": "Clients / Tiers",
+    "projects": "Projets",
+    "contracts": "Contrats & GED",
+    "finance": "Trésorerie & Finances",
+    "maintenance": "Maintenance / SAV",
+    "admin": "Administration"
+  },
+  "common": {
+    "language": "Langue",
+    "currency": "FCFA (XAF)",
+    "timezone": "Africa/Douala (UTC+1)",
+    "phase0Badge": "Phase 0 — Socle opérationnel initialisé",
+    "loading": "Chargement...",
+    "apiStatus": "Statut API",
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "comingSoon": "Module prévu dans la feuille de route"
+  },
+  "home": {
+    "welcome": "Bienvenue sur l'espace interne DjoKhouse SARL",
+    "description": "Architecture découplée prête : API Laravel 12 (PostgreSQL 16) et interface Next.js bilingue FR/EN.",
+    "cards": {
+      "propertiesTitle": "Patrimoine hiérarchisé",
+      "propertiesDesc": "Sites, immeubles, lots et parcelles — propre ou sous mandat.",
+      "financeTitle": "Trésorerie multi-comptes",
+      "financeDesc": "Caisses, banques et Mobile Money en FCFA entier (BIGINT).",
+      "contractsTitle": "Contrats & PDF brandés",
+      "contractsDesc": "Modèles FR/EN, OHADA/AUDCG, variables dynamiques et cachet.",
+      "projectsTitle": "Pilotage de projets",
+      "projectsDesc": "7 statuts, cloisonnement par équipe, budget et photos chantier."
+    }
+  }
+}

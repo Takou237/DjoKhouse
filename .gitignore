@@ -1,0 +1,47 @@
+# Environment & OS
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# LaTeX build artifacts
+doc/*.aux
+doc/*.lof
+doc/*.log
+doc/*.lot
+doc/*.out
+doc/*.synctex.gz
+doc/*.toc
+
+# Backend (Laravel)
+backend/vendor/
+backend/node_modules/
+backend/public/build/
+backend/public/hot
+backend/public/storage
+backend/storage/*.key
+backend/storage/pail
+backend/.phpunit.result.cache
+backend/bootstrap/cache/*.php
+
+# Frontend (Next.js)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+frontend/coverage/
+frontend/.turbo/
+
+# Docker local volumes
+docker/data/

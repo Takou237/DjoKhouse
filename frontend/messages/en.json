@@ -1,0 +1,42 @@
+{
+  "app": {
+    "name": "DjoKhouse",
+    "slogan": "One Cameroonian, one plot of land",
+    "subtitle": "Internal platform for property management, project tracking, contracts and cash accounting"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "properties": "Properties & Units",
+    "clients": "Clients / Parties",
+    "projects": "Projects",
+    "contracts": "Contracts & DMS",
+    "finance": "Treasury & Finance",
+    "maintenance": "Maintenance / Support",
+    "admin": "Administration"
+  },
+  "common": {
+    "language": "Language",
+    "currency": "FCFA (XAF)",
+    "timezone": "Africa/Douala (UTC+1)",
+    "phase0Badge": "Phase 0 — Core foundation initialized",
+    "loading": "Loading...",
+    "apiStatus": "API Status",
+    "online": "Online",
+    "offline": "Offline",
+    "comingSoon": "Module scheduled on roadmap"
+  },
+  "home": {
+    "welcome": "Welcome to the DjoKhouse SARL internal workspace",
+    "description": "Decoupled architecture ready: Laravel 12 API (PostgreSQL 16) and bilingual FR/EN Next.js web app.",
+    "cards": {
+      "propertiesTitle": "Hierarchical portfolio",
+      "propertiesDesc": "Sites, buildings, units and plots — owned or under mandate.",
+      "financeTitle": "Multi-account treasury",
+      "financeDesc": "Cash desks, banks and Mobile Money in integer FCFA (BIGINT).",
+      "contractsTitle": "Branded contracts & PDF",
+      "contractsDesc": "FR/EN templates, OHADA/AUDCG, dynamic variables and stamp.",
+      "projectsTitle": "Project tracking",
+      "projectsDesc": "7 lifecycle statuses, team isolation, budget and site photos."
+    }
+  }
+}

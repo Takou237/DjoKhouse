@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  /* Charte DjoKhouse SARL (CDC v1.0) */
+  --djk-black: #14181f;
+  --djk-green: #007a33;
+  --djk-green-light: #eaf5ee;
+  --djk-red: #c8102e;
+  --djk-red-light: #fceeef;
+  --djk-gold: #c99a00;
+  --djk-gold-light: #fff9e6;
+  --djk-gray: #4b5563;
+  --djk-gray-light: #f3f4f6;
+  --djk-border: #d1d5db;
+
+  --background: #f8fafc;
+  --foreground: #14181f;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-djk-black: var(--djk-black);
+  --color-djk-green: var(--djk-green);
+  --color-djk-green-light: var(--djk-green-light);
+  --color-djk-red: var(--djk-red);
+  --color-djk-red-light: var(--djk-red-light);
+  --color-djk-gold: var(--djk-gold);
+  --color-djk-gold-light: var(--djk-gold-light);
+  --color-djk-gray: var(--djk-gray);
+  --color-djk-gray-light: var(--djk-gray-light);
+  --color-djk-border: var(--djk-border);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}

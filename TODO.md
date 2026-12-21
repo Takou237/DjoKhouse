@@ -1,0 +1,560 @@
+# TODO.md — Plan de réalisation complet : Plateforme DjoKhouse
+
+> **Source de référence :** [cahier_des_charges_djokhouse.pdf](file:///C:/Users/KEN%20DANIEL/Desktop/projet%20takou/document%20takou/cahier_des_charges_djokhouse.pdf) (v1.0 — 22 pages, 20 décembre 2026)  
+> **Maître d'ouvrage :** DjoKhouse SARL (*« Un Camerounais, un terrain »*) — Cameroun  
+> **Périmètre :** Plateforme web interne mono-entreprise, responsive, bilingue (**FR / EN**)  
+> **Stack cible :** Next.js (App Router, React, TypeScript, Tailwind CSS) • Laravel 11/12 (PHP 8.3+, API REST) • PostgreSQL 16+ • Redis • S3/MinIO  
+> **Horloge & devise :** Stockage UTC / affichage `Africa/Douala (UTC+1)` • **FCFA (XAF)** en entiers (`BIGINT`, sans décimales)
+
+---
+
+## Sommaire du plan
+
+1. [Vue d'ensemble & feuille de route](#1-vue-densemble--feuille-de-route)
+2. [Prérequis client & points à clarifier](#2-prérequis-client--points-à-clarifier)
+3. [Architecture & conventions transversales](#3-architecture--conventions-transversales)
+4. [Phase 0 — Cadrage technique & fondations (Semaine 0–1)](#4-phase-0--cadrage-technique--fondations-semaine-01)
+5. [Phase 1 — MVP : Socle opérationnel (Semaines 1–10)](#5-phase-1--mvp--socle-opérationnel-semaines-110)
+6. [Phase 2 — Automatisation locative, validation & fiscalité (Semaines 11–18)](#6-phase-2--automatisation-locative-validation--fiscalité-semaines-1118)
+7. [Phase 3 — CRM commercial, projets avancés & SAV (Semaines 19–24)](#7-phase-3--crm-commercial-projets-avancés--sav-semaines-1924)
+8. [Transverse — Tests, sécurité, sauvegardes, UAT & déploiement](#8-transverse--tests-sécurité-sauvegardes-uat--déploiement)
+9. [Phase 4 — Évolutions futures (optionnelles)](#9-phase-4--évolutions-futures-optionnelles)
+10. [Annexes opérationnelles (arborescence, numérotation, variables PDF)](#10-annexes-opérationnelles-arborescence-numérotation-variables-pdf)
+
+---
+
+## 1. Vue d'ensemble & feuille de route
+
+| Phase | Objectif | Période indicative | Livrable |
+| :--- | :--- | :--- | :--- |
+| **Phase 0** | Setup repo, Docker, CI/CD, conventions, UX kit | Semaine 0–1 | Environnement dev prêt + squelettes API & Web |
+| **Phase 1** | **MVP — Socle opérationnel** (auth/2FA/RBAC/audit, biens, tiers, projets base, contrats PDF, trésorerie multi-comptes, dashboard essentiel) | Semaines 1–10 | **V1.0** en production interne |
+| **Phase 2** | **Automatisation locative, validation & fiscalité** (mandants/CRG, échéances/quittances/cautions/impayés, éditeur templates & versioning, double validation, EDL photos, TVA/précompte, clôtures, alertes e-mail, tous rapports) | Semaines 11–18 | **V2.0** opérationnelle |
+| **Phase 3** | **CRM commercial, projets avancés & SAV** (pipeline Kanban & visites, Kanban/Gantt projets, appels de fonds par tranches, Maintenance/SAV complet, optimisation mobile terrain & durcissement) | Semaines 19–24 | **V3.0** (100 % des 5 activités) |
+| **Phase 4** | **Options futures** (portails externes, API Mobile Money, signature élec. certifiée, app mobile native, SYSCOHADA complet) | À planifier | Chiffrage dédié |
+
+> **Rappel délais :** 24 semaines indicatives (Phases 1 à 3) pour 1–2 développeurs full-stack.
+
+### Les 5 activités métier couvertes
+- [ ] 1. Gestion locative (longue durée & saisonnière)
+- [ ] 2. Achat / Vente / Intermédiation
+- [ ] 3. Promotion / Construction / Lotissement
+- [ ] 4. Rénovation / Maîtrise d'œuvre
+- [ ] 5. Syndic de copropriété (parties communes, charges, tickets de maintenance)
+
+### Règles de gestion non négociables (RG-01 à RG-07)
+- [ ] **RG-01 — Numérotation séquentielle unique immuable** par type d'entité et année (`DJK-XXX-2026-0001`).
+- [ ] **RG-02 — Montants entiers FCFA (`BIGINT`)**, zéro flottant, aucun arrondi imprécis.
+- [ ] **RG-03 — Fuseau horaire :** stockage UTC en base, affichage `Africa/Douala (UTC+1)`.
+- [ ] **RG-04 — Suppression physique interdite :** *Soft Delete* (`deleted_at`) + motif obligatoire + restauration réservée à la Direction.
+- [ ] **RG-05 — Immutabilité après validation/clôture :** contrat validé non modifiable (passer par un *avenant*) ; écriture en période clôturée verrouillée.
+- [ ] **RG-06 — Double écriture atomique sur virement interne** (sortie source + entrée destination dans une transaction SQL unique).
+- [ ] **RG-07 — Pièces justificatives** obligatoires de manière paramétrable par catégorie financière.
+
+---
+
+## 2. Prérequis client & points à clarifier
+
+### 2.1 Éléments à fournir par DjoKhouse SARL (Annexe B)
+- [ ] Informations légales complètes (raison sociale exacte, siège, RCCM, NIU, téléphone, e-mail officiel, nom et qualité du représentant légal).
+- [ ] Logo vectoriel / HD + scan du **cachet et de la signature** (PNG sur fond transparent).
+- [ ] Exemples actuels (Word/PDF) des contrats : bail habitation, bail commercial, mandat de gestion, mandat de vente, réservation/vente, marché de travaux.
+- [ ] Grille des seuils de double validation (ex. seuil dépenses = 250 000 FCFA) + liste nominative des premiers utilisateurs et leurs rôles.
+- [ ] Liste des comptes/caisses actifs au démarrage (caisses espèces, banques, Mobile Money) et soldes initiaux.
+- [ ] Règles exactes : honoraires de gestion (% ou forfait), pénalités de retard, délai de grâce et délais de relance.
+- [ ] Choix d'infrastructure : nom de domaine, hébergeur VPS/Cloud, fournisseur SMTP transactionnel, stockage S3 (MinIO auto-hébergé vs S3 externe).
+
+### 2.2 Points à clarifier / arbitrer avant le code
+- [ ] **Validation formelle du CDC :** le document v1.0 affiche encore le badge de statut `//` en page de garde et un tableau de validation non signé — confirmer la version finale figée.
+- [ ] **Permissions de l'Administrateur Système :** décrit en section 2.1 mais absent comme colonne dans la matrice RBAC (`Table 1`). Définir s'il a un rôle séparé du DG/Super-Admin (notamment visibilité financière optionnelle).
+- [ ] **Comptes bancaires/caisses & fonds mandants :** trancher si les fonds mandants sont suivis *uniquement* via des sous-comptes virtuels (balance par propriétaire) dans des comptes communs, ou aussi via des comptes bancaires dédiés.
+- [ ] **Cautions dans le solde de trésorerie :** la caution est encaissée sur un compte financier mais ne doit **pas** être comptabilisée en revenu (CA). Prévoir une catégorie/flag `is_deposit` exclu des calculs de revenus/marge.
+- [ ] **Choix technique Auth Next.js ↔ Laravel :** valider Sanctum **SPA Cookie** (même domaine/sous-domaine, recommandé sécurité CSRF) vs **Bearer token**.
+- [ ] **Moteur PDF :** choisir entre **Browsershot (Chromium)** (meilleur rendu CSS/mise en page contrats complexes, plus lourd en RAM/Docker) et **DomPDF** (plus léger mais support CSS limité).
+- [ ] **Version Laravel :** figer Laravel 11 ou Laravel 12 selon compatibilité des packages (`spatie/laravel-permission`, `spatie/laravel-activitylog`, `maatwebsite/excel`, 2FA TOTP).
+- [ ] **Séparation juridique bail habitation / commercial :** confirmer l'application par défaut de la TVA (19,25 %) et du précompte (10 %) selon le type de bail et le statut personne physique/morale du bailleur et du locataire.
+- [ ] **Syndic de copropriété :** préciser en Phase 2/3 le niveau de détail attendu (simple répartition de charges par immeuble/lot + tickets, sans AG ni comptabilité syndic complexe).
+- [ ] **Chiffrement des pièces sensibles :** préciser le chiffrement applicatif (at-rest Laravel `Crypt` pour secrets 2FA / chiffrement SSE-S3 pour pièces d'identité CNI/passeport).
+- [ ] **Préfixes `RG-01` complémentaires :** valider les préfixes à ajouter pour devis (`DJK-DEV`), EDL (`DJK-EDL`), avenants (`DJK-AVN`), appels de fonds (`DJK-ADF`), virements internes (`DJK-VIR`).
+
+---
+
+## 3. Architecture & conventions transversales
+
+### 3.1 Charte graphique (issue du CDC / logo DjoKhouse)
+- Noir architectural : `#14181F`
+- Vert principal DjoK : `#007A33` (fond doux : `#EAF5EE`)
+- Rouge accent : `#C8102E` (fond doux : `#FCEEEF`)
+- Or accent : `#C99A00` (fond doux : `#FFF9E6`)
+- Gris secondaire : `#4B5563` / fond alterné : `#F3F4F6` / bordures : `#D1D5DB`
+
+### 3.2 Standards de développement & qualité
+- [ ] Backend : **PSR-12** (Laravel Pint), analyse statique (**PHPStan / Larastan**), API versionnée `/api/v1/...`, `FormRequest` pour toute validation, `API Resources` pour la sérialisation, `Policies` sur chaque ressource, transactions DB (`DB::transaction`) pour toute écriture financière ou génération de séquence.
+- [ ] Frontend : **ESLint + Prettier**, **TypeScript strict**, validation **Zod + React Hook Form**, gestion cache/mutations **TanStack Query**, tableaux serveur **TanStack Table**, composants **shadcn/ui**, graphiques **Recharts**, i18n **`next-intl`** (aucun texte en dur).
+- [ ] Contrats d'API : documentation **OpenAPI / Swagger** (ex. Scramble ou L5-Swagger) maintenue à jour.
+- [ ] Réponses API normalisées (données, méta pagination, erreurs structurées i18n, codes HTTP stricts `401`, `403`, `404`, `422`).
+- [ ] Sobriété réseau Cameroun : compression auto des images uploadées (WebP/JPEG optimisé), lazy loading, pagination serveur systématique, cache HTTP léger.
+
+---
+
+## 4. Phase 0 — Cadrage technique & fondations (Semaine 0–1)
+
+### 4.1 Dépôt & environnement Docker
+- [x] Initialiser le dépôt Git (monorepo `backend/`, `frontend/`, `docker/`, `docs/` — ou deux dépôts séparés selon préférence) + stratégie de branches (`main`, `develop`, `feat/*`).
+- [x] Créer `docker-compose.yml` pour le dev local :
+  - [x] Service `php` (PHP 8.3-FPM + extensions `pdo_pgsql`, `redis`, `gd`/`imagick`, `intl`, `zip`, `bcmath`, `exif` + Chromium si Browsershot).
+  - [x] Service `nginx` (reverse proxy local HTTPS optionnel).
+  - [x] Service `postgres` (PostgreSQL 16+).
+  - [x] Service `redis` (cache, queues, locks).
+  - [x] Service `worker` (Laravel Queue worker) & `scheduler` (`schedule:work`).
+  - [x] Service `minio` (stockage objet S3 privé compatible prod).
+  - [x] Service `mailpit` (capture SMTP locale).
+  - [x] Service `frontend` (Next.js dev server).
+- [x] Préparer les fichiers `.env.example` documentés (dev, staging, prod) sans secrets commités.
+
+### 4.2 Conception BDD & documentation initiale
+- [x] Raffiner et transcrire en schéma SQL/ERD détaillé la **Figure 4** (schéma relationnel synthétique p. 16) et la **Table 4** (entités PostgreSQL + tables pivots, `settings`, `tax_rates` historisés par date d'effet, `number_sequences`, `attachments`, `notes`).
+- [x] Rédiger l'**ADR (Architecture Decision Records)** : auth Sanctum SPA vs token, moteur PDF (Browsershot vs DomPDF), stockage S3/MinIO + URLs signées, stratégie Soft Delete + unicité des colonnes (partial unique indexes PostgreSQL `WHERE deleted_at IS NULL`).
+- [ ] Préparer les maquettes/wireframes haute priorité (Login + 2FA, Dashboard, Biens, Tiers, Projet, Contrat + éditeur, Trésorerie, CRG) pour validation DG avant dev UI intensif.
+
+### 4.3 Socle Backend (Laravel)
+- [x] Installer Laravel 12 + `laravel/sanctum` *(restent à ajouter en Phase 1.1 : `spatie/laravel-permission`, `spatie/laravel-activitylog`, `maatwebsite/excel`, 2FA TOTP, moteur PDF et `intervention/image`)*.
+- [x] Configurer `config/app.php` & `config/djokhouse.php` (timezone stockage UTC, affichage `Africa/Douala`, locale `fr`/`en`, préfixes `RG-01`).
+- [x] Configurer helper/formatter monétaire `XAF` (`App\Support\MoneyXaf` en entiers `BIGINT` + BCMath + test unité exemple CDC) et `App\Support\DoualaTime` *(convertisseur montant en lettres FR/EN à ajouter pour factures/devis/quittances)*.
+- [ ] Mettre en place la gestion d'erreurs JSON centralisée et la corrélation de logs (`request_id`).
+
+### 4.4 Socle Frontend (Next.js)
+- [x] Initialiser Next.js (App Router) + TypeScript strict + Tailwind CSS + thème DjoKhouse (couleurs & typographie).
+- [x] Installer et configurer `lucide-react`, `TanStack Query`, `TanStack Table`, `React Hook Form`, `Zod`, `Recharts`, `next-intl` (locales `fr` et `en`) + `clsx` / `tailwind-merge`.
+- [ ] Construire le layout principal responsive (sidebar collapsible desktop, drawer mobile 375px+, topbar avec recherche rapide, sélecteur langue FR/EN, notifications, profil/déconnexion).
+- [x] Mettre en place le client HTTP API typé (`src/lib/api.ts`, credentials Sanctum SPA cookies, `ApiError`, `/health`).
+- [ ] Créer des composants réutilisables clés : `DataTable` serveur (filtres, tri, pagination, export), `MoneyDisplay` / `MoneyInput` (FCFA entier), `DateDisplay` (`Africa/Douala`), `FileUploader` privé (progression + preview), `ConfirmArchiveModal` (motif obligatoire Soft Delete), `StatusBadge`.
+
+### 4.5 CI/CD & qualité dès le jour 1
+- [x] Configurer GitHub Actions :
+  - [x] Job backend : Pint (lint), PHPStan/Larastan (optionnel tant que non installé), PHPUnit avec service PostgreSQL & Redis.
+  - [x] Job frontend : ESLint, `tsc --noEmit`, `next build`.
+- [ ] Installer outil de tests E2E (Playwright) prêt à recevoir les parcours critiques.
+- [ ] Mettre en place l'environnement **Préproduction (Staging)** dès que possible pour démonstrations continues.
+
+---
+
+## 5. Phase 1 — MVP : Socle opérationnel (Semaines 1–10)
+
+> **Jalon Phase 1 :** Mise en production interne **V1.0** utilisable au quotidien.
+
+### 5.1 Authentification, 2FA, RBAC, Audit & Socle métier (Semaines 1–2)
+**Backend**
+- [ ] Migrations `users` (langue `fr/en`, statut actif, `two_factor_secret` chiffré, `two_factor_recovery_codes` chiffrés, `two_factor_confirmed_at`, `last_login_at`, soft delete), `roles`, `permissions` (Spatie).
+- [ ] Seeder des **7 rôles** internes (`dg_super_admin`, `admin_systeme`, `comptable`, `gestionnaire_immo`, `chef_projet`, `commercial`, `assistant_admin`) et de toutes les permissions atomiques conformes à la **Table 1** (p. 7).
+- [ ] Auth complète : login/logout, politique complexité mot de passe (`Argon2id` ou `bcrypt`), reset mot de passe, expiration session inactive, *rate limiting* & verrouillage temporaire après échecs.
+- [ ] **2FA TOTP** complet : génération secret + QR code, vérification/activation, codes de secours à usage unique (consommables), obligation forcée via middleware pour `dg_super_admin`, `admin_systeme`, `comptable` (et optionnel activable pour tous).
+- [ ] **Journal d'audit immuable (append-only)** :
+  - [ ] Configurer `audit_logs` / Spatie Activitylog (avant/après JSON, auteur, rôle, IP, user-agent, horodatage UTC, action).
+  - [ ] Logger automatiquement : créations, modifications, archivages, restaurations, validations, rejets, téléchargements de pièces sensibles, connexions, échecs de connexion, déconnexions.
+  - [ ] Bloquer strictement `UPDATE` et `DELETE` sur `audit_logs` (au niveau modèle Eloquent + trigger/droits PostgreSQL).
+- [ ] **Soft Delete global (`RG-04`)** : trait `Archivable` imposant `archive_reason`, `archived_by`, `deleted_at`, interdiction de `forceDelete` en API, endpoint de restauration réservé à la DG.
+- [ ] **Service de numérotation séquentielle (`RG-01`)** : table `number_sequences` avec verrouillage pessimiste (`lockForUpdate`) pour garantir l'unicité sans collision (`DJK-BIEN-2026-0001`, etc.).
+- [ ] **Service stockage documentaire privé** : upload vérifié (MIME réel, taille max, renommage UUID), compression auto images (WebP/JPEG), stockage S3/MinIO privé, endpoint de téléchargement/visualisation via **URL signée temporaire** après contrôle RBAC + log audit.
+- [ ] CRUD Utilisateurs, Rôles & Permissions (réservé DG / Admin Système) + endpoint `/audit-logs` en lecture seule avec filtres avancés.
+- [ ] Tests : 2FA obligatoire, rate limiting, `403` sur permissions refusées, immutabilité audit, archivage/restauration, unicité séquences concurrentes.
+
+**Frontend**
+- [ ] Écrans : Connexion, Challenge 2FA, Enrollment 2FA obligatoire (QR + codes secours), Mot de passe oublié / réinitialisation, Profil utilisateur (langue, mot de passe, 2FA).
+- [ ] Écrans Admin : Gestion utilisateurs (création, rôles, reset 2FA, désactivation), Gestion rôles & matrice permissions, Consultation Audit Log (filtres date/utilisateur/module/action + diff avant/après JSON).
+- [ ] Garde de navigation & masquage conditionnel UI selon permissions (tout en gardant la sécurité 100 % côté serveur).
+
+### 5.2 Paramétrage DjoKhouse & Bilinguisme FR/EN (Semaine 2–3)
+**Backend**
+- [ ] Table `settings` (typée / JSONB) : raison sociale, slogan, adresse, RCCM, NIU, téléphone, e-mail, représentant légal, logo HD, cachet/signature PNG transparent, coordonnées bancaires & Mobile Money.
+- [ ] Paramètres métier : seuils double validation, délais d'alertes/relances, durée préavis par défaut, formats de numérotation `RG-01`.
+- [ ] **Table dédiée `tax_rates` (Paramétrabilité fiscale — encadré p. 6)** : taux de TVA (défaut `19,25 %`), taux de précompte sur loyer (défaut `10 %`) et règles d'exigibilité **avec date d'effet (`effective_from` / `effective_to`)** et historique — jamais figés en dur, permettant d'appliquer toute évolution de la loi de finances camerounaise sans redéploiement.
+- [ ] API lecture/mise à jour paramètres + upload logo/cachet (accès écriture réservé DG / Admin Système, audit complet).
+- [ ] Fichiers de traduction backend `lang/fr` et `lang/en` (erreurs validation, statuts, libellés PDF, e-mails).
+
+**Frontend**
+- [ ] Écran Paramètres généraux (onglets : Identité & visuels, Fiscalité & historique des taux par date d'effet, Règles métier, Workflows & seuils, Numérotation, E-mail/SMTP test).
+- [ ] Sélecteur de langue FR/EN persistant (API + cookie), dictionnaires `messages/fr.json` et `messages/en.json` complétés au fil des modules.
+
+### 5.3 Module Patrimoine & Biens Immobiliers (Semaines 3–4)
+**Backend**
+- [ ] Migrations `properties` (`reference`, `parent_id` auto-référencé multi-niveaux Site/Immeuble → Bâtiment/Étage → Lot/Parcelle, `ownership_type` propre/mandat, `owner_id`, `property_type` terrain/maison/immeuble/appartement/local commercial/entrepôt/parking, `status` parmi les 8 statuts, ville, quartier, repère local, lat/lng GPS, superficie m², pièces/chambres/salles d'eau, étage, équipements JSONB ENEO prépayé/postpayé, eau CAMWATER, forage, groupe électrogène, parking, sécurité, climatisation, meublé, valeurs de référence en `BIGINT` XAF, soft delete), `property_media` (catégorie : photo, plan, titre foncier, attestation, certificat urbanisme, diagnostic).
+- [ ] `PropertyPolicy` conforme à la matrice RBAC (DG complet, Gestion. Immo. L/C/M/A, Comptable L, Chef de Projet L*, Commercial/Assistant L/C).
+- [ ] Endpoints CRUD, arborescence hiérarchique (`/properties/{id}/tree`), changement statut historisé, upload/ordonnancement médias & documents privés, endpoint timeline consolidée (contrats, locataires, maintenance, travaux, finances).
+- [ ] Filtres avancés & recherche (type, statut, ville/quartier, propriétaire, propre/mandat, prix/loyer, superficie, disponibilité).
+- [ ] Tests RBAC + hiérarchie + filtres + archivage.
+
+**Frontend**
+- [ ] Liste biens (vues Tableau & Cartes) avec filtres multi-critères et indicateurs rapides.
+- [ ] Vue arborescente (Immeuble/Lotissement → Lots/Parcelles) avec création d'enfant directe.
+- [ ] Formulaire création/édition complet (incluant sélecteur GPS / carte Leaflet ou OpenStreetMap).
+- [ ] Fiche détail bien : synthèse, sous-lots, galerie photos (lazy loading), documents privés, équipements, valeurs de référence, timeline d'historique.
+
+### 5.4 Module Base de Données Clients / Tiers — CRM base (Semaines 4–5)
+**Backend**
+- [ ] Migrations `clients` (référence `DJK-CLI`, `is_company`, multi-étiquettes JSON/pivot : locataire, propriétaire, acheteur, prospect, garant, fournisseur/prestataire, partenaire/notaire ; champs personne physique : civilité, nom, prénoms, naissance, nationalité, profession, employeur, revenus `BIGINT` ; champs personne morale : raison sociale, forme juridique, `RCCM`, `NIU`, siège, représentant légal ; spécialité/conditions paiement/note fournisseur), `client_contacts` (contacts multiples, fonction, téléphones, e-mails, **RIB / coordonnées Mobile Money**), `client_guarantors` (liens garant ↔ locataire/contrat), `client_documents` (CNI, passeport, justificatif domicile, fiches paie, statuts, attestation fiscale, RIB / Mobile Money, `expires_at`), `client_notes` (notes internes horodatées & journal appels/e-mails/RDV).
+- [ ] `ClientPolicy` conforme RBAC (Chef de Projet L* restreint aux tiers liés à ses projets).
+- [ ] Endpoints CRUD, gestion multi-étiquettes, upload pièces privées, suivi expirations, notes/échanges, export filtré CSV/XLSX/PDF (soumis aux droits).
+- [ ] Tests (validation RCCM/NIU pour morale, RBAC, export, archivage).
+
+**Frontend**
+- [ ] Liste tiers filtrable par catégorie/type (physique vs morale) + export.
+- [ ] Formulaire adaptatif personne physique / personne morale / fournisseur.
+- [ ] Fiche tiers 360° : infos légales, contacts, garants, pièces justificatives (alerte visuelle expiration), notes & journal des échanges, onglets liés (biens, contrats, projets, paiements).
+
+### 5.5 Module Gestion de Projets — socle (Semaines 5–6)
+**Backend**
+- [ ] Migrations `projects` (référence `DJK-PRJ`, code, intitulé, type : promotion/lotissement/rénovation/mandat structuré/sur mesure, localisation, `project_manager_id`, dates prév./réelles, **7 statuts** stricts avec table `project_status_history`, budget prévisionnel `BIGINT`, recettes prévues `BIGINT`, soft delete), `project_users` (assignation équipe), `project_clients`, `project_properties`, `project_budget_lines` (poste/catégorie), `project_milestones`, `project_tasks` (assigné, priorité, échéance, dépendance simple, % avancement), `project_reports` (rapports datés + photos chantier avant/pendant/après), `project_documents` (GED projet).
+- [ ] **Cloisonnement strict (`CA-01`)** : Global scope / Policy imposant qu'un `chef_projet` ne puisse voir, lister ou modifier que les projets présents dans `project_users` (test API direct par ID → `403`).
+- [ ] Validation stricte des transitions de la machine à états des 7 statuts (**Figure 2**, p. 9).
+- [ ] Calcul automatique du réalisé budgétaire (entrées/sorties affectées au projet), écart et marge.
+- [ ] Endpoints CRUD projets, équipe, jalons, tâches (vue liste), budget, photos/rapports chantier, GED projet.
+- [ ] Tests cloisonnement chef de projet, transitions de statuts interdites, calcul budget.
+
+**Frontend**
+- [ ] Liste projets filtrable par statut/type/chef de projet + compteurs par statut.
+- [ ] Formulaire création/édition projet + affectation équipe/clients/biens.
+- [ ] Fiche projet avec onglets : Résumé & statuts, Équipe, Budget vs Réalisé, Jalons & Tâches (vue Liste MVP), Photos chantier & Rapports terrain, GED projet, Contrats & Finances liées.
+
+### 5.6 Module Contrats & Génération PDF brandée — MVP (Semaines 6–8)
+**Backend**
+- [ ] Migrations `contract_templates` (type, nom, langue `fr/en`, corps structuré articles/clauses JSON/HTML, actif, version), `contracts` (référence `DJK-CTR`, template, langue document, type, bien/lot, client principal, propriétaire/mandant, garant, projet, dates début/fin, préavis, loyer/montant `BIGINT`, caution `BIGINT`, taux commission mandant, statut `draft` / `in_review` / `validated` / `active` / `expired` / `terminated`, métadonnées DGI d'enregistrement bail, chemin PDF officiel, chemin scan signé, soft delete).
+- [ ] Seeders de **modèles préchargés FR et EN** : bail habitation meublé, bail habitation non meublé, bail commercial/professionnel (clauses **OHADA / AUDCG**), location saisonnière, mandat de gestion locative (exclusif/simple), mandat de vente, réservation/promesse/compromis/vente, marché de travaux/prestation.
+- [ ] Service de rendu des **variables dynamiques** conformes à la **Table 2** du CDC (`{{contract.reference}}`, `{{company.name}}`, `{{company.rccm}}`, `{{client.full_name}}`, `{{client.id_num}}`, `{{property.address}}`, `{{property.title_no}}`, `{{lease.rent_amount_xaf}}`, `{{lease.deposit_amount}}`, `{{lease.start_date}}`, `{{lease.end_date}}`, `{{tax.vat_rate}}`, `{{tax.withholding}}` + extensions en [section 10.3](#103-variables-dynamiques-de-contrats-table-2--extensions)), échappées proprement contre XSS/injection HTML.
+- [ ] Service **génération PDF brandée** : logo DjoKhouse, en-tête officiel, pied légal (RCCM, NIU, adresse, contacts, `Page X/Y`), filigrane `BROUILLON / DRAFT` si non validé, **cachet & signature numérisée apposés uniquement après validation DG (`CA-04`)**, espace signatures manuscrites.
+- [ ] `ContractPolicy` strict : **Comptable en lecture seule (`403` sur C/M/D/A — `CA-01`)**, Commercial/Assistant création brouillon uniquement.
+- [ ] Upload du **scan signé** + archivage sécurisé S3.
+- [ ] Tests : rendu PDF FR & EN `< 5 s`, absence cachet en brouillon, présence cachet si validé, blocage `403` Comptable.
+
+**Frontend**
+- [ ] Liste contrats filtrable (type, statut, bien, client, échéance) + badges.
+- [ ] Assistant de création contrat (choix modèle FR/EN → liaison bien/client/projet/garant → pré-remplissage auto variables → aperçu live → enregistrement brouillon → génération PDF filigrané).
+- [ ] Fiche contrat : prévisualisation PDF, téléchargement via URL signée, soumission/validation DG, upload scan signé, suivi enregistrement DGI.
+
+### 5.7 Module Comptabilité de trésorerie simplifiée — MVP (Semaines 8–9)
+**Backend**
+- [ ] Migrations `financial_accounts` (nom, type `cash`/`bank`/`mobile_money`, banque/opérateur, numéro masqué/IBAN, solde initial `BIGINT`, devise XAF, actif), `categories` (arborescence `parent_id`, type `income`/`expense`, `requires_receipt`, `is_deposit`, actif), `transactions` (référence `DJK-ECR`, type `income`/`expense`/`transfer_out`/`transfer_in`, `transfer_group_id`, `account_id`, `category_id`, `scope` : `own` / `mandant`, `owner_id`, `project_id`, `property_id`, `client_id`, `contract_id`, `payment_method`, `payment_reference`, montant entier `BIGINT`, date opération, libellé, pièce justificative obligatoire selon catégorie `RG-07`, statut validation, soft delete).
+- [ ] Seeder **Annexe A** : catégories et sous-catégories de démarrage (entrées & sorties).
+- [ ] Calcul temps réel et fiable du solde par compte (`initial + entrées - sorties`) + contrôle d'intégrité.
+- [ ] Service **virement interne atomique (`RG-06`)** créant en `DB::transaction` les deux écritures liées (`transfer_out` + `transfer_in`), exclues des totaux CA et charges (`CA-05`).
+- [ ] `FinancialAccountPolicy` / `TransactionPolicy` stricts selon la **Table 1** (Gestion. Immo. saisie loyer uniquement, Chef projet / Assistant demande dépense uniquement).
+- [ ] Endpoint export **Bilan par catégorie** (PDF, Excel, CSV).
+- [ ] Tests : exactitude soldes `BIGINT`, virement interne sans impact CA/charges, blocage justificatif manquant `RG-07`, RBAC.
+
+**Frontend**
+- [ ] Gestion Comptes / Caisses (cartes soldes en temps réel par type : espèces, banques, Mobile Money).
+- [ ] Gestion arborescente des Catégories & sous-catégories (activation, flag justificatif obligatoire).
+- [ ] Journal des écritures (filtres période, compte, catégorie, périmètre propre/mandant, projet, bien, tiers, mode paiement) + saisie Entrée / Sortie / Virement interne avec upload justificatif.
+- [ ] Page Export Bilan par catégorie (PDF/XLSX/CSV).
+
+### 5.8 Dashboard essentiel & Mise en production V1.0 (Semaine 10)
+**Backend**
+- [ ] Endpoints KPIs adaptés dynamiquement au rôle connecté (filtrés par période, projet, compte) : solde total & par compte (propre vs mandant), entrées vs sorties mensuel/annuel, répartition par catégories, taux d'occupation des biens, projets en cours vs terminés, contrats arrivant à échéance (30/60/90j).
+- [ ] Optimisations index SQL + mise en cache légère Redis sur référentiels/KPIs (`< 400 ms`).
+
+**Frontend**
+- [ ] Tableau de bord par rôle avec graphiques Recharts (barres entrées/sorties, secteurs catégories, cartes KPIs, tableaux échéances proches) + filtres période/compte/projet.
+- [ ] Vérification responsive desktop (`1280px+`), tablette & mobile (`375px+`).
+- [ ] Vérification traduction intégrale FR/EN des écrans Phase 1.
+
+**Lancement V1.0**
+- [ ] Seeding initial des données de démarrage DjoKhouse (paramètres légaux, utilisateurs, comptes & soldes initiaux, catégories).
+- [ ] Recette interne MVP (UAT Phase 1) & correction anomalies.
+- [ ] Déploiement **Production V1.0** + sauvegarde initiale testée + formation prise en main rapide.
+
+---
+
+## 6. Phase 2 — Automatisation locative, validation & fiscalité (Semaines 11–18)
+
+> **Jalon Phase 2 :** Version **V2.0** — automatisation complète et gouvernance financière.
+
+### 6.1 Séparation fonds propres / fonds mandants & CRG propriétaires (Semaines 11–12)
+**Backend**
+- [ ] Compte de gestion virtuel (balance mandant) par propriétaire : agrégation des loyers encaissés (scope `mandant`), honoraires de gestion (taux % ou forfait paramétrable par mandat), dépenses/travaux imputés au propriétaire, retenues éventuelles et calcul exact :
+  `Net à reverser = Loyers encaissés - Honoraires - Dépenses imputées - Retenues`.
+- [ ] Migration `owner_statements` (CRG — référence `DJK-CRG`, propriétaire, période mensuelle/trimestrielle, lignes détaillées JSON/table dédiée, totaux `BIGINT`, statut `draft`/`validated`/`paid`, PDF archivé).
+- [ ] Génération automatique des écritures liées lors de la validation du CRG (commission → recette fonds propres DjoKhouse ; reversement net → sortie flux mandant).
+- [ ] Template PDF **Compte Rendu de Gérance (CRG)** brandé DjoKhouse (FR/EN) avec détail par lot, impayés, dépenses déduites et justificatifs.
+- [ ] Tests d'exactitude comptable (`CA-05`).
+
+**Frontend**
+- [ ] Vue « Fonds mandants & Balances propriétaires » (solde à reverser par bailleur).
+- [ ] Générateur & historique des CRG (aperçu calcul → soumission validation DG → PDF → enregistrement paiement reversement).
+
+### 6.2 Loyers automatiques, paiements partiels, reçus, quittances, cautions & impayés (Semaines 12–14)
+**Backend**
+- [ ] Migration `payment_schedules` (échéances mensuelles/trimestrielles/annuelles liées aux baux actifs, montant dû HT/TVA/précompte/TTC `BIGINT`, montant payé, reste à payer, date échéance, pénalités calculées, statut `pending`/`partial`/`paid`/`overdue`/`cancelled`).
+- [ ] Job planifié (Laravel Scheduler quotidien) de génération automatique des échéances à partir des baux actifs (idempotent — zéro doublon).
+- [ ] Enregistrement des **paiements manuels** (complets ou **partiels**), liaison avec `transactions` :
+  - [ ] Paiement partiel → émission automatique d'un **Reçu de paiement** (`DJK-REC`).
+  - [ ] Échéance soldée à 100 % → émission automatique d'une **Quittance de loyer** numérotée (`DJK-QUIT`).
+- [ ] Avis d'échéance PDF générable avant date limite.
+- [ ] Migration `deposits` (cautions / dépôts de garantie) : encaissement distinct (exclu des revenus), retenues justifiées en fin de bail (dégradations, impayés), restitution et solde restant.
+- [ ] Gestion des **pénalités de retard** (paramétrables après délai de grâce) + requête **balance âgée des impayés** (`0–30j`, `31–60j`, `61–90j`, `+90j`) + envoi d'avis de relance par e-mail.
+- [ ] Tests : non-duplication génération échéances, paiement partiel → reçu puis solde → quittance, calcul pénalités, retenues sur caution.
+
+**Frontend**
+- [ ] Écran Échéances & Encaissements (filtres statut/locataire/bien/période, bouton « Encaisser » complet/partiel, téléchargement reçu/quittance/avis).
+- [ ] Tableau Impayés par ancienneté (`0–30j`, `31–60j`, `61–90j`, `+90j`) + action relance e-mail.
+- [ ] Onglet / Écran Cautions (dépôts, retenues, remboursements).
+
+### 6.3 Éditeur complet de modèles dynamiques, versioning & avenants (Semaines 14–15)
+**Backend**
+- [ ] Migration `contract_versions` (snapshot immuable de chaque version d'un contrat : contenu HTML/JSON, variables figées, PDF archivé, auteur, date, motif).
+- [ ] CRUD complet des modèles dynamiques (`contract_templates`) : duplication, activation/désactivation, versioning, clauses **obligatoires** vs **optionnelles**, versions FR et EN liées.
+- [ ] Gestion des **avenants**, **renouvellements** (avec calcul assisté de révision annuelle de loyer) et **résiliations/préavis/congés**.
+- [ ] Verrouillage strict `RG-05` : blocage de toute modification directe d'un contrat validé (obligation de créer un avenant / nouvelle version).
+- [ ] Recherche plein texte PostgreSQL (`tsvector`) sur les contrats et archives.
+- [ ] Tests immutabilité contrat validé & conservation intégrale des versions.
+
+**Frontend**
+- [ ] Éditeur web de modèles (éditeur texte riche structuré par articles/clauses : TipTap/ProseMirror, palette de variables dynamiques cliquables, case obligatoire/optionnelle, onglets FR/EN, prévisualisation PDF).
+- [ ] Gestion des avenants, renouvellements et historique comparatif des versions d'un contrat.
+
+### 6.4 Workflows génériques de double validation (Semaine 15)
+**Backend**
+- [ ] Migration `approval_requests` (relation polymorphique `approvable`, niveau 1 / niveau 2, valideur assigné, statut `pending`/`approved`/`rejected`, motif obligatoire si rejet, dates, historique).
+- [ ] Service générique branché sur :
+  - [ ] Dépenses / sorties de caisse `> seuil` paramétré (ex. 250 000 FCFA).
+  - [ ] Contrats / avenants / résiliations (`Brouillon → Relecture → Validé DG`).
+  - [ ] Reversements propriétaires (CRG).
+  - [ ] Clôtures de projet & clôtures comptables.
+- [ ] Blocage de l'action finale (décaissement / PDF officiel avec cachet / virement CRG / verrouillage) tant que la validation requise n'est pas approuvée.
+- [ ] Tests de chaque circuit (approbation, rejet avec motif → retour brouillon, contournement API interdit).
+
+**Frontend**
+- [ ] Centre « Mes validations en attente » (compteur badge dans la topbar, filtres par type, approbation/rejet rapide adapté mobile pour la DG).
+- [ ] Timeline de validation visible sur chaque dépense, contrat, CRG et clôture.
+
+### 6.5 États des lieux (EDL) d'entrée & de sortie (Semaines 15–16)
+**Backend**
+- [ ] Migrations `inspections` (type `entry`/`exit`, lien contrat & bien, `paired_inspection_id` pour comparatif sortie vs entrée, relevés compteurs eau CAMWATER / électricité ENEO, clés remises, observations générales, statut, PDF archivé), `inspection_items` (pièce, élément, état, quantité inventaire meublé, commentaire, photos horodatées compressées).
+- [ ] Génération PDF brandée EDL (entrée, sortie et **comparatif entrée/sortie**).
+- [ ] Lien direct possible vers une retenue sur caution ou un ticket de maintenance.
+
+**Frontend**
+- [ ] Interface **mobile-first** de saisie EDL pièce par pièce (prise/upload photo directe terrain, sélecteur d'état rapide, compteurs, inventaire meublé).
+- [ ] Vue comparative côte à côte Entrée vs Sortie + génération PDF.
+
+### 6.6 Fiscalité camerounaise, devis/factures & clôtures comptables (Semaines 16–17)
+**Backend**
+- [ ] Support **TVA paramétrable (`19,25 %`)** et **précompte loyer (`10 %` sur HT)** résolus dynamiquement depuis `tax_rates` selon la **date d'effet** de l'opération/facture (jamais figés dans le code) : stockage séparé `amount_ht`, `vat_rate`, `vat_amount`, `withholding_rate`, `withholding_amount`, `amount_ttc`, `net_payable` en `BIGINT` (`CA-06`).
+- [ ] Suivi des attestations de précompte reçues (pièce jointe) et du suivi d'enregistrement fiscal des baux auprès de la DGI (date, référence, coût).
+- [ ] Génération PDF **Factures** (`DJK-FAC`) et **Devis** (`DJK-DEV`) avec HT, TVA, précompte, Net à payer et **montant en lettres (FR/EN)**.
+- [ ] Migration `fiscal_periods` (exercices fiscaux, périodes mensuelles et annuelles, statut `open`/`closed`, `closed_by`, `closed_at`).
+- [ ] Verrouillage strict `RG-05` : toute création, modification ou archivage d'écriture sur période clôturée est rejetée côté API (`422`/`403`) — réouverture exceptionnelle réservée au Super-Admin avec motif obligatoire consigné dans `audit_logs`.
+- [ ] Tests unitaires sur l'exemple de référence du CDC (`500 000 HT → +96 250 TVA → 596 250 TTC → -50 000 précompte → 546 250 net`) et sur le blocage en mois clôturé (`CA-06`).
+
+**Frontend**
+- [ ] Formulaire de facturation/devis et saisie fiscale avec calcul temps réel HT/TVA/Précompte/Net.
+- [ ] Écran Exercices & Clôtures mensuelles/annuelles (contrôle pré-clôture, verrouillage, procédure réouverture exceptionnelle Super-Admin avec motif).
+
+### 6.7 Notifications in-app, e-mails & alertes automatiques (Semaine 17)
+**Backend**
+- [ ] Tables `notifications` (in-app) + jobs asynchrones SMTP (Redis Queues) bilingues selon la langue de chaque destinataire.
+- [ ] Implémenter les **9 déclencheurs de la Table 3** (p. 14 — Laravel Scheduler quotidien + Events immédiats) :
+  - [ ] Échéance loyer / impayé (`J-5, J, J+5, J+15`) → Gestionnaire Immo., Comptable.
+  - [ ] Fin de bail / préavis / renouvellement (`J-90, J-60, J-30, J-7`) → Gestionnaire Immo., DG.
+  - [ ] Révision annuelle de loyer (`J-30`) → Gestionnaire Immo.
+  - [ ] Demande de validation (immédiat) → Valideur désigné (Niv. 1 / DG).
+  - [ ] Décision de validation (immédiat) → Demandeur.
+  - [ ] Tâche projet en retard (échéance dépassée) → Chef de projet concerné.
+  - [ ] Dépassement budgétaire projet (`80 %` et `100 %`) → Chef de projet, Comptable, DG.
+  - [ ] Ticket maintenance urgent (immédiat — câblage Phase 3) → Gestionnaire Immo., DG.
+  - [ ] Pièce justificative expirée CNI/assurance (`J-30`) → Gestionnaire / Commercial.
+- [ ] Mécanisme d'idempotence (éviter de renvoyer la même alerte deux fois le même jour).
+- [ ] Tests d'envoi (Mail facade fake) et de ciblage RBAC des destinataires.
+
+**Frontend**
+- [ ] Centre de notifications in-app (cloche + compteur non-lus, marquer lu / tout lire, lien direct vers la ressource).
+- [ ] Préférences de notifications utilisateur (si applicable sans couper les alertes critiques).
+
+### 6.8 Rapports complets & Mise en production V2.0 (Semaine 18)
+- [ ] Rapport 1 : **Bilan par catégorie** (PDF/XLSX/CSV) avec ventilation fonds propres / mandants.
+- [ ] Rapport 2 : **Rapport exécutif de projet** (PDF/XLSX : avancement, jalons, photos sélectionnées, budget vs réalisé, marge, contrats, échéanciers).
+- [ ] Rapport 3 : **Relevé client** (PDF/XLSX : contrats, échéances, paiements, solde dû, cautions).
+- [ ] Rapport 4 : **CRG propriétaire mensuel/trimestriel** (PDF/XLSX).
+- [ ] KPI impayés ajouté au tableau de bord (total échu, nb locataires, ancienneté).
+- [ ] Recette UAT Phase 2 (`CA-04`, `CA-05`, `CA-06`, `CA-07`) + déploiement **Production V2.0** + formation Comptable & Gestionnaire Immo.
+
+---
+
+## 7. Phase 3 — CRM commercial, projets avancés & SAV (Semaines 19–24)
+
+> **Jalon Phase 3 :** Version **V3.0** — couverture à 100 % des 5 activités métier.
+
+### 7.1 Pipeline CRM Prospects & calendrier de visites (Semaines 19–20)
+**Backend**
+- [ ] Migrations `leads` (opportunités liées à un prospect/client et un ou plusieurs biens, agent commercial assigné, valeur estimée `BIGINT`, 7 étapes : `new`, `qualified`, `visit_scheduled`, `visit_done`, `negotiation`, `converted`, `lost` + `lost_reason`, lien vers contrat créé lors de la conversion) et `property_visits` (prospect, bien, agent, date/heure, statut, compte rendu post-visite).
+- [ ] Endpoints CRUD, drag-and-drop changement d'étape Kanban, action « Convertir en brouillon de contrat », calendrier visites & détection conflits d'horaire.
+- [ ] Tests RBAC (Commercial) + transition conversion.
+
+**Frontend**
+- [ ] Vue **Kanban** + vue **Liste** du pipeline commercial (glisser-déposer `@dnd-kit`).
+- [ ] Calendrier des visites (vue mois/semaine/jour) + formulaire compte rendu post-visite responsive.
+- [ ] Widgets CRM sur le dashboard Commercial & DG.
+
+### 7.2 Vues projets avancées (Kanban, Gantt) & rapports terrain (Semaines 20–21)
+**Backend**
+- [ ] Enrichissement `project_tasks` : gestion des dépendances simples (`depends_on_task_id` sans cycle), ordre Kanban, calcul du **% global d'avancement** (mode manuel validé ou pondéré automatiquement par tâches).
+- [ ] Structuration avancée des rapports terrain (météo/effectif/avancement/blocages/photos géolocalisées) + export PDF rapport chantier.
+- [ ] Alertes dépassement budget (`80 %` et `100 %`) raccordées au module Notifications.
+- [ ] Validation finale du calcul de rentabilité par projet sur le dashboard (`budget prév. / recettes encaissées / dépenses réelles / marge %`).
+
+**Frontend**
+- [ ] Vue **Kanban** des tâches projet (colonnes statuts, filtres assigné/priorité/jalon).
+- [ ] Vue **diagramme de Gantt** interactif (jalons, tâches, dépendances, barre d'avancement, surbrillance retards).
+- [ ] Vue mobile terrain simplifiée pour saisie rapide avancement + photos chantier.
+
+### 7.3 Appels de fonds / Paiements par tranches (Semaine 22)
+**Backend**
+- [ ] Extension de `payment_schedules` (ou table liée `project_payment_plans`) pour ventes sur plan (VEFA), lotissements et projets clients : définition d'un échéancier par pourcentages (ex. 20 % réservation, 30 % fondations, 25 % gros œuvre, 25 % livraison), liaison à un `project_milestone_id`.
+- [ ] Déclenchement automatique de la génération des appels de fonds / factures lorsque le jalon est marqué atteint (après validation si configuré).
+- [ ] Suivi temps réel du payé / restant par acquéreur et consolidé projet.
+
+**Frontend**
+- [ ] Configuration des plans de paiement par tranches sur un projet/lot/vente.
+- [ ] Tableau de suivi des appels de fonds par acquéreur + génération PDF appel de fonds / facture / reçu.
+
+### 7.4 Module Maintenance, Incidents & SAV complet (Semaines 22–23)
+**Backend**
+- [ ] Migrations `maintenance_tickets` (référence `DJK-TKT`, bien/lot, projet, bail, catégorie : plomberie/électricité/serrurerie/toiture/climatisation/espace commun/autre, priorité : basse/normale/haute/urgente, prestataire assigné, devis/factures joints, imputation financière : `owner`/`tenant`/`djokhouse`, photos avant/après, note clôture, date effective d'intervention) et historique des 7 statuts (`open` → `diagnostic` → `validated` → `in_progress` → `resolved` → `closed` / `cancelled`).
+- [ ] Création directe de la **dépense associée** dans le module financier (respectant double validation si `> seuil` et imputation sur balance mandant si `charge propriétaire`).
+- [ ] Alerte immédiate (in-app + e-mail) pour tout ticket de priorité **Urgente**.
+- [ ] Prise en charge des tickets sur parties communes (activité **Syndic de copropriété**) et répartition simple des charges communes par immeuble/lot si activée.
+
+**Frontend**
+- [ ] Liste & fiche ticket maintenance (filtres statut/priorité/catégorie/bien/prestataire, upload devis/factures et photos avant/après, bouton « Créer la dépense »).
+- [ ] Interface mobile rapide création ticket + prise de photo.
+
+### 7.5 Optimisation mobile, audit performance & Mise en production V3.0 (Semaine 24)
+- [ ] Optimisation mobile terrain (vérification `375px+` sans scroll horizontal — `CA-08`), sobriété réseau 3G/4G (taille bundles JS, compression images, cache API/statique).
+- [ ] Tests de charge (API courante `< 400 ms`, PDF `< 5 s`, pages `< 2 s`).
+- [ ] Audit sécurité final (OWASP Top 10, dépendances `composer audit` & `npm audit`, headers HTTP CSP/HSTS/X-Frame-Options).
+- [ ] Recette UAT Phase 3 & déploiement **Production V3.0**.
+
+---
+
+## 8. Transverse — Tests, sécurité, sauvegardes, UAT & déploiement
+
+### 8.1 Critères d'acceptation mesurables (Matrice de recette)
+- [ ] **CA-01 — RBAC & cloisonnement :** *Comptable* reçoit `403` sur modification contrat ; *Chef de projet* ne voit que ses projets assignés (même via URL/ID direct).
+- [ ] **CA-02 — Sécurité & 2FA :** connexion impossible pour DG/Comptable/Admin Système sans 2FA TOTP ; aucun fichier privé accessible sans auth valide + URL signée.
+- [ ] **CA-03 — Audit & Soft Delete :** toute création/modification/archivage apparaît dans `audit_logs` (auteur, date, avant/après) ; zéro suppression physique en base.
+- [ ] **CA-04 — Contrats PDF :** rendu FR/EN fidèle (logo, en-tête, pied de page, variables dynamiques) ; cachet/signature présents **uniquement** après validation.
+- [ ] **CA-05 — Trésorerie & mandants :** virement interne ne modifie ni total entrées ni total sorties ; CRG sépare exactement fonds propres, commission et net à reverser.
+- [ ] **CA-06 — Fiscalité & clôture :** calcul exact TVA (`19,25 %`) et précompte (`10 %`) en FCFA entier ; ajout/édition impossible dans un mois clôturé.
+- [ ] **CA-07 — Bilinguisme :** bascule FR ↔ EN traduit **100 %** des menus, formulaires, notifications et libellés de rapport sans erreur d'affichage.
+- [ ] **CA-08 — Performance & Mobile :** pages principales affichées en `< 2 s` ; toutes les fonctionnalités critiques utilisables sans scroll horizontal sur `375px+`.
+
+### 8.2 Tests automatisés & manuels
+- [ ] **Unitaires & Intégration (Pest/PHPUnit)** : soldes, virements internes, TVA/précompte, net mandant/CRG, pénalités, clôtures, RBAC, 2FA, audit trail, séquences `RG-01`.
+- [ ] **E2E (Playwright)** : scénario bout en bout complet (`Bien → Client → Contrat PDF → Validation DG → Échéance → Paiement partiel (reçu) → Solde (quittance) → CRG`).
+- [ ] **Ergonomie & i18n** : vérifications Desktop / Tablette / Smartphone en FR et en EN.
+- [ ] **Sécurité** : contrôle accès API (IDOR), MIME/upload malveillant, XSS/CSRF/SQLi, immutabilité `audit_logs`.
+
+### 8.3 Sauvegardes (règle 3-2-1) & Exploitation
+- [ ] Configurer HTTPS/TLS 1.3 forcé (Nginx + Let's Encrypt) + pare-feu serveur + fail2ban.
+- [ ] Mettre en place la **sauvegarde quotidienne automatique chiffrée** : dump PostgreSQL (`pg_dump`) + sync stockage documentaire S3/MinIO vers bucket distant chiffré.
+- [ ] Politique de rétention : **30 jours** quotidiens, **12 mois** mensuels, **5 ans** annuels.
+- [ ] Cibles : **RPO ≤ 24 h** (optionnellement `≤ 1 h` via WAL archiving), **RTO ≤ 4 h**.
+- [ ] Monitoring & alerting disponibilité (objectif **99,5 %** heures ouvrées) : uptime check, espace disque, échecs jobs Redis (`failed_jobs`), logs d'erreurs.
+- [ ] Planifier un **test de restauration trimestriel** documenté sur environnement de préproduction.
+
+### 8.4 Documentation, formation & garantie
+- [ ] Guide utilisateur illustré **FR / EN** (par rôle).
+- [ ] Documentation technique d'exploitation (architecture, runbook déploiement, rollback, restauration sauvegardes, rotation secrets).
+- [ ] Sessions de formation par rôle : DG, Comptable, Gestionnaire Immo., Chefs de projet, Commercial, Assistant Admin.
+- [ ] Suivi période de garantie **3 mois** post-MEP (correction anomalies bloquantes) puis contrat de maintenance optionnel.
+
+---
+
+## 9. Phase 4 — Évolutions futures (optionnelles)
+
+*(Hors périmètre initial — à étudier et chiffrer après retour terrain V3.0)*
+- [ ] Portails externes (locataires, propriétaires, acheteurs, prestataires).
+- [ ] Intégration API Mobile Money (MTN MoMo, Orange Money) et passerelles bancaires.
+- [ ] Signature électronique certifiée à valeur probante.
+- [ ] Application mobile native (iOS / Android) ou PWA hors-ligne avancée.
+- [ ] Extension vers comptabilité générale en partie double normée **SYSCOHADA**.
+- [ ] Messagerie instantanée interne (chat) & notifications SMS / WhatsApp.
+- [ ] Import automatisé de données historiques (Excel/anciens logiciels).
+
+---
+
+## 10. Annexes opérationnelles (arborescence, numérotation, variables PDF)
+
+### 10.1 Arborescence de dépôt recommandée
+```text
+DjoKhouse/
+├── backend/                  # API REST Laravel 11/12 (PHP 8.3+)
+│   ├── app/
+│   │   ├── Domains/          # Organisation modulaire (ou Models/Services/Policies standards)
+│   │   │   ├── Auth/
+│   │   │   ├── Settings/
+│   │   │   ├── Properties/
+│   │   │   ├── Clients/
+│   │   │   ├── Projects/
+│   │   │   ├── Contracts/
+│   │   │   ├── Finance/
+│   │   │   ├── Maintenance/
+│   │   │   └── Notifications/
+│   │   └── Support/          # Money XAF, Sequences RG-01, SoftDelete RG-04, Storage signé
+│   ├── database/
+│   │   ├── migrations/
+│   │   └── seeders/          # Rôles/permissions, Annexe A catégories, modèles contrats FR/EN
+│   ├── lang/{fr,en}/
+│   ├── resources/views/pdf/  # Templates Blade PDF brandés (contrats, quittances, reçus, factures, CRG, EDL)
+│   └── tests/{Unit,Feature}/
+├── frontend/                 # Web Next.js (App Router, React, TS, Tailwind)
+│   ├── src/
+│   │   ├── app/[locale]/     # Routes FR / EN (auth, dashboard, properties, clients, projects, contracts, finance, maintenance, admin)
+│   │   ├── components/       # UI shadcn + DataTable, MoneyInput, FileUploader, StatusBadge...
+│   │   ├── features/         # Hooks TanStack Query, schémas Zod, types par module
+│   │   └── lib/              # Client API, formatters XAF & Africa/Douala, permissions helper
+│   └── messages/{fr,en}.json
+├── docker/                   # Dockerfiles, config Nginx, init PostgreSQL, scripts backup
+├── docs/                     # CDC source, ERD, ADR, OpenAPI, runbook exploitation, guides FR/EN
+└── TODO.md                   # Ce plan de suivi
+```
+
+### 10.2 Table de référence des préfixes de numérotation (`RG-01`)
+| Entité | Format par défaut | Remarque |
+| :--- | :--- | :--- |
+| Bien / Lot | `DJK-BIEN-YYYY-0001` | CDC |
+| Client / Tiers | `DJK-CLI-YYYY-0001` | CDC |
+| Projet | `DJK-PRJ-YYYY-0001` | CDC |
+| Contrat | `DJK-CTR-YYYY-0001` | CDC |
+| Quittance de loyer | `DJK-QUIT-YYYY-0001` | CDC |
+| Reçu de paiement | `DJK-REC-YYYY-0001` | CDC |
+| Facture | `DJK-FAC-YYYY-0001` | CDC |
+| Écriture financière | `DJK-ECR-YYYY-0001` | CDC |
+| CRG propriétaire | `DJK-CRG-YYYY-0001` | CDC |
+| Ticket maintenance | `DJK-TKT-YYYY-0001` | CDC |
+| Devis *(proposé)* | `DJK-DEV-YYYY-0001` | À valider |
+| Avenant *(proposé)* | `DJK-AVN-YYYY-0001` | À valider |
+| État des lieux *(proposé)* | `DJK-EDL-YYYY-0001` | À valider |
+| Appel de fonds *(proposé)* | `DJK-ADF-YYYY-0001` | À valider |
+
+### 10.3 Variables dynamiques de contrats (Table 2 & extensions)
+
+**Variables officielles définies dans la Table 2 du CDC (p. 11) :**
+| Variable | Donnée injectée automatiquement | Source |
+| :--- | :--- | :--- |
+| `{{contract.reference}}` | Numéro unique séquentiel du contrat | Module Contrats |
+| `{{company.name}}`, `{{company.rccm}}` | Raison sociale, RCCM, NIU, siège, représentant | Paramètres DjoKhouse |
+| `{{client.full_name}}`, `{{client.id_num}}` | Nom/raison sociale, CNI/passeport ou RCCM/NIU | Base Tiers (CRM) |
+| `{{property.address}}`, `{{property.title_no}}` | Désignation, adresse, superficie, n° titre foncier | Module Patrimoine |
+| `{{lease.rent_amount_xaf}}` | Loyer en chiffres et en toutes lettres (FCFA) | Fiche Contrat |
+| `{{lease.deposit_amount}}` | Montant de la caution / dépôt de garantie | Fiche Contrat |
+| `{{lease.start_date}}`, `{{lease.end_date}}` | Dates de prise d'effet, durée, fin et préavis | Fiche Contrat |
+| `{{tax.vat_rate}}`, `{{tax.withholding}}` | Taux TVA (ex. 19,25 %) et précompte (ex. 10 %) | Paramètres Fiscaux (`tax_rates`) |
+
+**Extensions complémentaires recommandées (à exposer dans la palette de l'éditeur) :**
+- **Société :** `{{company.slogan}}`, `{{company.address}}`, `{{company.niu}}`, `{{company.phone}}`, `{{company.email}}`, `{{company.representative_name}}`, `{{company.representative_title}}`
+- **Bien / Lot :** `{{property.reference}}`, `{{property.title}}`, `{{property.type}}`, `{{property.city}}`, `{{property.quarter}}`, `{{property.area_sqm}}`, `{{property.rooms}}`, `{{property.parent_name}}`
+- **Client / Tiers :** `{{client.reference}}`, `{{client.company_name}}`, `{{client.rccm}}`, `{{client.niu}}`, `{{client.id_type}}`, `{{client.address}}`, `{{client.phone}}`, `{{client.email}}`, `{{client.representative}}`
+- **Propriétaire / Mandant :** `{{owner.full_name}}`, `{{owner.address}}`, `{{owner.id_num}}`, `{{owner.rccm}}`, `{{owner.niu}}`, `{{owner.phone}}`, `{{owner.email}}`
+- **Garant :** `{{guarantor.full_name}}`, `{{guarantor.id_num}}`, `{{guarantor.address}}`, `{{guarantor.phone}}`
+- **Projet :** `{{project.reference}}`, `{{project.name}}`, `{{project.location}}`, `{{project.start_date}}`, `{{project.end_date}}`
+- **Contrat & Finances :** `{{lease.duration}}`, `{{lease.notice_period}}`, `{{lease.charges_amount}}`, `{{lease.payment_day}}`, `{{contract.sale_price}}`, `{{contract.commission_rate}}`, `{{contract.signature_date}}`, `{{contract.signature_city}}`

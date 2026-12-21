@@ -1,0 +1,1117 @@
+\documentclass[11pt,a4paper]{article}
+
+% ==============================================================================
+% ENCODAGE, LANGUE ET POLICES
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{csquotes}
+
+% ==============================================================================
+% MISE EN PAGE ET GÉOMÉTRIE
+% ==============================================================================
+\usepackage[
+  a4paper,
+  top=2.3cm,
+  bottom=2.3cm,
+  left=2.0cm,
+  right=2.0cm,
+  headheight=23pt,
+  footskip=28pt
+]{geometry}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+% ==============================================================================
+% COULEURS (charte inspirée du logo DjoKhouse SARL)
+% ==============================================================================
+\usepackage[table]{xcolor}
+\definecolor{djkBlack}{HTML}{14181F}      % Noir architectural
+\definecolor{djkGreen}{HTML}{007A33}      % Vert principal Cameroun / DjoK
+\definecolor{djkGreenLight}{HTML}{EAF5EE} % Fond vert très doux
+\definecolor{djkRed}{HTML}{C8102E}        % Rouge accent Cameroun / hou
+\definecolor{djkRedLight}{HTML}{FCEEEF}   % Fond rouge très doux
+\definecolor{djkGold}{HTML}{C99A00}       % Or lisible (accentuation)
+\definecolor{djkGoldLight}{HTML}{FFF9E6}  % Fond or très doux
+\definecolor{djkGray}{HTML}{4B5563}       % Gris texte secondaire
+\definecolor{djkGrayLight}{HTML}{F3F4F6}  % Fond tableau alterné
+\definecolor{djkBorder}{HTML}{D1D5DB}     % Bordures fines
+
+% ==============================================================================
+% PACKAGES GRAPHIQUES, TABLEAUX, LISTES ET ENCADRÉS
+% ==============================================================================
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{babel,shapes.geometric,arrows.meta,positioning,fit,calc,backgrounds}
+
+% Colonnes personnalisées
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Listes compactes
+\setlist[itemize]{leftmargin=1.4em, itemsep=2pt, topsep=2pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=2pt, topsep=2pt, parsep=0pt}
+
+% Légendes en français soignées
+\captionsetup{
+  font=small,
+  labelfont={bf,color=djkBlack},
+  skip=6pt
+}
+
+% ==============================================================================
+% TITRES ET HIÉRARCHIE
+% ==============================================================================
+\usepackage{titlesec}
+\titleformat{\section}
+  {\Large\bfseries\color{djkBlack}}
+  {\colorbox{djkGreen}{\textcolor{white}{\hspace{4pt}\thesection\hspace{4pt}}}\hspace{8pt}}
+  {0pt}
+  {}
+  [\vspace{3pt}{\color{djkGreen}\titlerule[1.4pt]}]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{djkGreen}}
+  {\thesubsection\hspace{6pt}}
+  {0pt}
+  {}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{djkBlack}}
+  {\thesubsubsection\hspace{5pt}}
+  {0pt}
+  {}
+
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{11pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% ==============================================================================
+% EN-TÊTES ET PIEDS DE PAGE
+% ==============================================================================
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{djkGray}{\textbf{DjoKhouse SARL} --- Cahier des charges fonctionnel et technique}}
+\fancyhead[R]{\small\textcolor{djkGreen}{\textbf{v1.0}}}
+\fancyfoot[L]{\small\textcolor{djkGray}{Document confidentiel --- Usage interne (Cameroun)}}
+\fancyfoot[R]{\small\textcolor{djkGray}{Page \thepage{} / \pageref{LastPage}}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{djkGreen}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{djkBorder}\leaders\hrule height \footrulewidth\hfill}}
+
+% ==============================================================================
+% ENCADRÉS TCOLORBOX
+% ==============================================================================
+\newtcolorbox{infoBox}[1][]{
+  enhanced, breakable,
+  colback=djkGreenLight,
+  colframe=djkGreen,
+  boxrule=0.6pt,
+  leftrule=3.5pt,
+  arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\color{djkGreen},
+  title=#1
+}
+
+\newtcolorbox{warnBox}[1][]{
+  enhanced, breakable,
+  colback=djkRedLight,
+  colframe=djkRed,
+  boxrule=0.6pt,
+  leftrule=3.5pt,
+  arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\color{djkRed},
+  title=#1
+}
+
+\newtcolorbox{noteBox}[1][]{
+  enhanced, breakable,
+  colback=djkGoldLight,
+  colframe=djkGold,
+  boxrule=0.6pt,
+  leftrule=3.5pt,
+  arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\color{djkBlack},
+  title=#1
+}
+
+% Badge de rôle / statut
+\newcommand{\badge}[2]{%
+  \tikz[baseline=(n.base)]\node[rounded corners=2pt, fill=#1, inner xsep=4pt, inner ysep=1.5pt, font=\scriptsize\bfseries\color{white}] (n) {#2};%
+}
+\newcommand{\okBadge}{\textcolor{djkGreen}{\textbf{Oui}}}
+\newcommand{\noBadge}{\textcolor{djkGray}{--}}
+\newcommand{\rBadge}{\textcolor{djkBlack}{\textbf{L}}}
+\newcommand{\wBadge}{\textcolor{djkGreen}{\textbf{E}}}
+\newcommand{\vBadge}{\textcolor{djkRed}{\textbf{V}}}
+
+% ==============================================================================
+% HYPERLIENS (en dernier)
+% ==============================================================================
+\usepackage[
+  colorlinks=true,
+  linkcolor=djkGreen,
+  urlcolor=djkGreen,
+  citecolor=djkGreen,
+  pdftitle={Cahier des Charges - Plateforme de Gestion Immobilière DjoKhouse SARL},
+  pdfauthor={DjoKhouse SARL},
+  pdfsubject={Cahier des charges fonctionnel et technique}
+]{hyperref}
+
+% ==============================================================================
+% DÉBUT DU DOCUMENT
+% ==============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% PAGE DE GARDE
+% ------------------------------------------------------------------------------
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \thispagestyle{empty}
+  % Bandeau tricolore discret en haut
+  \noindent
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[djkGreen] (current page.north west) rectangle ([xshift=0.333\paperwidth, yshift=-0.45cm]current page.north west);
+    \fill[djkRed] ([xshift=0.333\paperwidth]current page.north west) rectangle ([xshift=0.666\paperwidth, yshift=-0.45cm]current page.north west);
+    \fill[djkGold] ([xshift=0.666\paperwidth]current page.north west) rectangle ([yshift=-0.45cm]current page.north east);
+    % Bande latérale décorative
+    \fill[djkBlack] (current page.south west) rectangle ([xshift=0.45cm]current page.north west);
+    \fill[djkGreen] ([yshift=0.3cm]current page.south west) rectangle ([yshift=0cm]current page.south east);
+  \end{tikzpicture}
+
+  \vspace*{0.4cm}
+  \begin{center}
+    \includegraphics[width=0.35\textwidth]{assets/djokhouse.jpeg}
+
+    \vspace{0.2cm}
+    {\small\textsc{\textcolor{djkGray}{République du Cameroun --- DjoKhouse SARL}}}
+
+    \vspace{0.75cm}
+    {\color{djkGreen}\rule{0.85\textwidth}{1.5pt}}
+    \vspace{0.35cm}
+
+    {\Huge\bfseries\textcolor{djkBlack}{CAHIER DES CHARGES}\\[0.2cm]
+     \LARGE\bfseries\textcolor{djkGreen}{FONCTIONNEL ET TECHNIQUE}}
+
+    \vspace{0.35cm}
+    {\large\textcolor{djkGray}{Plateforme Web Interne de Gestion Immobilière,\\
+     Suivi de Projets, Génération de Contrats et Comptabilité de Trésorerie}}
+
+    \vspace{0.35cm}
+    {\color{djkGold}\rule{0.85\textwidth}{1.5pt}}
+  \end{center}
+
+  \vfill
+
+  \begin{tcolorbox}[
+    enhanced,
+    colback=djkGrayLight,
+    colframe=djkBlack,
+    boxrule=0.8pt,
+    leftrule=4pt,
+    arc=3pt,
+    left=12pt, right=12pt, top=8pt, bottom=8pt
+  ]
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabularx}{\textwidth}{L{4.8cm} Y}
+      \textbf{Entreprise / Maître d'ouvrage} & \textbf{DjoKhouse SARL} (\emph{\og Un Camerounais, un terrain \fg{}}) \\
+      \textbf{Pays \& cadre juridique}       & Cameroun --- Droit OHADA (AUDCG) \& CGI Cameroun \\
+      \textbf{Devise principale}             & Franc CFA --- \textbf{FCFA (XAF)} \\
+      \textbf{Langues de la plateforme}      & Bilingue : \textbf{Français / Anglais} \\
+      \textbf{Cible d'utilisation}           & Outil interne mono-entreprise (Web responsive) \\
+      \textbf{Architecture technique cible}  & Frontend : \textbf{React / Next.js} \textbullet{} Backend : \textbf{Laravel} \textbullet{} BDD : \textbf{PostgreSQL} \\
+      \textbf{Version \& date}               & \textbf{Version 1.0} --- 20 décembre 2026 \\
+      \textbf{Statut du document}            & \badge{djkGold}{//} \\
+    \end{tabularx}
+  \end{tcolorbox}
+
+  \vspace{0.35cm}
+  \begin{center}
+    {\footnotesize\textcolor{djkGray}{Ce document constitue la référence contractuelle et technique pour la conception, le développement, la recette et le déploiement de la plateforme \textbf{DjoKhouse}.}}
+  \end{center}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ------------------------------------------------------------------------------
+% FICHE DE SUIVI ET VALIDATION
+% ------------------------------------------------------------------------------
+\newpage
+\section*{Fiche de suivi et validation du document}
+\addcontentsline{toc}{section}{Fiche de suivi et validation du document}
+
+\subsection*{Historique des versions}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{C{1.8cm} C{2.6cm} L{3.5cm} Y}
+  \toprule
+  \rowcolor{djkBlack}\color{white}\textbf{Version} & \color{white}\textbf{Date} & \color{white}\textbf{Auteur} & \color{white}\textbf{Description des modifications} \\
+  \midrule
+  1.0 & 20/12/2026 & Équipe Projet DjoKhouse & Rédaction initiale complète du cahier des charges fonctionnel et technique (toutes phases). \\
+  \bottomrule
+\end{tabularx}
+
+\vspace{0.6cm}
+\subsection*{Tableau de validation}
+\begin{tabularx}{\textwidth}{L{4.2cm} L{4.0cm} C{2.8cm} Y}
+  \toprule
+  \rowcolor{djkBlack}\color{white}\textbf{Rôle} & \color{white}\textbf{Nom \& Prénom} & \color{white}\textbf{Date} & \color{white}\textbf{Signature / Visa} \\
+  \midrule
+  Direction Générale (DjoKhouse SARL) & \rule{0pt}{1.1cm} & & \\
+  \midrule
+  Responsable Financier / Comptable & \rule{0pt}{1.1cm} & & \\
+  \midrule
+  Responsable Opérations / Projets & \rule{0pt}{1.1cm} & & \\
+  \midrule
+  Chef de projet technique / Développeur & \rule{0pt}{1.1cm} & & \\
+  \bottomrule
+\end{tabularx}
+
+\vspace{0.6cm}
+\begin{infoBox}[Synthèse exécutive]
+  La plateforme \textbf{DjoKhouse} est une application web interne, responsive et bilingue (FR/EN), destinée à centraliser et sécuriser l'ensemble des activités immobilières de \textbf{DjoKhouse SARL} au Cameroun : gestion du patrimoine, base clients/tiers (CRM), pilotage des projets en cours et terminés, génération automatisée de contrats et documents PDF brandés (logo et cachet), comptabilité de trésorerie simplifiée multi-comptes en FCFA avec séparation des fonds mandants, suivi de maintenance et tableau de bord décisionnel. Le déploiement est découpé en \textbf{4 phases progressives}, démarrant par un MVP opérationnel.
+\end{infoBox}
+
+% ------------------------------------------------------------------------------
+% SOMMAIRE
+% ------------------------------------------------------------------------------
+\newpage
+\begingroup
+\setlength{\parskip}{1.5pt}
+\tableofcontents
+\vspace{0.35cm}
+\listoftables
+\vspace{0.25cm}
+\listoffigures
+\endgroup
+\newpage
+
+% ==============================================================================
+% 1. PRÉSENTATION GÉNÉRALE
+% ==============================================================================
+\section{Présentation générale du projet}
+
+\subsection{Contexte et identité de l'entreprise}
+\textbf{DjoKhouse SARL} (\emph{\og Un Camerounais, un terrain \fg{}}) est une entreprise camerounaise évoluant dans le secteur de l'immobilier au sens large. Face à la croissance de son portefeuille de biens, de ses projets (construction, lotissement, rénovation, intermédiation) et de ses flux financiers, la gestion via des fichiers bureautiques dispersés et des supports papier devient source d'erreurs, de perte de traçabilité et de lenteur dans le pilotage.
+
+Le présent cahier des charges définit le besoin pour concevoir une \textbf{plateforme web interne sur mesure}, centralisant les opérations, les documents contractuels et la trésorerie de l'entreprise dans un environnement sécurisé, audité et bilingue.
+
+\subsection{Objectifs stratégiques et opérationnels}
+\begin{itemize}
+  \item \textbf{Centralisation :} disposer d'une source unique de vérité pour les biens, les clients/tiers, les projets, les contrats et les mouvements de trésorerie.
+  \item \textbf{Fiabilité financière :} suivre en temps réel les entrées et sorties par catégories personnalisables, distinguer clairement les fonds propres de l'entreprise des fonds appartenant aux propriétaires (mandants) et maîtriser les impayés.
+  \item \textbf{Productivité documentaire :} générer instantanément des contrats (bail, mandat, vente, travaux, avenants), quittances, factures, devis, états des lieux et comptes rendus de gérance (CRG) au format PDF avec logo, en-tête, pied de page et cachet/signature officiels.
+  \item \textbf{Maîtrise des projets :} piloter l'ensemble des projets (en cours, en pause, terminés) du budget prévisionnel à la réception finale, avec suivi des tâches, des photos chantier et des appels de fonds par tranches.
+  \item \textbf{Sécurité et gouvernance :} cloisonner les accès selon les rôles (RBAC), imposer une double validation sur les opérations sensibles, empêcher la suppression physique définitive et tracer intégralement chaque action (journal d'audit + 2FA).
+  \item \textbf{Aide à la décision :} fournir à la direction des indicateurs clés (KPIs) fiables et des rapports exportables en un clic (PDF, Excel, CSV).
+\end{itemize}
+
+\subsection{Périmètre métier : les 5 activités de DjoKhouse SARL}
+La plateforme doit couvrir nativement l'ensemble des pôles métiers de l'entreprise :
+
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{L{4.2cm} Y L{4.0cm}}
+  \toprule
+  \rowcolor{djkBlack}\color{white}\textbf{Activité métier} & \color{white}\textbf{Description fonctionnelle couverte} & \color{white}\textbf{Objets clés associés} \\
+  \midrule
+  \textbf{1. Gestion locative} (longue durée \& saisonnière) & Mise en location, baux, loyers mensuels ou séjours, cautions, quittances, relances impayés, états des lieux, reversements propriétaires (CRG). & Biens/lots, baux, échéances, cautions, quittances, CRG. \\
+  \rowcolor{djkGrayLight}
+  \textbf{2. Achat / Vente / Intermédiation} & Prospection, visites, négociation, réservations, promesses/compromis/actes de vente, calcul des commissions de courtage. & Prospects, biens à vendre, pipeline CRM, contrats de vente, commissions. \\
+  \textbf{3. Promotion / Construction / Lotissement} & Montage foncier, division en lots, suivi de chantier, budgets, prestataires, ventes sur plan et appels de fonds par tranches. & Projets, lots/parcelles, jalons, tâches, photos chantier, échéanciers. \\
+  \rowcolor{djkGrayLight}
+  \textbf{4. Rénovation / Maîtrise d'œuvre} & Aménagement, réhabilitation de biens propres ou clients, devis, marchés de travaux, suivi d'avancement et coûts réels. & Projets, devis, contrats de travaux, dépenses, PV de réception. \\
+  \textbf{5. Syndic de copropriété} & Gestion des parties communes d'immeubles gérés, répartition des charges de fonctionnement et suivi des interventions techniques. & Immeubles, lots, charges communes, tickets de maintenance. \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Cadre réglementaire, juridique et fiscal (Cameroun }
+Sans remplacer l'avis d'un conseil juridique ou d'un expert-comptable, la plateforme intègre de manière \textbf{paramétrable} les réalités suivantes :
+\begin{itemize}
+  \item \textbf{Droit OHADA (AUDCG) :} structuration des modèles de baux commerciaux/professionnels conforme à l'Acte Uniforme portant sur le Droit Commercial Général (durée, loyer, dépôt de garantie, révision, droit au renouvellement, préavis).
+  \item \textbf{Devise :} toutes les écritures et tous les contrats sont exprimés en \textbf{Francs CFA (XAF)}, sans décimales (montants entiers).
+  \item \textbf{TVA camerounaise :} gestion paramétrable de la TVA (taux normal de référence : \textbf{19,25\,\%}, incluant les centimes additionnels communaux), applicable aux baux commerciaux/professionnels ou prestations taxables selon le régime fiscal de l'émetteur, et exonérable pour les loyers d'habitation nue.
+  \item \textbf{Précompte / retenue sur loyer :} gestion paramétrable de la retenue à la source sur loyers (taux de référence : \textbf{10\,\%} selon les lois de finances récentes au Cameroun, modifiable dans les paramètres en cas d'évolution législative), notamment lorsque le locataire est une personne morale/entreprise.
+  \item \textbf{Enregistrement des baux :} champ de suivi de la date, référence et coût d'enregistrement fiscal du bail auprès de la DGI.
+  \item \textbf{Identifiants légaux des tiers :} champs dédiés pour les personnes morales (RCCM, NIU) et justificatifs d'identité des personnes physiques (CNI, passeport).
+  \item \textbf{Protection des données et cybersécurité :} respect des bonnes pratiques et des lois camerounaises applicables aux données à caractère personnel et à la conservation documentaire (chiffrement, accès restreints, audit).
+\end{itemize}
+
+
+
+\subsection{Hors périmètre de la version initiale}
+Les éléments suivants sont explicitement \textbf{exclus} du périmètre initial (mais peuvent être envisagés en Phase 4) :
+\begin{itemize}
+  \item Architecture multi-agences / SaaS commercial (l'outil est strictement interne à DjoKhouse SARL).
+  \item Portails externes accessibles aux locataires, propriétaires, acheteurs ou prestataires.
+  \item Intégration de passerelles de paiement en ligne (les paiements sont enregistrés manuellement avec justificatif).
+  \item Messagerie instantanée interne (chat) entre utilisateurs.
+  \item Reprise automatisée de données historiques depuis d'anciens logiciels ou fichiers Excel.
+  \item Comptabilité générale en partie double normée SYSCOHADA (la comptabilité retenue est une \textbf{comptabilité de trésorerie simplifiée}).
+\end{itemize}
+
+% ==============================================================================
+% 2. ACTEURS, RÔLES, RBAC ET WORKFLOWS
+% ==============================================================================
+\section{Acteurs, rôles, permissions (RBAC) et workflows de validation}
+
+\subsection{Profils utilisateurs internes}
+La plateforme est réservée à l'équipe interne de DjoKhouse SARL. Un utilisateur peut se voir attribuer un ou plusieurs rôles configurables :
+
+\begin{itemize}
+  \item \textbf{Direction Générale (DG) / Super-Administrateur :} accès complet à la plateforme, aux tableaux de bord consolidés, au journal d'audit, à la configuration globale et à la validation finale des opérations sensibles.
+  \item \textbf{Administrateur Système :} gestion technique des comptes utilisateurs, rôles, permissions, 2FA, sauvegardes et modèles globaux (accès financier optionnel selon délégation).
+  \item \textbf{Responsable Financier / Comptable :} gestion de la trésorerie, des comptes/caisses, catégories, écritures, TVA, précomptes, cautions, clôtures mensuelles/annuelles et rapports financiers. \textbf{Ne peut pas modifier ni supprimer les contrats.}
+  \item \textbf{Gestionnaire Immobilier :} gestion du patrimoine (biens/lots), des baux, états des lieux, quittances, loyers/impayés, CRG propriétaires et tickets de maintenance.
+  \item \textbf{Chef de Projet :} gestion des projets qui lui sont \textbf{explicitement assignés uniquement} (tâches, jalons, avancement, photos chantier, budget de ses projets, demandes de dépenses).
+  \item \textbf{Commercial / Chargé Clientèle :} gestion de la base prospects/clients (CRM), planification des visites, suivi du pipeline commercial et préparation de brouillons de contrats.
+  \item \textbf{Assistant Administratif :} saisie encadrée de fiches tiers, archivage documentaire, préparation de devis/reçus et consultation limitée selon les droits délégués.
+\end{itemize}
+
+\subsection{Matrice des droits d'accès (RBAC)}
+Légende : \textbf{L} = Lecture \textbullet{} \textbf{C} = Création \textbullet{} \textbf{M} = Modification \textbullet{} \textbf{V} = Validation \textbullet{} \textbf{A} = Archivage logique \textbullet{} \textbf{*} = Restreint aux dossiers assignés \textbullet{} \textbf{--} = Aucun accès.
+
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{longtable}{L{3.0cm} C{2.1cm} C{1.85cm} C{1.9cm} C{1.85cm} C{1.85cm} C{1.85cm}}
+  \caption{Matrice des permissions par rôle et par module} \label{tab:rbac} \\
+  \toprule
+  \rowcolor{djkBlack}\color{white}\textbf{Module / Ressource} & \color{white}\textbf{DG / Super-Admin} & \color{white}\textbf{Comptable} & \color{white}\textbf{Gestion. Immo.} & \color{white}\textbf{Chef de Projet} & \color{white}\textbf{Commercial} & \color{white}\textbf{Assistant Admin.} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{djkBlack}\color{white}\textbf{Module / Ressource} & \color{white}\textbf{DG / Super-Admin} & \color{white}\textbf{Comptable} & \color{white}\textbf{Gestion. Immo.} & \color{white}\textbf{Chef de Projet} & \color{white}\textbf{Commercial} & \color{white}\textbf{Assistant Admin.} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Patrimoine / Biens \& Lots & L,C,M,V,A & L & L,C,M,A & L* & L,C & L,C \\
+  \rowcolor{djkGrayLight}
+  Tiers / Clients / CRM & L,C,M,V,A & L & L,C,M & L* & L,C,M,A & L,C,M \\
+  Projets \& Tâches & L,C,M,V,A & L & L* & L*,C*,M* & L* & L* \\
+  \rowcolor{djkGrayLight}
+  Modèles de contrats & L,C,M,V,A & \textbf{--} & L & \textbf{--} & \textbf{--} & \textbf{--} \\
+  Contrats \& Avenants & L,C,M,V,A & \textbf{L (seule)} & L,C,M & L* & L,C (brouillon) & L,C (brouillon) \\
+  \rowcolor{djkGrayLight}
+  Documents (quittances, EDL, devis, CRG) & L,C,M,V,A & L,C,M & L,C,M,A & L*,C* & L,C & L,C \\
+  Comptes, Caisses \& Virements & L,C,M,V,A & L,C,M,A & \textbf{--} & \textbf{--} & \textbf{--} & \textbf{--} \\
+  \rowcolor{djkGrayLight}
+  Catégories financières & L,C,M,A & L,C,M & L & \textbf{--} & \textbf{--} & \textbf{--} \\
+  Écritures Entrées / Sorties & L,C,M,V,A & L,C,M & L (saisie loyer) & C* (demande) & \textbf{--} & C (demande) \\
+  \rowcolor{djkGrayLight}
+  Clôtures mens. / annuelles & L,V & L,C,M & \textbf{--} & \textbf{--} & \textbf{--} & \textbf{--} \\
+  Fonds mandants / Reversements & L,C,M,V & L,C,M & L & \textbf{--} & \textbf{--} & \textbf{--} \\
+  \rowcolor{djkGrayLight}
+  Maintenance / SAV & L,C,M,V,A & L & L,C,M,V & L*,C*,M* & L & L,C \\
+  Dashboard \& Rapports & Global & Financier & Locatif & Projets* & CRM & Limité \\
+  \rowcolor{djkGrayLight}
+  Utilisateurs, Rôles \& Param. & L,C,M,V,A & \textbf{--} & \textbf{--} & \textbf{--} & \textbf{--} & \textbf{--} \\
+  Journal d'audit (Audit Log) & L & \textbf{--} & \textbf{--} & \textbf{--} & \textbf{--} & \textbf{--} \\
+\end{longtable}
+\setlength{\tabcolsep}{6pt}
+\normalsize
+
+\begin{infoBox}[Principe de cloisonnement strict]
+  Les permissions sont vérifiées \textbf{côté serveur (API Laravel)} via des \emph{Policies} dédiées et des filtres de requête obligatoires. Un chef de projet ne pourra jamais accéder aux données d'un projet non assigné, même en manipulant une URL ou un identifiant dans une requête API.
+\end{infoBox}
+
+\subsection{Workflows de double validation}
+Les opérations critiques suivent un circuit d'approbation configurable (seuils monétaires et valideurs définis en paramétrage) :
+\begin{enumerate}
+  \item \textbf{Dépense / sortie de caisse :} toute demande supérieure au seuil paramétré (ex. 250\,000 FCFA, valeur ajustable) passe par le statut \emph{En attente de validation} avant décaissement effectif.
+  \item \textbf{Contrat / avenant / résiliation :} tout contrat créé passe par le statut \emph{Brouillon} $\rightarrow$ \emph{En relecture} $\rightarrow$ \emph{Validé (DG)} avant génération du PDF officiel avec cachet/signature.
+  \item \textbf{Reversement propriétaire (CRG) :} calculé par le gestionnaire/comptable, vérifié puis validé par la Direction avant exécution du virement ou paiement.
+  \item \textbf{Clôture de projet / clôture comptable :} validation obligatoire de la Direction verrouillant les modifications ultérieures (sauf réouverture tracée dans l'audit).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.98\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=1.35cm and 1.1cm,
+    box/.style={rectangle, rounded corners=3pt, draw=djkBlack, line width=0.7pt, fill=djkGrayLight, minimum width=2.5cm, minimum height=0.9cm, align=center, font=\small\bfseries},
+    greenbox/.style={box, draw=djkGreen, fill=djkGreenLight, text=djkGreen},
+    redbox/.style={box, draw=djkRed, fill=djkRedLight, text=djkRed},
+    goldbox/.style={box, draw=djkGold, fill=djkGoldLight, text=djkBlack},
+    dec/.style={diamond, aspect=2.1, draw=djkBlack, fill=white, line width=0.7pt, align=center, font=\scriptsize\bfseries, inner sep=1pt},
+    arr/.style={-{Stealth[length=2.4mm]}, thick, color=djkBlack}
+  ]
+    \node[box] (create) {Création\\(Brouillon)};
+    \node[dec, right=1.0cm of create] (thresh) {Seuil ou\\critique ?};
+    \node[goldbox, right=1.0cm of thresh] (check) {Validation Niv. 1\\(Resp. Métier / Compta)};
+    \node[goldbox, right=1.0cm of check] (dg) {Validation Niv. 2\\(Direction Générale)};
+    \node[greenbox, below=1.0cm of dg] (ok) {Approuvé \& Actif\\(PDF / Décaissement)};
+    \node[redbox, below=1.0cm of check] (ko) {Rejeté avec motif\\(Retour brouillon)};
+
+    \draw[arr] (create) -- (thresh);
+    \draw[arr] (thresh) -- node[above, font=\scriptsize]{Oui} (check);
+    \draw[arr] (thresh.south) |- node[pos=0.25, right, font=\scriptsize]{Non} (ok.west);
+    \draw[arr] (check) -- node[above, font=\scriptsize]{OK} (dg);
+    \draw[arr] (check) -- node[right, font=\scriptsize]{Refus} (ko);
+    \draw[arr] (dg) -- node[right, font=\scriptsize]{OK} (ok);
+    \draw[arr] (dg.south west) -- node[above, sloped, font=\scriptsize]{Refus} (ko.north east);
+    \draw[arr, dashed] (ko.west) -| (create.south);
+  \end{tikzpicture}%
+  }
+  \caption{Circuit générique de double validation (dépenses, contrats, reversements, clôtures)}
+  \label{fig:validation}
+\end{figure}
+
+% ==============================================================================
+% 3. SPÉCIFICATIONS FONCTIONNELLES DÉTAILLÉES
+% ==============================================================================
+\section{Spécifications fonctionnelles détaillées}
+
+\subsection{Module Patrimoine et Biens Immobiliers}
+Ce module constitue le référentiel central de tous les actifs immobiliers gérés ou détenus par DjoKhouse SARL.
+
+\begin{itemize}
+  \item \textbf{Typologies supportées :} terrains (titrés / en cours de titrage / lotis), maisons/villas, immeubles, appartements/studios, locaux commerciaux/bureaux, entrepôts, parkings/boxes.
+  \item \textbf{Arborescence hiérarchique multi-niveaux :} possibilité de structurer un actif complexe sous la forme \emph{Site / Lotissement ou Immeuble $\rightarrow$ Bâtiment / Étage / Bloc $\rightarrow$ Lot / Unité locative ou parcelle}. Chaque niveau possède sa propre fiche et un statut indépendant.
+  \item \textbf{Régime de propriété :} distinction obligatoire entre :
+    \begin{itemize}
+      \item \emph{Bien en propriété propre} (appartenant à DjoKhouse SARL) ;
+      \item \emph{Bien sous mandat de gestion / vente} (appartenant à un propriétaire tiers lié à la fiche).
+    \end{itemize}
+  \item \textbf{Statuts d'exploitation :} \emph{Disponible}, \emph{Réservé}, \emph{Loué (longue durée)}, \emph{Loué (saisonnier)}, \emph{En vente}, \emph{Vendu}, \emph{En travaux / rénovation}, \emph{Indisponible / Archivé}.
+  \item \textbf{Informations détaillées et médias :}
+    \begin{itemize}
+      \item Référence interne unique, adresse complète (ville, quartier, repère local) et coordonnées GPS (latitude/longitude) avec affichage carte.
+      \item Superficie (m\textsuperscript{2}), nombre de pièces/chambres/salles d'eau, étage, équipements (eau, compteur ENEO prépayé/postpayé, forage, groupe électrogène, parking, sécurité, climatisation, meublé/non meublé).
+      \item Valeurs financières de référence : loyer indicatif, charges mensuelles, caution standard, prix de vente, valeur estimative.
+      \item Documents attachés : galerie photos, plans architecturaux, titre foncier / attestation de propriété, certificat d'urbanisme, diagnostics techniques.
+      \item \textbf{Historique complet (timeline) :} succession des locataires, contrats, états des lieux, interventions de maintenance, travaux et mouvements financiers liés au bien.
+    \end{itemize}
+  \item \textbf{Recherche et filtres avancés :} par type, statut, ville/quartier, propriétaire, régime (propre/mandat), gamme de prix/loyer, superficie, et disponibilité.
+\end{itemize}
+
+\subsection{Module Base de Données Clients / Tiers (CRM)}
+Un référentiel unifié gère l'ensemble des tiers physiques ou moraux interagissant avec DjoKhouse SARL.
+
+\begin{itemize}
+  \item \textbf{Catégories de tiers (multi-étiquettes possibles) :} Locataires, Propriétaires / Bailleurs, Acheteurs, Prospects, Garants / Cautions, Fournisseurs / Prestataires / Artisans, Partenaires / Notaires. (Un même tiers peut cumuler plusieurs rôles, ex. propriétaire et acheteur.)
+  \item \textbf{Fiches détaillées :}
+    \begin{itemize}
+      \item \emph{Personne physique :} civilité, nom, prénoms, date/lieu de naissance, nationalité, profession, employeur, revenus estimatifs, coordonnées multiples (téléphones, e-mails, adresse).
+      \item \emph{Personne morale (entreprise) :} raison sociale, forme juridique, \textbf{RCCM}, \textbf{NIU}, siège social, représentant légal et liste de contacts multiples avec fonction.
+      \item \emph{Garant / caution :} lien direct avec le locataire et le contrat de bail correspondant.
+      \item \emph{Fournisseur / prestataire :} spécialité métier (plomberie, électricité, maçonnerie, peinture, menuiserie, topographie, juridique, etc.), conditions de paiement et évaluation interne.
+    \end{itemize}
+  \item \textbf{Pièces justificatives chiffrées :} CNI, passeport, justificatif de domicile, fiches de paie, statuts société, attestation d'immatriculation fiscale, coordonnées Mobile Money, avec date d'expiration (alerte optionnelle si pièce expirée).
+  \item \textbf{Notes internes et historique d'échanges :} notes privées horodatées, journal des appels, e-mails, rendez-vous et comptes rendus de visite.
+  \item \textbf{Pipeline commercial (CRM prospects) :} gestion des opportunités en vue Kanban/liste selon les étapes : \emph{Nouvelle demande $\rightarrow$ Qualifié $\rightarrow$ Visite planifiée $\rightarrow$ Visite effectuée $\rightarrow$ Négociation / Offre $\rightarrow$ Converti (contrat) / Perdu (avec motif)}.
+  \item \textbf{Planification des visites :} calendrier des visites liant un prospect, un bien, un agent commercial, la date/heure et le compte rendu post-visite.
+  \item \textbf{Export :} exportation filtrée de la base tiers en Excel/CSV et PDF (soumis aux droits d'accès). Note : aucun import massif de données existantes n'est requis au démarrage.
+\end{itemize}
+
+\subsection{Module Gestion des Projets (En cours et Terminés)}
+Le module couvre tous les types de projets de DjoKhouse SARL : \textbf{promotion/construction d'immeubles}, \textbf{lotissement de terrains}, \textbf{rénovation/réhabilitation/maîtrise d'œuvre}, \textbf{mandats structurés de vente/location}, et \textbf{projets clients sur mesure}.
+
+\subsubsection{Cycle de vie d'un projet}
+Chaque projet suit strictement les \textbf{7 statuts} suivants, avec historisation de chaque transition :
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.8cm and 0.9cm,
+    st/.style={rectangle, rounded corners=3pt, draw=djkBlack, line width=0.65pt, fill=djkGrayLight, minimum width=2.2cm, minimum height=0.75cm, align=center, font=\footnotesize\bfseries},
+    cur/.style={st, draw=djkGreen, fill=djkGreenLight, text=djkGreen},
+    pause/.style={st, draw=djkGold, fill=djkGoldLight, text=djkBlack},
+    endst/.style={st, draw=djkBlack, fill=djkBlack, text=white},
+    cancel/.style={st, draw=djkRed, fill=djkRedLight, text=djkRed},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=djkBlack}
+  ]
+    \node[st] (draft) {Brouillon /\\Étude};
+    \node[st, right=0.8cm of draft] (plan) {Planifié};
+    \node[cur, right=0.8cm of plan] (run) {En cours};
+    \node[pause, above=0.85cm of run] (p) {En pause};
+    \node[endst, right=0.9cm of run] (done) {Terminé};
+    \node[st, right=0.8cm of done] (arch) {Archivé};
+    \node[cancel, below=0.85cm of run] (can) {Annulé};
+
+    \draw[arr] (draft) -- (plan);
+    \draw[arr] (plan) -- (run);
+    \draw[arr] (run) to[bend left=18] (p);
+    \draw[arr] (p) to[bend left=18] (run);
+    \draw[arr] (run) -- (done);
+    \draw[arr] (done) -- (arch);
+    \draw[arr] (plan.south) |- (can.west);
+    \draw[arr] (run) -- (can);
+    \draw[arr] (p.east) -| ([xshift=-0.2cm]can.north east);
+    \draw[arr] (can.east) -| (arch.south);
+  \end{tikzpicture}
+  \caption{Machine à états du cycle de vie d'un projet DjoKhouse}
+  \label{fig:project_lifecycle}
+\end{figure}
+
+\subsubsection{Contenu détaillé de la fiche projet}
+\begin{itemize}
+  \item \textbf{Informations générales :} code projet, intitulé, type, description, localisation, client(s) / propriétaire(s) lié(s), bien(s) ou lots concerné(s), chef de projet responsable, équipe interne, dates prévisionnelles et réelles (début/fin).
+  \item \textbf{Suivi financier et rentabilité :} budget prévisionnel détaillé par poste/catégorie, recettes prévues, rapprochement temps réel avec les \emph{entrées et sorties réelles} affectées au projet, écart budgétaire (alertes si dépassement de 80\,\% puis 100\,\%), marge brute/nette et rentabilité (\%).
+  \item \textbf{Planning, jalons et tâches :} découpage en phases/jalons (ex. études, fondations, gros œuvre, second œuvre, finitions, livraison) et tâches assignées avec priorité, échéance, dépendance simple et pourcentage d'avancement. \textbf{Trois vues disponibles :} \emph{Liste}, \emph{Kanban} et \emph{diagramme de Gantt} (Gantt/Kanban avancé livré en Phase 3).
+  \item \textbf{Prestataires et contrats rattachés :} liste des sous-traitants/artisans assignés, marchés de travaux, devis et contrats liés au projet.
+  \item \textbf{Suivi terrain et photos chantier :} rapports d'avancement datés rédigés par le chef de projet, galerie photos avant/pendant/après avec légende et géolocalisation/date, calcul du pourcentage global d'avancement (manuel validé ou pondéré par tâches).
+  \item \textbf{GED projet :} plans techniques, permis de construire, autorisations administratives, devis, factures, comptes rendus de réunion chantier, PV de réception / livraison.
+  \item \textbf{Appels de fonds / paiements par tranches :} pour les ventes sur plan (VEFA), lotissements ou projets clients, définition d'échéanciers de paiement (ex. 20\,\% réservation, 30\,\% fondations, 25\,\% gros œuvre, 25\,\% livraison), génération automatique des appels de fonds/factures liés à l'atteinte d'un jalon et suivi du solde payé/restant par acquéreur.
+\end{itemize}
+
+\subsection{Module Contrats et Gestion Électronique des Documents (GED)}
+
+\subsubsection{Catalogue des contrats supportés}
+\begin{itemize}
+  \item Contrat de bail d'habitation (\textbf{meublé} et \textbf{non meublé}).
+  \item Contrat de bail commercial / professionnel (conforme aux clauses types \textbf{OHADA / AUDCG}).
+  \item Contrat de location saisonnière / courte durée.
+  \item Mandat de gestion locative (exclusif ou simple) et mandat de vente.
+  \item Contrat de réservation, promesse de vente, compromis et projet d'acte de vente.
+  \item Contrat de prestation de services, sous-traitance et marché de travaux.
+  \item Avenant contractuel, renouvellement de bail, lettre de résiliation / préavis / congé.
+  \item Modèles spécifiques personnalisables librement par l'administration.
+\end{itemize}
+
+\subsubsection{Éditeur de modèles dynamiques (Templates)}
+La Direction / Administrateur peut créer, dupliquer, activer/désactiver et versionner des modèles de contrats directement depuis l'interface web (éditeur de texte riche structuré en articles/clauses). Chaque modèle accepte :
+\begin{itemize}
+  \item des \textbf{clauses obligatoires} et des \textbf{clauses optionnelles} activables lors de la rédaction d'un contrat ;
+  \item la prise en charge bilingue (\textbf{version FR} et \textbf{version EN} du même modèle) ;
+  \item des \textbf{variables dynamiques auto-remplies} à partir de la base de données (tableau \ref{tab:variables}).
+\end{itemize}
+
+\renewcommand{\arraystretch}{1.2}
+
+\subsubsection{Génération PDF brandée et signature}
+Tout contrat validé (ou brouillon filigrané \emph{« BROUILLON / DRAFT »}) est exportable en \textbf{PDF haute qualité} comprenant automatiquement :
+\begin{itemize}
+  \item le \textbf{logo DjoKhouse SARL} et l'en-tête officiel personnalisable ;
+  \item le \textbf{pied de page légal} (RCCM, NIU, adresse, téléphone, e-mail, pagination \emph{Page X/Y}) ;
+  \item l'apposition automatique du \textbf{cachet et de la signature numérisée} de l'entreprise (uniquement après validation par la Direction) ;
+  \item un espace prévu pour les signatures manuscrites des parties et l'archivage ultérieur du \textbf{scan signé} rattaché à la fiche contrat.
+\end{itemize}
+
+\subsubsection{Autres documents auto-générés}
+\begin{itemize}
+  \item \textbf{Avis d'échéance} (mensuel/trimestriel/annuel) et \textbf{quittances de loyer} numérotées (émises après règlement total) ;
+  \item \textbf{Reçus de paiement} (y compris pour acomptes et paiements partiels) ;
+  \item \textbf{Factures} et \textbf{devis} (avec calcul HT, TVA, précompte si applicable, Net à payer et montant en lettres) ;
+  \item \textbf{États des lieux d'entrée et de sortie} structurés pièce par pièce (état, observations, relevés compteurs eau/électricité, inventaire meublé et \textbf{photos horodatées}) avec comparatif entrée/sortie ;
+  \item \textbf{Comptes Rendus de Gérance (CRG)} mensuels ou trimestriels à destination des propriétaires mandants.
+\end{itemize}
+
+\subsubsection{Cycle de vie, versioning et alertes contractuelles}
+\begin{itemize}
+  \item \textbf{Versioning :} chaque modification ou avenant génère une nouvelle version conservant l'historique intégral (aucun écrasement).
+  \item \textbf{Alertes automatiques (in-app + e-mail) :} échéance de fin de bail (paramétrable : J-90, J-60, J-30, J-7), préavis, renouvellement tacite et date de révision annuelle du loyer (avec calcul assisté du nouveau loyer).
+  \item \textbf{Archivage :} classement automatique des contrats expirés ou résiliés avec possibilité de recherche plein texte et téléchargement.
+\end{itemize}
+
+\subsection{Module Comptabilité de Trésorerie Simplifiée et Finances}
+Conformément au besoin exprimé, la plateforme implémente une \textbf{comptabilité de trésorerie simplifiée} (flux encaissés / décaissés), rigoureuse, adaptée au FCFA et compatible avec la gestion de biens pour compte de tiers.
+
+\subsubsection{Multi-comptes, caisses et virements internes}
+\begin{itemize}
+  \item Gestion illimitée de \textbf{comptes financiers} : caisses espèces (ex. Caisse Siège Douala/Yaoundé), comptes bancaires (ex. Afriland, BICEC, Société Générale, UBA…) et comptes Mobile Money (ex. Orange Money, MTN MoMo entreprise).
+  \item Chaque compte suit un solde initial, les entrées, les sorties et le \textbf{solde courant en temps réel}.
+  \item \textbf{Virements internes} entre deux comptes (ex. dépôt d'espèces en banque, transfert Mobile Money vers banque) générant automatiquement deux écritures liées (sortie/entrée) sans fausser le chiffre d'affaires ni les charges.
+\end{itemize}
+
+\subsubsection{Catégories et sous-catégories personnalisables}
+Le Comptable et la Direction créent, modifient, réorganisent et désactivent librement l'arborescence des \textbf{catégories et sous-catégories} de recettes (entrées) et de dépenses (sorties). Une liste initiale est proposée en Annexe~\ref{ann:categories}.
+
+Chaque écriture financière est obligatoirement rattachée à :
+\begin{itemize}
+  \item un \textbf{type} (Entrée / Sortie / Virement interne) et une \textbf{catégorie / sous-catégorie} ;
+  \item un \textbf{compte / caisse} et un \textbf{mode de paiement} (espèces, chèque, virement bancaire, Mobile Money) avec référence de transaction ;
+  \item un \textbf{périmètre de propriété} : \emph{Fonds propres DjoKhouse} ou \emph{Fonds de tiers (Mandant / Propriétaire)} ;
+  \item de manière optionnelle ou obligatoire selon la catégorie : un \textbf{projet}, un \textbf{bien/lot}, un \textbf{tiers/client}, un \textbf{contrat} et une \textbf{pièce justificative} (scan facture, reçu, bordereau — caractère obligatoire paramétrable par catégorie).
+\end{itemize}
+
+\subsubsection{Séparation des fonds propres et des fonds de tiers (mandants)}
+Pour les biens gérés pour le compte de propriétaires tiers, la plateforme maintient un \textbf{compte de gestion dédié virtuel (balance mandant)} par propriétaire afin de ne jamais mélanger la trésorerie réelle de DjoKhouse SARL avec l'argent à reverser :
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=1.0cm and 1.1cm,
+    box/.style={rectangle, rounded corners=3pt, draw=djkBlack, fill=djkGrayLight, line width=0.65pt, minimum width=2.8cm, minimum height=1.0cm, align=center, font=\scriptsize\bfseries},
+    greenbox/.style={box, draw=djkGreen, fill=djkGreenLight, text=djkGreen},
+    goldbox/.style={box, draw=djkGold, fill=djkGoldLight, text=djkBlack},
+    redbox/.style={box, draw=djkRed, fill=djkRedLight, text=djkRed},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=djkBlack}
+  ]
+    \node[box] (loc) {Loyer encaissé\\(Paiement manuel)};
+    \node[goldbox, right=1.1cm of loc] (mand) {Sous-compte Mandant\\(Fonds de tiers)};
+    \node[greenbox, above right=0.55cm and 1.2cm of mand] (fee) {Honoraires / Commission\\DjoKhouse (Recette propre)};
+    \node[redbox, right=1.2cm of mand] (ded) {Déductions : Travaux,\\charges, précompte (si applic.)};
+    \node[box, below right=0.55cm and 1.2cm of mand] (net) {Net à reverser au\\Propriétaire (CRG)};
+
+    \draw[arr] (loc) -- (mand);
+    \draw[arr] (mand.east) -- (fee.west);
+    \draw[arr] (mand.east) -- (ded.west);
+    \draw[arr] (mand.east) -- (net.west);
+  \end{tikzpicture}
+  \caption{Séparation logique des fonds encaissés pour le compte des propriétaires (mandants)}
+  \label{fig:mandant_flow}
+\end{figure}
+
+\begin{align*}
+  \text{Net à reverser} =\;& \text{Loyers encaissés} - \text{Honoraires de gestion} \\
+                           & - \text{Dépenses imputées au propriétaire} - \text{Retenues éventuelles}
+\end{align*}
+
+Le taux de commission/honoraires est paramétrable par mandat (pourcentage du loyer ou forfait fixe). La génération du \textbf{CRG mensuel} récapitule l'ensemble de ces lignes et déclenche l'écriture de reversement après validation de la Direction.
+
+\subsubsection{Loyers, cautions, paiements partiels et impayés}
+\begin{itemize}
+  \item \textbf{Génération automatique des échéances} mensuelles (ou périodiques) pour tous les baux actifs.
+  \item \textbf{Paiements manuels uniquement :} enregistrement des encaissements complets ou \textbf{partiels} (avec suivi du reste à payer et reçu correspondant).
+  \item \textbf{Quittance vs Reçu :} émission d'un \emph{reçu} pour paiement partiel et d'une \emph{quittance de loyer} dès que l'échéance est soldée à 100\,\%.
+  \item \textbf{Suivi des cautions / dépôts de garantie :} enregistrement distinct (non comptabilisé en revenu), imputation de retenues éventuelles justifiées en fin de bail (dégradations, loyers impayés) et suivi du solde à restituer.
+  \item \textbf{Pénalités de retard et impayés :} calcul paramétrable des pénalités de retard après délai de grâce, tableau de suivi des arriérés (0--30j, 31--60j, 61--90j, +90j) et génération d'avis de relance par e-mail.
+\end{itemize}
+
+\subsubsection{Fiscalité camerounaise (TVA et précompte sur loyer)}
+Chaque écriture de recette/facture taxable permet d'activer la TVA et/ou le précompte sur loyer (taux paramétrables). \textbf{Exemple indicatif} pour un loyer commercial HT de \textbf{500\,000 FCFA} entre un bailleur assujetti et une entreprise locataire :
+\begin{itemize}
+  \item Loyer HT : $500\,000\text{ FCFA}$
+  \item TVA ($19{,}25\,\%$) : $+96\,250\text{ FCFA}$ $\longrightarrow$ Total TTC facturé : $596\,250\text{ FCFA}$
+  \item Précompte / retenue à la source ($10\,\%$ sur HT) : $-50\,000\text{ FCFA}$ (retenu par le locataire et reversé à la DGI)
+  \item \textbf{Net effectivement encaissé :} $546\,250\text{ FCFA}$ (la plateforme trace séparément la part HT, la TVA collectée et l'attestation de précompte reçue).
+\end{itemize}
+
+\subsubsection{Exercices comptables et clôtures mensuelles / annuelles}
+\begin{itemize}
+  \item Création et gestion des exercices fiscaux (ex. 1\textsuperscript{er} janvier au 31 décembre).
+  \item \textbf{Clôture mensuelle et annuelle :} après contrôle et validation par la Direction, une période clôturée est \textbf{verrouillée}. Aucune écriture ne peut y être ajoutée, modifiée ou archivée.
+  \item Toute correction post-clôture s'effectue par écriture de régularisation datée sur la période ouverte (ou réouverture exceptionnelle réservée au Super-Admin avec motif obligatoire consigné dans l'audit).
+\end{itemize}
+
+\subsection{Module Maintenance, Incidents et SAV}
+\begin{itemize}
+  \item \textbf{Création de tickets d'intervention :} rattachés à un bien/lot, un projet ou un bail ; catégorisation (plomberie, électricité, serrurerie, toiture, climatisation, espace commun, autre) et priorité (\emph{Basse, Normale, Haute, Urgente}).
+  \item \textbf{Cycle de vie :} \emph{Ouvert $\rightarrow$ Diagnostic / Devis $\rightarrow$ Validé $\rightarrow$ En cours $\rightarrow$ Résolu $\rightarrow$ Clôturé / Annulé}.
+  \item \textbf{Affectation et coûts :} assignation à un prestataire/artisan de la base tiers, attachement des devis et factures, choix de l'imputation financière (\emph{charge propriétaire}, \emph{charge locataire} ou \emph{charge DjoKhouse}) et création directe de la dépense associée dans le module financier.
+  \item \textbf{Preuve de résolution :} photos avant/après, note de clôture et date effective d'intervention.
+\end{itemize}
+
+\subsection{Module Notifications et Alertes}
+Deux canaux sont supportés : \textbf{notifications internes (in-app)} et \textbf{e-mails transactionnels (SMTP)}. (Aucune messagerie chat interne ni SMS/WhatsApp n'est prévu dans le périmètre actuel.)
+
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Principaux événements déclencheurs de notifications}
+  \label{tab:notifications}
+  \begin{tabularx}{\textwidth}{L{4.5cm} C{2.2cm} C{2.4cm} Y}
+    \toprule
+    \rowcolor{djkBlack}\color{white}\textbf{Événement} & \color{white}\textbf{Délai / Déclencheur} & \color{white}\textbf{Canaux} & \color{white}\textbf{Destinataires} \\
+    \midrule
+    Échéance de loyer / impayé & J-5, J, J+5, J+15 & In-app + E-mail & Gestionnaire Immo., Comptable \\
+    \rowcolor{djkGrayLight}
+    Fin de bail / préavis / renouvellement & J-90, J-60, J-30, J-7 & In-app + E-mail & Gestionnaire Immo., DG \\
+    Révision annuelle de loyer & J-30 avant date anniv. & In-app + E-mail & Gestionnaire Immo. \\
+    \rowcolor{djkGrayLight}
+    Demande de validation (dépense, contrat, CRG) & Immédiat & In-app + E-mail & Valideur désigné (Niv. 1 / DG) \\
+    Décision de validation (approuvé/rejeté) & Immédiat & In-app + E-mail & Demandeur \\
+    \rowcolor{djkGrayLight}
+    Tâche projet en retard & Échéance dépassée & In-app + E-mail & Chef de projet concerné \\
+    Dépassement budgétaire projet & 80\,\% et 100\,\% atteints & In-app + E-mail & Chef de projet, Comptable, DG \\
+    \rowcolor{djkGrayLight}
+    Ticket maintenance urgent & Immédiat & In-app + E-mail & Gestionnaire Immo., DG \\
+    Pièce justificative expirée (CNI/assurance) & J-30 & In-app & Gestionnaire / Commercial \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Module Tableaux de Bord, KPIs et Reporting}
+
+\subsubsection{Indicateurs clés (KPIs) du tableau de bord}
+Le tableau de bord s'adapte dynamiquement au rôle de l'utilisateur connecté et expose des filtres par période (mois, trimestre, année, plage libre), projet et compte :
+\begin{itemize}
+  \item \textbf{Solde total \& trésorerie par compte :} somme des fonds propres vs fonds mandants, détail par caisse, banque et Mobile Money.
+  \item \textbf{Entrées vs Sorties (mois / année) :} graphique comparatif mensuel et solde net de trésorerie.
+  \item \textbf{Répartition par catégories :} graphiques en secteurs/barres des recettes et dépenses par catégorie et sous-catégorie.
+  \item \textbf{Taux d'occupation des biens :} $\frac{\text{Lots loués}}{\text{Lots destinés à la location}} \times 100$ (et taux de vacance).
+  \item \textbf{Montant total des impayés :} total des échéances échues non soldées, nombre de locataires concernés et répartition par ancienneté.
+  \item \textbf{Rentabilité par projet :} comparaison budget prévisionnel / recettes encaissées / dépenses réelles / marge par projet.
+  \item \textbf{Projets en cours vs terminés :} compteurs et avancement moyen des projets actifs par statut.
+  \item \textbf{Contrats arrivant à échéance :} liste rapide des baux et mandats expirant dans les 30/60/90 prochains jours.
+\end{itemize}
+
+\subsubsection{Rapports standards exportables (PDF, Excel, CSV)}
+\begin{enumerate}
+  \item \textbf{Bilan par catégorie :} synthèse et détail des entrées/sorties par catégorie et sous-catégorie sur une période, avec ventilation fonds propres / mandants.
+  \item \textbf{Rapport de projet :} fiche synthétique exécutive (avancement, jalons, photos sélectionnées, budget vs réalisé, marge, liste des contrats et échéanciers).
+  \item \textbf{Relevé client :} historique chronologique complet d'un client (locataire, acheteur ou fournisseur) : contrats, échéances, paiements reçus/effectués, solde restant dû et cautions.
+  \item \textbf{Rapport mensuel propriétaire (CRG) :} relevé brandé DjoKhouse par propriétaire présentant les loyers encaissés par lot, les impayés, les travaux/dépenses déduits (avec justificatifs), la commission prélevée et le net à reverser.
+\end{enumerate}
+
+\subsection{Administration, Paramétrage et Bilinguisme (FR / EN)}
+\begin{itemize}
+  \item \textbf{Identité de l'entreprise :} raison sociale, slogan, adresse, RCCM, NIU, contacts, logo HD, image cachet/signature PNG transparent, coordonnées bancaires / Mobile Money affichées sur les factures.
+  \item \textbf{Paramètres métier :} taux de TVA, taux de précompte sur loyer, seuils de double validation, délais de relance/alertes, durée de préavis par défaut, formats de numérotation des documents.
+  \item \textbf{Interface bilingue complète (Français / Anglais) :} sélecteur de langue persistant par utilisateur. L'ensemble de l'interface, des libellés, des notifications e-mail et des documents générés (selon la langue choisie pour le contrat/document) est traduit via des dictionnaires dédiés (\texttt{fr} / \texttt{en}).
+\end{itemize}
+
+% ==============================================================================
+% 4. RÈGLES DE GESTION TRANSVERSALES
+% ==============================================================================
+\section{Règles de gestion transversales}
+
+\begin{itemize}
+  \item \textbf{RG-01 --- Numérotation unique séquentielle :} chaque entité clé reçoit une référence immuable au format paramétrable, par exemple :
+    \texttt{DJK-BIEN-2026-0001} (bien), \texttt{DJK-CLI-2026-0001} (tiers), \texttt{DJK-PRJ-2026-0001} (projet), \texttt{DJK-CTR-2026-0001} (contrat), \texttt{DJK-QUIT-2026-0001} (quittance), \texttt{DJK-REC-2026-0001} (reçu), \texttt{DJK-FAC-2026-0001} (facture), \texttt{DJK-ECR-2026-0001} (écriture), \texttt{DJK-CRG-2026-0001} (CRG), \texttt{DJK-TKT-2026-0001} (ticket).
+  \item \textbf{RG-02 --- Monnaie et arrondis :} tous les montants sont stockés en entiers (\texttt{BIGINT}) en FCFA (XAF) afin d'éviter toute erreur d'arrondi flottant.
+  \item \textbf{RG-03 --- Fuseau horaire :} toutes les dates et traces d'audit sont stockées en UTC et affichées dans le fuseau \texttt{Africa/Douala (UTC+1)}.
+  \item \textbf{RG-04 --- Suppression interdite (archivage logique) :} aucune donnée métier (client, bien, projet, contrat, écriture financière, document) ne peut être supprimée définitivement par un utilisateur. Toute action « supprimer » applique un \emph{Soft Delete} (\texttt{deleted\_at}) avec motif obligatoire et possibilité de restauration par la Direction.
+  \item \textbf{RG-05 --- Immutabilité après validation/clôture :} un contrat validé n'est plus modifiable directement (il faut créer un \emph{avenant}). Une écriture appartenant à une période clôturée est strictement verrouillée.
+  \item \textbf{RG-06 --- Double écriture sur virement interne :} tout virement entre deux comptes crée de manière atomique une sortie sur le compte source et une entrée d'égal montant sur le compte destination.
+  \item \textbf{RG-07 --- Pièces justificatives :} chaque catégorie financière peut imposer la présence d'un fichier joint avant soumission ou validation.
+\end{itemize}
+
+% ==============================================================================
+% 5. MODÈLE DE DONNÉES CONCEPTUEL
+% ==============================================================================
+\section{Modèle de données conceptuel (vue d'ensemble)}
+
+Le schéma ci-dessous illustre les entités majeures et leurs relations principales dans la base relationnelle PostgreSQL.
+
+
+
+\subsection*{Dictionnaire synthétique des entités principales}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{longtable}{L{5.8cm} L{10.3cm}}
+  \caption{Entités majeures de la base de données PostgreSQL} \label{tab:entities} \\
+  \toprule
+  \rowcolor{djkBlack}\color{white}\textbf{Table / Entité} & \color{white}\textbf{Rôle et champs clés} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{djkBlack}\color{white}\textbf{Table / Entité} & \color{white}\textbf{Rôle et champs clés} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \texttt{users}, \texttt{roles}, \texttt{permissions} & Comptes internes, secret 2FA chiffré, langue préférée (\texttt{fr/en}), rôles et permissions RBAC. \\
+  \rowcolor{djkGrayLight}
+  \texttt{properties}, \texttt{property\_media} & Biens et lots hiérarchisés (\texttt{parent\_id}), propriétaire, type, statut, GPS, surface, titre foncier, médias. \\
+  \texttt{clients}, \texttt{client\_contacts}, \texttt{leads} & Tiers multi-catégories, RCCM/NIU, garants, pièces d'identité, notes, opportunités CRM et visites. \\
+  \rowcolor{djkGrayLight}
+  \texttt{projects}, \texttt{project\_tasks}, \texttt{project\_milestones}, \texttt{project\_users} & Projets (7 statuts), budget prévisionnel, chef de projet/équipe assignés (cloisonnement), jalons, tâches, photos chantier. \\
+  \texttt{contract\_templates}, \texttt{contracts}, \texttt{contract\_versions} & Modèles dynamiques FR/EN, contrats rattachés (bien/client/projet), versions successives, statut de validation, PDF archivés. \\
+  \rowcolor{djkGrayLight}
+  \texttt{inspections}, \texttt{inspection\_items} & États des lieux d'entrée/sortie pièce par pièce, compteurs et photos associées. \\
+  \texttt{financial\_accounts}, \texttt{categories} & Caisses espèces, comptes bancaires, Mobile Money ; arborescence dynamique de catégories/sous-catégories. \\
+  \rowcolor{djkGrayLight}
+  \texttt{transactions}, \texttt{fiscal\_periods} & Écritures entrées/sorties/virements (montants \texttt{BIGINT} XAF), fonds propre/mandant, TVA, précompte, justificatif, clôture. \\
+  \texttt{payment\_schedules}, \texttt{deposits}, \texttt{owner\_statements} & Échéances loyers et appels de fonds par tranches, cautions/restitutions, CRG propriétaires. \\
+  \rowcolor{djkGrayLight}
+  \texttt{maintenance\_tickets} & Demandes d'intervention, priorité, prestataire, devis, imputation financière et preuves photo. \\
+  \texttt{approval\_requests} & Circuit générique de double validation (entité polymorphique, niveau, valideur, statut, motif). \\
+  \rowcolor{djkGrayLight}
+  \texttt{notifications}, \texttt{audit\_logs} & File de notifications in-app/e-mail ; journal immuable (avant/après JSON, auteur, IP, user-agent, horodatage). \\
+\end{longtable}
+\normalsize
+
+% ==============================================================================
+% 6. ARCHITECTURE TECHNIQUE ET EXIGENCES NON FONCTIONNELLES
+% ==============================================================================
+\newpage
+\section{Architecture technique et exigences non fonctionnelles}
+
+\subsection{Architecture logique cible}
+L'application repose sur une architecture \textbf{découplée API REST} séparant clairement l'interface utilisateur (\textbf{Next.js / React}) de la logique métier et financière (\textbf{Laravel}).
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.98\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.8cm and 1.1cm,
+    layer/.style={rectangle, rounded corners=4pt, draw=djkBlack, fill=djkGrayLight, line width=0.7pt, minimum width=2.8cm, minimum height=1.2cm, align=center, font=\small\bfseries},
+    greenlayer/.style={layer, draw=djkGreen, fill=djkGreenLight, text=djkGreen},
+    goldlayer/.style={layer, draw=djkGold, fill=djkGoldLight, text=djkBlack},
+    sub/.style={rectangle, rounded corners=2pt, draw=djkBorder, fill=white, line width=0.55pt, minimum width=2.4cm, minimum height=0.75cm, align=center, font=\scriptsize\bfseries},
+    arr/.style={<->, >={Stealth[length=2.2mm]}, thick, color=djkBlack},
+    arr1/.style={-{Stealth[length=2.2mm]}, thick, color=djkBlack}
+  ]
+    \node[layer] (client) {Utilisateurs Internes\\(PC, Tablette, Mobile)};
+    \node[greenlayer, right=1.45cm of client] (front) {Frontend Web\\Next.js (React + TS)\\FR / EN \textbullet{} Responsive};
+    \node[greenlayer, right=1.7cm of front] (api) {Backend API REST\\Laravel 11/12\\Sanctum + RBAC + Audit};
+
+    \node[sub, above right=0.6cm and 1.1cm of api] (db) {PostgreSQL\\(Données métier)};
+    \node[sub, right=1.1cm of api] (storage) {Stockage S3 / Privé\\(Contrats, Photos, Scans)};
+    \node[sub, below right=0.6cm and 1.1cm of api] (queue) {Redis + Workers\\(PDF, E-mails, Alertes)};
+    \node[goldlayer, below=1.0cm of api] (mail) {Serveur SMTP\\(E-mails \& Alertes)};
+    \node[sub, below=1.0cm of front] (pdf) {Moteur PDF\\(DomPDF / Browsershot)};
+
+    \draw[arr] (client) -- node[above, font=\scriptsize]{HTTPS} (front);
+    \draw[arr] (front) -- node[above, font=\scriptsize]{JSON API} (api);
+    \draw[arr] (api.east) -- (db.west);
+    \draw[arr] (api.east) -- (storage.west);
+    \draw[arr] (api.east) -- (queue.west);
+    \draw[arr1] (api) -- (mail);
+    \draw[arr1] (api.south west) -- (pdf.north east);
+    \draw[arr1] (queue.south) |- (mail.east);
+  \end{tikzpicture}%
+  }
+  \caption{Architecture technique découplée recommandée pour DjoKhouse}
+  \label{fig:arch}
+\end{figure}
+
+\subsection{Stack technique recommandée}
+\renewcommand{\arraystretch}{1.22}
+\small
+\begin{tabularx}{\textwidth}{L{3.4cm} L{4.8cm} Y}
+  \toprule
+  \rowcolor{djkBlack}\color{white}\textbf{Couche} & \color{white}\textbf{Technologies retenues} & \color{white}\textbf{Justification} \\
+  \midrule
+  \textbf{Frontend Web} & Next.js (App Router), React, TypeScript, Tailwind CSS & Interface rapide, moderne, responsive, maintenable et typée. \\
+  \rowcolor{djkGrayLight}
+  \textbf{UI, Tableaux \& Graphs} & shadcn/ui, TanStack Query/Table, Recharts, \texttt{next-intl} & Composants accessibles, tableaux filtrables performants, graphiques KPIs, i18n FR/EN. \\
+  \textbf{Backend API} & Laravel 11/12 (PHP 8.3+), REST API & Écosystème mature, robuste pour la gestion métier, tâches planifiées et sécurité. \\
+  \rowcolor{djkGrayLight}
+  \textbf{Auth \& Permissions} & Laravel Sanctum, Spatie Laravel Permission, TOTP 2FA & Gestion sécurisée des sessions/tokens, RBAC fin, authentification à double facteur. \\
+  \textbf{Traçabilité (Audit)} & Spatie Activitylog (tables append-only) & Historisation complète des créations, modifications (old/new), archivages et validations. \\
+  \rowcolor{djkGrayLight}
+  \textbf{Génération PDF / Excel} & Browsershot (Chromium) ou DomPDF, Laravel Excel (Maatwebsite) & Rendu fidèle des contrats PDF (logo, cachet, en-tête/pied de page) et exports XLSX/CSV. \\
+  \textbf{Base de données} & PostgreSQL 16+ & Fiabilité transactionnelle (ACID), intégrité référentielle, JSONB pour versions/audit. \\
+  \rowcolor{djkGrayLight}
+  \textbf{Files, Cache \& Jobs} & Redis, Laravel Queues \& Scheduler & Exécution asynchrone (génération PDF lourds, envoi e-mails, alertes quotidiennes). \\
+  \textbf{Stockage documentaire} & Stockage objet compatible S3 (MinIO / S3 privé) & Stockage sécurisé hors racine publique (URLs signées temporaires). \\
+  \rowcolor{djkGrayLight}
+  \textbf{Hébergement \& CI/CD} & Docker / VPS Linux (ou PaaS dédié), Nginx, SSL/TLS, GitHub Actions & Déploiement reproductible, HTTPS obligatoire, sauvegardes automatisées. \\
+  \bottomrule
+\end{tabularx}
+\normalsize
+
+\subsection{Exigences non fonctionnelles}
+\begin{itemize}
+  \item \textbf{Ergonomie \& Responsive Design :} utilisation fluide sur ordinateur de bureau (écrans 1280px+), tablette et smartphone (ex. consultation chantier, saisie photo d'état des lieux, validation rapide DG).
+  \item \textbf{Performance :} temps de réponse API moyen $< 400$\,ms sur les requêtes courantes (pagination serveur, indexation SQL, mise en cache légère des référentiels). Génération d'un contrat PDF standard $< 5$\,s.
+  \item \textbf{Sobriété réseau (contexte Cameroun) :} compression automatique des images téléversées (photos biens/chantier/EDL en WebP/JPEG optimisé), chargement paresseux (\emph{lazy loading}) et mise en cache navigateur pour rester rapide sur connexion 4G/3G instable.
+  \item \textbf{Disponibilité :} objectif de disponibilité de \textbf{99,5\,\%} sur les heures ouvrées, avec maintenance planifiée hors horaires de bureau.
+  \item \textbf{Maintenabilité :} code documenté (OpenAPI/Swagger pour l'API), respect des standards PSR-12 (PHP) et ESLint/Prettier (TypeScript), tests automatisés sur les règles critiques (RBAC, calculs financiers, TVA/précompte, clôtures).
+\end{itemize}
+
+% ==============================================================================
+% 7. SÉCURITÉ, TRAÇABILITÉ, SAUVEGARDES ET CONFORMITÉ
+% ==============================================================================
+\section{Sécurité, traçabilité, sauvegardes et conformité}
+
+\begin{itemize}
+  \item \textbf{Authentification renforcée (2FA) :}
+    \begin{itemize}
+      \item Mots de passe hachés via \texttt{Argon2id} ou \texttt{bcrypt} avec politique de complexité stricte.
+      \item \textbf{Double authentification (2FA TOTP)} compatible Google Authenticator / Microsoft Authenticator / Authy, obligatoire pour la Direction, l'Administrateur et le Comptable (et activable pour tous les rôles), avec codes de secours à usage unique.
+      \item Verrouillage temporaire après tentatives échouées (\emph{rate limiting}) et expiration automatique des sessions inactives.
+    \end{itemize}
+  \item \textbf{Protection applicative (bonnes pratiques OWASP Top 10) :} HTTPS/TLS 1.3 forcé, protection CSRF/XSS/injections SQL (ORM Eloquent préparé), contrôle strict des types MIME et tailles des fichiers téléversés, téléchargement des pièces privées uniquement via \textbf{URLs signées temporaires} après vérification des droits RBAC.
+  \item \textbf{Journal d'audit complet et immuable (Audit Trail) :} chaque action sensible (création, modification avec valeurs avant/après, validation, rejet, archivage, restauration, téléchargement de pièce sensible, connexion, échec de connexion, clôture comptable) est enregistrée avec : identifiant utilisateur, rôle, date/heure exacte, adresse IP, navigateur (\emph{user-agent}) et détail JSON. Ce journal est \textbf{en lecture seule} (aucune modification ni suppression possible depuis l'application).
+  \item \textbf{Archivage logique (Soft Delete) :} suppression définitive désactivée pour toutes les entités métier. Les enregistrements archivés restent consultables par la Direction pour les contrôles et audits internes ou fiscaux.
+  \item \textbf{Sauvegardes automatiques (règle 3-2-1) :}
+    \begin{itemize}
+      \item Sauvegarde quotidienne automatique chiffrée de la base PostgreSQL et du stockage documentaire (fichiers PDF, scans, photos).
+      \item Conservation sur site distant (bucket chiffré externe) : rétention 30 jours quotidiens, 12 mois mensuels, 5 ans annuels (conformité documentaire/fiscale).
+      \item Objectifs indicatifs : \textbf{RPO $\le 24$\,h} (perte maximale tolérée, idéalement 1\,h via WAL archiving en production) et \textbf{RTO $\le 4$\,h} (délai de rétablissement).
+      \item Test de restauration trimestriel sur un environnement de préproduction.
+    \end{itemize}
+\end{itemize}
+
+% ==============================================================================
+% 8. DÉCOUPAGE EN PHASES (FEUILLE DE ROUTE)
+% ==============================================================================
+\section{Découpage en phases (Feuille de route MVP \& évolutions)}
+
+Afin de livrer rapidement de la valeur métier tout en maîtrisant les risques techniques et budgétaires, le projet est structuré en \textbf{4 phases progressives}.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.98\textwidth}{!}{%
+  \begin{tikzpicture}[
+    ph/.style={rectangle, rounded corners=3pt, draw=djkBlack, line width=0.7pt, minimum width=3.5cm, minimum height=2.1cm, align=center, font=\scriptsize},
+    p1/.style={ph, draw=djkGreen, fill=djkGreenLight},
+    p2/.style={ph, draw=djkGold, fill=djkGoldLight},
+    p3/.style={ph, draw=djkBlack, fill=djkGrayLight},
+    p4/.style={ph, draw=djkGray, fill=white, dashed},
+    arr/.style={-{Stealth[length=2.3mm]}, thick, color=djkBlack}
+  ]
+    \node[p1] (n1) {\textbf{\textcolor{djkGreen}{PHASE 1 --- MVP}}\\[3pt]Socle, RBAC, 2FA, Audit\\Biens \& Tiers base\\Projets (base) \& Contrats PDF\\Trésorerie multi-comptes\\Dashboard essentiel\\[2pt]\emph{(Semaines 1--10)}};
+    \node[p2, right=0.45cm of n1] (n2) {\textbf{PHASE 2 --- AUTOMATISATION}\\[3pt]Mandants \& CRG\\Loyers auto, cautions, impayés\\Éditeur templates \& versions\\Double validation, EDL photos\\TVA/précompte, clôtures, alertes\\[2pt]\emph{(Semaines 11--18)}};
+    \node[p3, right=0.45cm of n2] (n3) {\textbf{PHASE 3 --- PILOTAGE}\\[3pt]Pipeline CRM \& visites\\Kanban / Gantt projets\\Appels de fonds tranches\\Maintenance / SAV complet\\Rapports chantier avancés\\[2pt]\emph{(Semaines 19--24)}};
+    \node[p4, right=0.45cm of n3] (n4) {\textbf{\textcolor{djkGray}{PHASE 4 --- OPTIONS}}\\[3pt]Portails clients/bailleurs\\Mobile Money API\\Signature élec. certifiée\\App mobile dédiée\\SYSCOHADA complet\\[2pt]\emph{(À planifier)}};
+
+    \draw[arr] (n1) -- (n2);
+    \draw[arr] (n2) -- (n3);
+    \draw[arr, dashed] (n3) -- (n4);
+  \end{tikzpicture}%
+  }
+  \caption{Feuille de route indicative de déploiement en 4 phases}
+  \label{fig:roadmap}
+\end{figure}
+
+\renewcommand{\arraystretch}{1.24}
+\small
+\begin{tabularx}{\textwidth}{C{1.5cm} L{3.1cm} Y L{3.2cm}}
+  \toprule
+  \rowcolor{djkBlack}\color{white}\textbf{Phase} & \color{white}\textbf{Intitulé} & \color{white}\textbf{Fonctionnalités et modules livrés} & \color{white}\textbf{Livrable / Jalon} \\
+  \midrule
+  \textbf{Phase 1} & \textbf{MVP (Socle opérationnel)} & Authentification, 2FA, RBAC strict, Journal d'audit, Soft Delete, i18n FR/EN, Paramétrage DjoKhouse (logo, cachet, RCCM/NIU). Patrimoine hiérarchisé (biens/lots, médias). Base clients/tiers \& pièces justificatives. Projets (7 statuts, équipe assignée, budget prévisionnel, tâches liste, photos). Contrats essentiels générés en PDF (bail, mandat, vente, travaux) à partir de modèles préchargés. Comptabilité de trésorerie simplifiée multi-comptes + catégories dynamiques + pièces jointes. Tableau de bord KPIs essentiels \& export bilan par catégorie. & Mise en production interne V1.0 utilisable au quotidien. \\
+  \rowcolor{djkGrayLight}
+  \textbf{Phase 2} & \textbf{Automatisation locative, validation \& fiscalité} & Séparation fonds propres / fonds mandants et \textbf{CRG propriétaires}. Génération auto des échéances loyers, paiements partiels, reçus, quittances, cautions et suivi des impayés. Éditeur complet de modèles dynamiques FR/EN, versioning et avenants. Workflows de double validation. États des lieux (entrée/sortie avec photos). TVA (19,25\,\%), précompte loyer (10\,\%), exercices comptables et clôtures mensuelles/annuelles. Notifications e-mail et alertes automatiques. Tous rapports PDF/Excel (projet, relevé client, CRG). & Version V2.0 : automatisation complète et gouvernance financière. \\
+  \textbf{Phase 3} & \textbf{CRM commercial, projets avancés \& SAV} & Pipeline prospects complet (Kanban) et calendrier de visites. Vues projets avancées (Kanban et Gantt), rapports terrain structurés. Appels de fonds / échéanciers par tranches liés aux jalons. Module Maintenance / SAV complet (tickets, prestataires, devis, imputation). Optimisation mobile terrain et tests de charge/sécurité finaux. & Version V3.0 : couverture à 100\,\% des 5 activités. \\
+  \rowcolor{djkGrayLight}
+  \textbf{Phase 4} & \textbf{Évolutions futures (optionnelles)} & Portails externes (locataires, propriétaires), intégration API Mobile Money (MTN MoMo, Orange Money) / banque, signature électronique certifiée, application mobile native, extension vers comptabilité SYSCOHADA complète. & Étude et chiffrage dédiés selon le retour terrain. \\
+  \bottomrule
+\end{tabularx}
+\normalsize
+
+\begin{noteBox}[Remarque sur les délais]
+  Les durées indiquées (24 semaines indicatives pour les phases 1 à 3) correspondent à une équipe agile standard (1--2 développeurs full-stack) et devront être confirmées lors de l'établissement du devis et du planning détaillé.
+\end{noteBox}
+
+% ==============================================================================
+% 9. STRATÉGIE DE TESTS, RECETTE ET DÉPLOIEMENT
+% ==============================================================================
+\section{Stratégie de tests, recette et déploiement}
+
+\subsection{Niveaux de tests}
+\begin{itemize}
+  \item \textbf{Tests unitaires et d'intégration (API Laravel) :} couverture prioritaire des calculs financiers (soldes, TVA, précompte, net à reverser mandant, pénalités), des permissions RBAC (comptable bloqué sur édition contrat, chef de projet cloisonné) et des clôtures comptables.
+  \item \textbf{Tests fonctionnels end-to-end (E2E) :} scénarios complets dans le navigateur (création bien $\rightarrow$ client $\rightarrow$ contrat PDF $\rightarrow$ échéance $\rightarrow$ paiement $\rightarrow$ quittance $\rightarrow$ CRG).
+  \item \textbf{Tests d'ergonomie et responsive :} validation sur desktop, tablette et smartphone, en français et en anglais.
+  \item \textbf{Tests de sécurité :} vérification du contrôle d'accès API, 2FA, téléchargement sécurisé des fichiers, absence de faille critique (XSS/CSRF/SQLi) et immutabilité du journal d'audit.
+  \item \textbf{Recette utilisateur (UAT) :} validation sur environnement de préproduction (\emph{staging}) par la Direction, le Comptable et un Chef de projet de DjoKhouse SARL.
+\end{itemize}
+
+\subsection{Critères d'acceptation (matrice de recette)}
+\renewcommand{\arraystretch}{1.22}
+\small
+\begin{tabularx}{\textwidth}{C{1.4cm} L{3.2cm} Y}
+  \toprule
+  \rowcolor{djkBlack}\color{white}\textbf{ID} & \color{white}\textbf{Domaine} & \color{white}\textbf{Critère de validation mesurable} \\
+  \midrule
+  \textbf{CA-01} & RBAC \& cloisonnement & Un compte \emph{Comptable} reçoit une erreur \texttt{403} s'il tente de modifier un contrat. Un \emph{Chef de projet} ne voit que ses projets assignés. \\
+  \rowcolor{djkGrayLight}
+  \textbf{CA-02} & Sécurité \& 2FA & Connexion impossible pour la Direction/Comptable sans validation du code 2FA TOTP. Aucun fichier privé accessible sans authentification valide. \\
+  \textbf{CA-03} & Audit \& Soft Delete & Toute création, modification ou archivage apparaît dans le journal d'audit (auteur, date, avant/après). Aucun enregistrement métier n'est effacé de la base. \\
+  \rowcolor{djkGrayLight}
+  \textbf{CA-04} & Contrats PDF & Un contrat généré en FR ou EN intègre fidèlement le logo, l'en-tête, le pied de page, les variables dynamiques, et le cachet/signature uniquement après validation. \\
+  \textbf{CA-05} & Trésorerie \& mandants & Un virement interne ne modifie pas le total des entrées/sorties. Le calcul du CRG propriétaire sépare exactement fonds propres, commission et net à reverser. \\
+  \rowcolor{djkGrayLight}
+  \textbf{CA-06} & Fiscalité \& clôture & Calcul exact de la TVA (19,25\,\%) et du précompte (10\,\%) en FCFA entier. Impossible d'éditer ou ajouter une écriture dans un mois clôturé. \\
+  \textbf{CA-07} & Bilinguisme & Basculer l'interface de FR vers EN traduit 100\,\% des menus, formulaires, notifications et libellés de rapport sans erreur d'affichage. \\
+  \rowcolor{djkGrayLight}
+  \textbf{CA-08} & Performance \& Mobile & Pages principales affichées en $< 2$\,s ; toutes les fonctionnalités critiques utilisables sans défilement horizontal sur smartphone (375px+). \\
+  \bottomrule
+\end{tabularx}
+\normalsize
+
+\subsection{Déploiement, formation et maintenance}
+\begin{itemize}
+  \item \textbf{Environnements :} trois environnements isolés : \emph{Développement}, \emph{Préproduction (Staging / UAT)} et \emph{Production}.
+  \item \textbf{Documentation \& formation :} livraison d'un guide utilisateur illustré (FR/EN), d'une documentation technique d'exploitation et de sessions de formation par rôle (DG, Comptable, Gestionnaire, Chefs de projet, Commercial).
+  \item \textbf{Maintenance :} garantie de correction des anomalies bloquantes après mise en production (ex. 3 mois), puis contrat de maintenance corrective et évolutive optionnel (mises à jour sécurité, sauvegardes supervisées, évolutions).
+\end{itemize}
+
+% ==============================================================================
+% 10. GLOSSAIRE ET ANNEXES
+% ==============================================================================
+\section{Glossaire et annexes}
+
+\subsection{Glossaire}
+\renewcommand{\arraystretch}{1.18}
+\small
+\begin{tabularx}{\textwidth}{L{3.5cm} Y}
+  \toprule
+  \rowcolor{djkBlack}\color{white}\textbf{Terme / Sigle} & \color{white}\textbf{Définition} \\
+  \midrule
+  \textbf{AUDCG / OHADA} & Acte Uniforme portant sur le Droit Commercial Général (Organisation pour l'Harmonisation en Afrique du Droit des Affaires), régissant notamment le bail professionnel/commercial au Cameroun. \\
+  \rowcolor{djkGrayLight}
+  \textbf{CRG} & Compte Rendu de Gérance : rapport financier périodique remis au propriétaire mandant récapitulant loyers, dépenses, commissions et net à reverser. \\
+  \textbf{EDL} & État Des Lieux d'entrée ou de sortie, décrivant l'état physique d'un bien loué. \\
+  \rowcolor{djkGrayLight}
+  \textbf{Mandant / Mandataire} & Le propriétaire (mandant) confie par contrat la gestion de son bien à DjoKhouse SARL (mandataire). \\
+  \textbf{NIU / RCCM} & Numéro d'Identifiant Unique (fiscal) et Registre du Commerce et du Crédit Mobilier au Cameroun. \\
+  \rowcolor{djkGrayLight}
+  \textbf{Précompte sur loyer} & Retenue à la source effectuée sur certains loyers (notamment locataires personnes morales) et reversée à la Direction Générale des Impôts (DGI). \\
+  \textbf{RBAC} & \emph{Role-Based Access Control} : contrôle d'accès fondé sur les rôles et permissions. \\
+  \rowcolor{djkGrayLight}
+  \textbf{Soft Delete} & Archivage logique : masquage d'un enregistrement via une date de suppression sans effacement physique de la base de données. \\
+  \textbf{XAF (FCFA)} & Code ISO 4217 du Franc CFA d'Afrique Centrale (CEMAC). \\
+  \rowcolor{djkGrayLight}
+  \textbf{2FA (TOTP)} & Authentification à double facteur par mot de passe à usage unique temporaire. \\
+  \bottomrule
+\end{tabularx}
+\normalsize
+
+\newpage
+\subsection{Annexe A --- Catégories comptables de démarrage proposées} \label{ann:categories}
+Ces catégories sont entièrement modifiables/extensibles depuis l'interface d'administration :
+
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabularx}{\textwidth}{L{3.2cm} Y Y}
+  \toprule
+  \rowcolor{djkBlack}\color{white}\textbf{Type} & \color{white}\textbf{Catégories principales} & \color{white}\textbf{Sous-catégories exemples} \\
+  \midrule
+  \textbf{\textcolor{djkGreen}{Entrées (Recettes)}} & Revenus locatifs & Loyers longue durée, loyers saisonniers, charges récupérées, pénalités de retard. \\
+  \rowcolor{djkGrayLight}
+  & Honoraires \& commissions & Honoraires de gestion locative, commissions de vente/intermédiation, frais de dossier. \\
+  & Ventes \& projets & Ventes terrains/lots, ventes biens propres, appels de fonds par tranches, maîtrise d'œuvre. \\
+  \rowcolor{djkGrayLight}
+  & Autres entrées & Remboursements, subventions, apports associés, produits divers. \\
+  \midrule
+  \textbf{\textcolor{djkRed}{Sorties (Dépenses)}} & Travaux \& chantier & Matériaux de construction, main-d'œuvre, sous-traitance, location engins, plans/études. \\
+  \rowcolor{djkGrayLight}
+  & Maintenance \& entretien & Plomberie, électricité, peinture, nettoyage, sécurité/gardiennage. \\
+  & Charges immobilières & Eau (CAMWATER), électricité (ENEO), charges de copropriété, assurances biens. \\
+  \rowcolor{djkGrayLight}
+  & Fiscalité \& juridique & TVA reversée, précomptes, enregistrement baux, frais de notaire, impôt foncier. \\
+  & Fonctionnement agence & Salaires, loyer bureau, carburant/déplacements, télécoms/internet, marketing/publicité, fournitures. \\
+  \rowcolor{djkGrayLight}
+  & Flux mandants & Reversements nets aux propriétaires (CRG). \\
+  \bottomrule
+\end{tabularx}
+\normalsize
+
+\subsection{Annexe B --- Éléments à fournir par DjoKhouse SARL avant le lancement}
+Pour démarrer le développement et le paramétrage de la Phase 1 dans les meilleures conditions, DjoKhouse SARL devra fournir :
+\begin{enumerate}
+  \item Informations légales complètes (raison sociale exacte, adresse siège, RCCM, NIU, téléphone, e-mail officiel, nom et qualité du représentant légal).
+  \item Logo vectoriel ou haute définition ainsi que le \textbf{scan du cachet et de la signature} (PNG sur fond transparent).
+  \item Exemples actuels (Word/PDF) des contrats utilisés : bail habitation, bail commercial, mandat de gestion, mandat de vente, contrat de réservation/vente, marché de travaux.
+  \item Grille des seuils de double validation (montant à partir duquel la validation de la Direction est requise) et liste des premiers utilisateurs internes avec leur rôle exact.
+  \item Liste des comptes/caisses actifs au démarrage (banques, caisses espèces, comptes Mobile Money) et soldes initiaux.
+  \item Règles exactes de calcul des honoraires de gestion, pénalités de retard et délais de relance souhaités.
+\end{enumerate}
+
+\vspace{0.25cm}
+\begin{center}
+  {\color{djkGreen}\rule{0.55\textwidth}{0.8pt}}\\[0.15cm]
+  {\small\textcolor{djkGray}{\emph{Fin du cahier des charges --- DjoKhouse SARL \textbullet{} « Un Camerounais, un terrain »}}}
+\end{center}
+
+\end{document}
