@@ -56,9 +56,9 @@ export default function InvoiceDetailPage({
     setLoading(true);
     try {
       const [inv, accRes] = await Promise.all([
-        apiFetch<InvoiceItem>(`/api/v1/invoices/${id}`),
+        apiFetch<InvoiceItem>(`/invoices/${id}`),
         apiFetch<{ data: FinancialAccountItem[] }>(
-          "/api/v1/treasury/accounts",
+          "/treasury/accounts",
         ).catch(() => ({ data: [] })),
       ]);
       setInvoice(inv);
@@ -87,7 +87,7 @@ export default function InvoiceDetailPage({
     setError(null);
     try {
       const updated = await apiFetch<InvoiceItem>(
-        `/api/v1/invoices/${id}/validate`,
+        `/invoices/${id}/validate`,
         { method: "POST" },
       );
       setInvoice(updated);
@@ -107,7 +107,7 @@ export default function InvoiceDetailPage({
     setError(null);
     try {
       const updated = await apiFetch<InvoiceItem>(
-        `/api/v1/invoices/${id}/reject`,
+        `/invoices/${id}/reject`,
         { method: "POST", body: JSON.stringify({ reason: reason.trim() }) },
       );
       setInvoice(updated);
@@ -125,7 +125,7 @@ export default function InvoiceDetailPage({
     setError(null);
     try {
       const updated = await apiFetch<InvoiceItem>(
-        `/api/v1/invoices/${id}/cancel`,
+        `/invoices/${id}/cancel`,
         { method: "POST", body: JSON.stringify({ reason: reason.trim() }) },
       );
       setInvoice(updated);
@@ -143,7 +143,7 @@ export default function InvoiceDetailPage({
       const res = await apiFetch<{
         receipt_number: string;
         invoice: InvoiceItem;
-      }>(`/api/v1/invoices/${id}/payments`, {
+      }>(`/invoices/${id}/payments`, {
         method: "POST",
         body: JSON.stringify({
           amount_xaf: Math.round(Number(payAmount) || 0),

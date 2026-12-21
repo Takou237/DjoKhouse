@@ -38,7 +38,7 @@ export default function QuoteDetailPage({
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const q = await apiFetch<QuoteItem>(`/api/v1/quotes/${id}`);
+      const q = await apiFetch<QuoteItem>(`/quotes/${id}`);
       setQuote(q);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error loading quote");
@@ -58,7 +58,7 @@ export default function QuoteDetailPage({
     setError(null);
     try {
       const updated = await apiFetch<QuoteItem>(
-        `/api/v1/quotes/${id}/status`,
+        `/quotes/${id}/status`,
         { method: "POST", body: JSON.stringify({ status }) },
       );
       setQuote(updated);
@@ -72,7 +72,7 @@ export default function QuoteDetailPage({
     setError(null);
     try {
       const res = await apiFetch<{ invoice_id: number }>(
-        `/api/v1/quotes/${id}/convert`,
+        `/quotes/${id}/convert`,
         { method: "POST" },
       );
       router.push(`/${locale}/billing/invoices/${res.invoice_id}`);

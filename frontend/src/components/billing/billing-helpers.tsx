@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -128,10 +128,189 @@ export function paymentMethodLabel(method: string, locale: string): string {
   return locale === "fr" ? found.fr : found.en;
 }
 
+interface AutocompleteOption {
+  value: string;
+  label: string;
+  sublabel?: string;
+  keywords?: string;
+}
+
+function SearchableSelect({
+  options,
+  value,
+  onChange,
+  placeholder,
+  searchPlaceholder,
+  emptyLabel,
+  loading,
+}: {
+  options: AutocompleteOption[];
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  searchPlaceholder: string;
+  emptyLabel: string;
+  loading?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const selected = options.find((opt) => opt.value === value) ?? null;
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter(
+      (opt) =>
+        opt.label.toLowerCase().includes(q) ||
+        (opt.sublabel?.toLowerCase().includes(q) ?? false) ||
+        (opt.keywords?.toLowerCase().includes(q) ?? false),
+    );
+  }, [options, query]);
+
+  useEffect(() => {
+    if (!open) return;
+    function onOutside(e: MouseEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => setOpen((prev) => !prev)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setOpen((prev) => !prev);
+          }
+        }}
+        className="flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 transition hover:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+      >
+        <span
+          className={
+            selected ? "truncate font-medium" : "truncate text-gray-400"
+          }
+        >
+          {selected ? selected.label : placeholder}
+        </span>
+        <div className="flex shrink-0 items-center gap-1">
+          {selected && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onChange("");
+                setQuery("");
+              }}
+              className="rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700"
+              aria-label="Clear"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+          <ChevronDown
+            className={`h-4 w-4 text-gray-400 transition ${open ? "rotate-180" : ""}`}
+          />
+        </div>
+      </div>
+
+      {open && (
+        <div className="absolute z-50 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900">
+          <div className="border-b border-gray-100 p-2 dark:border-gray-800">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                autoFocus
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={searchPlaceholder}
+                className="h-9 w-full rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-3 text-xs text-gray-900 outline-none focus:border-brand-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              />
+            </div>
+          </div>
+          <ul className="max-h-56 overflow-y-auto py-1">
+            {loading ? (
+              <li className="px-3 py-3 text-center text-xs text-gray-500">
+                ...
+              </li>
+            ) : filtered.length === 0 ? (
+              <li className="px-3 py-3 text-center text-xs text-gray-500">
+                {emptyLabel}
+              </li>
+            ) : (
+              filtered.map((opt) => (
+                <li key={opt.value}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChange(opt.value);
+                      setOpen(false);
+                      setQuery("");
+                    }}
+                    className={`flex w-full flex-col px-3 py-2 text-left text-sm transition hover:bg-brand-50 dark:hover:bg-brand-500/15 ${
+                      opt.value === value
+                        ? "bg-brand-50/70 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
+                        : "text-gray-800 dark:text-gray-200"
+                    }`}
+                  >
+                    <span className="truncate font-medium">{opt.label}</span>
+                    {opt.sublabel && (
+                      <span className="truncate text-xs text-gray-500 dark:text-gray-400">
+                        {opt.sublabel}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              ))
+            )}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface TaxRateRow {
   code: string;
   rate_bps: number;
   is_active: boolean;
+}
+
+interface ClientDropdownRow {
+  id: number;
+  reference: string;
+  display_name: string;
+  phone: string | null;
+  email: string | null;
+}
+
+interface PropertyDropdownRow {
+  id: number;
+  reference: string;
+  name: string;
+  city: string | null;
+  neighborhood: string | null;
+  reference_rent_xaf: number | null;
+  reference_sale_price_xaf: number | null;
 }
 
 export function BillingDocumentModal({
@@ -168,12 +347,9 @@ export function BillingDocumentModal({
     { label: "", description: "", unit_price_xaf: 0, quantity: 1 },
   ]);
 
-  const [clients, setClients] = useState<
-    Array<{ id: number; display_name: string; phone: string | null; email: string | null }>
-  >([]);
-  const [properties, setProperties] = useState<
-    Array<{ id: number; reference: string; name: string }>
-  >([]);
+  const [clients, setClients] = useState<ClientDropdownRow[]>([]);
+  const [properties, setProperties] = useState<PropertyDropdownRow[]>([]);
+  const [loadingOptions, setLoadingOptions] = useState(true);
   const [vatBps, setVatBps] = useState(1925);
   const [withholdingBps, setWithholdingBps] = useState(1000);
   const [submitting, setSubmitting] = useState(false);
@@ -181,27 +357,33 @@ export function BillingDocumentModal({
 
   useEffect(() => {
     void (async () => {
+      setLoadingOptions(true);
       try {
         const [cliRes, propRes, taxRes] = await Promise.all([
-          apiFetch<ClientListResponse>("/api/v1/clients?per_page=100"),
-          apiFetch<PropertyListResponse>("/api/v1/properties?per_page=100"),
+          apiFetch<ClientListResponse>("/clients?per_page=100"),
+          apiFetch<PropertyListResponse>("/properties?per_page=100"),
           apiFetch<{ data?: TaxRateRow[]; tax_rates?: TaxRateRow[] }>(
-            "/api/v1/tax-rates",
+            "/tax-rates",
           ),
         ]);
         setClients(
-          cliRes.data.map((c) => ({
+          (cliRes.data ?? []).map((c) => ({
             id: c.id,
+            reference: c.reference,
             display_name: c.display_name,
             phone: c.phone,
             email: c.email,
           })),
         );
         setProperties(
-          propRes.data.map((p) => ({
+          (propRes.data ?? []).map((p) => ({
             id: p.id,
             reference: p.reference,
             name: p.name,
+            city: p.city,
+            neighborhood: p.neighborhood,
+            reference_rent_xaf: p.reference_rent_xaf,
+            reference_sale_price_xaf: p.reference_sale_price_xaf,
           })),
         );
         const rates = taxRes.data ?? taxRes.tax_rates ?? [];
@@ -214,15 +396,48 @@ export function BillingDocumentModal({
         if (vat) setVatBps(Number(vat.rate_bps));
         if (wh) setWithholdingBps(Number(wh.rate_bps));
       } catch {
-        // Defaults remain usable if dropdown fetch fails
+        // Keep form interactive even if one lookup fails
+      } finally {
+        setLoadingOptions(false);
       }
     })();
   }, []);
 
+  const clientOptions = useMemo<AutocompleteOption[]>(
+    () =>
+      clients.map((c) => ({
+        value: String(c.id),
+        label: c.display_name,
+        sublabel: [c.reference, c.phone, c.email].filter(Boolean).join(" • "),
+        keywords: `${c.reference} ${c.phone ?? ""} ${c.email ?? ""}`,
+      })),
+    [clients],
+  );
+
+  const propertyOptions = useMemo<AutocompleteOption[]>(
+    () =>
+      properties.map((p) => {
+        const price = p.reference_rent_xaf
+          ? `${formatXaf(p.reference_rent_xaf)}/mois`
+          : p.reference_sale_price_xaf
+            ? formatXaf(p.reference_sale_price_xaf)
+            : null;
+        return {
+          value: String(p.id),
+          label: `${p.reference} — ${p.name}`,
+          sublabel: [p.city, p.neighborhood, price].filter(Boolean).join(" • "),
+          keywords: `${p.reference} ${p.name} ${p.city ?? ""} ${p.neighborhood ?? ""}`,
+        };
+      }),
+    [properties],
+  );
+
   const preview = useMemo(() => {
     const subtotal = items.reduce(
       (sum, item) =>
-        sum + Math.max(0, Number(item.unit_price_xaf) || 0) * Math.max(1, Number(item.quantity) || 1),
+        sum +
+        Math.max(0, Number(item.unit_price_xaf) || 0) *
+          Math.max(1, Number(item.quantity) || 1),
       0,
     );
     const discount = Math.max(0, Math.min(Number(discountXaf) || 0, subtotal));
@@ -246,6 +461,32 @@ export function BillingDocumentModal({
     }
   }
 
+  function handlePropertySelect(idStr: string) {
+    setPropertyId(idStr);
+    const found = properties.find((p) => String(p.id) === idStr);
+    if (!found) return;
+    // Auto-fill the first empty line with the property label & reference price
+    const suggestedPrice =
+      found.reference_rent_xaf || found.reference_sale_price_xaf || 0;
+    setItems((prev) => {
+      if (
+        prev.length === 1 &&
+        !prev[0].label.trim() &&
+        Number(prev[0].unit_price_xaf) === 0
+      ) {
+        return [
+          {
+            ...prev[0],
+            property_id: found.id,
+            label: found.name,
+            unit_price_xaf: suggestedPrice,
+          },
+        ];
+      }
+      return prev;
+    });
+  }
+
   function updateItem(idx: number, patch: Partial<BillingLineItem>) {
     setItems((prev) =>
       prev.map((row, i) => (i === idx ? { ...row, ...patch } : row)),
@@ -260,7 +501,9 @@ export function BillingDocumentModal({
   }
 
   function removeItem(idx: number) {
-    setItems((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev));
+    setItems((prev) =>
+      prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev,
+    );
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -295,14 +538,18 @@ export function BillingDocumentModal({
         apply_withholding: applyWithholding,
         notes: notes.trim() || null,
         items: validItems.map((i) => ({
+          property_id: i.property_id ?? null,
           label: i.label.trim(),
           description: i.description?.trim() || null,
-          unit_price_xaf: Math.max(0, Math.round(Number(i.unit_price_xaf) || 0)),
+          unit_price_xaf: Math.max(
+            0,
+            Math.round(Number(i.unit_price_xaf) || 0),
+          ),
           quantity: Math.max(1, Math.round(Number(i.quantity) || 1)),
         })),
       };
 
-      const endpoint = isInvoice ? "/api/v1/invoices" : "/api/v1/quotes";
+      const endpoint = isInvoice ? "/invoices" : "/quotes";
       const created = await apiFetch<InvoiceItem | QuoteItem>(endpoint, {
         method: "POST",
         body: JSON.stringify(payload),
@@ -376,7 +623,9 @@ export function BillingDocumentModal({
               </label>
               <select
                 value={docLocale}
-                onChange={(e) => setDocLocale(e.target.value === "en" ? "en" : "fr")}
+                onChange={(e) =>
+                  setDocLocale(e.target.value === "en" ? "en" : "fr")
+                }
                 className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
               >
                 <option value="fr">Français</option>
@@ -390,20 +639,27 @@ export function BillingDocumentModal({
               <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
                 {locale === "fr" ? "Client / Prospect" : "Client / Prospect"}
               </label>
-              <select
+              <SearchableSelect
+                options={clientOptions}
                 value={clientId}
-                onChange={(e) => handleClientSelect(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-              >
-                <option value="">
-                  {locale === "fr" ? "— Saisie libre —" : "— Free entry —"}
-                </option>
-                {clients.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.display_name}
-                  </option>
-                ))}
-              </select>
+                onChange={handleClientSelect}
+                loading={loadingOptions}
+                placeholder={
+                  locale === "fr"
+                    ? "— Sélectionner ou saisie libre —"
+                    : "— Select or free entry —"
+                }
+                searchPlaceholder={
+                  locale === "fr"
+                    ? "Rechercher nom, réf, tél..."
+                    : "Search name, ref, phone..."
+                }
+                emptyLabel={
+                  locale === "fr"
+                    ? "Aucun client trouvé (utilisez la saisie libre)."
+                    : "No client found (use free entry)."
+                }
+              />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
@@ -412,7 +668,9 @@ export function BillingDocumentModal({
               <Input
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
-                placeholder="Nom du client"
+                placeholder={
+                  locale === "fr" ? "Nom du client" : "Client name"
+                }
               />
             </div>
             <div>
@@ -428,22 +686,29 @@ export function BillingDocumentModal({
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-            <div>
+            <div className="md:col-span-2">
               <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
                 {locale === "fr" ? "Bien lié" : "Property"}
               </label>
-              <select
+              <SearchableSelect
+                options={propertyOptions}
                 value={propertyId}
-                onChange={(e) => setPropertyId(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-              >
-                <option value="">—</option>
-                {properties.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.reference} — {p.name}
-                  </option>
-                ))}
-              </select>
+                onChange={handlePropertySelect}
+                loading={loadingOptions}
+                placeholder={
+                  locale === "fr"
+                    ? "— Rechercher un bien —"
+                    : "— Search a property —"
+                }
+                searchPlaceholder={
+                  locale === "fr"
+                    ? "Réf, nom, ville, quartier..."
+                    : "Ref, name, city, district..."
+                }
+                emptyLabel={
+                  locale === "fr" ? "Aucun bien trouvé." : "No property found."
+                }
+              />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
@@ -471,7 +736,10 @@ export function BillingDocumentModal({
                 onChange={(e) => setDueDate(e.target.value)}
               />
             </div>
-            {isInvoice && (
+          </div>
+
+          {isInvoice && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
                 <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
                   {locale === "fr" ? "Origine" : "Source"}
@@ -492,15 +760,33 @@ export function BillingDocumentModal({
                   </option>
                 </select>
               </div>
-            )}
-          </div>
+              <div className="md:col-span-2">
+                <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  {locale === "fr" ? "E-mail client" : "Client email"}
+                </label>
+                <Input
+                  type="email"
+                  value={clientEmail}
+                  onChange={(e) => setClientEmail(e.target.value)}
+                  placeholder="client@exemple.cm"
+                />
+              </div>
+            </div>
+          )}
 
           {/* Line items */}
           <div className="space-y-3 rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-gray-800 dark:bg-gray-800/40">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
-                {locale === "fr" ? "Lignes de facturation" : "Line items"}
-              </h3>
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+                  {locale === "fr" ? "Lignes de facturation" : "Line items"}
+                </h3>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                  {locale === "fr"
+                    ? "Détail des biens/prestations facturés (ex. Loyer, Caution, Frais de dossier)."
+                    : "Breakdown of billed goods/services (e.g. Rent, Deposit, Admin fee)."}
+                </p>
+              </div>
               <Button
                 type="button"
                 variant="outline"
@@ -511,6 +797,19 @@ export function BillingDocumentModal({
                 <Plus className="h-3.5 w-3.5" />
                 {locale === "fr" ? "Ajouter une ligne" : "Add line"}
               </Button>
+            </div>
+
+            <div className="hidden grid-cols-12 gap-2 px-3 text-[11px] font-semibold uppercase tracking-wide text-gray-400 md:grid">
+              <div className="col-span-5">
+                {locale === "fr" ? "Désignation" : "Description"}
+              </div>
+              <div className="col-span-2">{locale === "fr" ? "Qté" : "Qty"}</div>
+              <div className="col-span-3">
+                {locale === "fr" ? "Prix unitaire (FCFA)" : "Unit price (XAF)"}
+              </div>
+              <div className="col-span-2 text-right">
+                {locale === "fr" ? "Total ligne" : "Line total"}
+              </div>
             </div>
 
             {items.map((row, idx) => (
@@ -524,7 +823,9 @@ export function BillingDocumentModal({
                     value={row.label}
                     onChange={(e) => updateItem(idx, { label: e.target.value })}
                     placeholder={
-                      locale === "fr" ? "Désignation *" : "Description *"
+                      locale === "fr"
+                        ? "Ex. Loyer mensuel / Caution / Frais *"
+                        : "e.g. Monthly rent / Deposit / Fee *"
                     }
                   />
                 </div>
@@ -548,13 +849,16 @@ export function BillingDocumentModal({
                     value={row.unit_price_xaf}
                     onChange={(e) =>
                       updateItem(idx, {
-                        unit_price_xaf: Math.max(0, Number(e.target.value) || 0),
+                        unit_price_xaf: Math.max(
+                          0,
+                          Number(e.target.value) || 0,
+                        ),
                       })
                     }
                     placeholder="Prix unit. (FCFA)"
                   />
                 </div>
-                <div className="flex items-center justify-between gap-2 md:col-span-2">
+                <div className="flex items-center justify-end gap-2 md:col-span-2">
                   <span className="text-xs font-semibold text-gray-800 dark:text-gray-200">
                     {formatXaf(
                       (Number(row.unit_price_xaf) || 0) *
@@ -627,8 +931,12 @@ export function BillingDocumentModal({
 
             <div className="space-y-2 rounded-xl border border-gray-100 bg-gray-50 p-4 text-sm dark:border-gray-800 dark:bg-gray-800/50">
               <div className="flex justify-between text-gray-600 dark:text-gray-300">
-                <span>{locale === "fr" ? "Sous-total HT" : "Subtotal excl. tax"}</span>
-                <span className="font-medium">{formatXaf(preview.subtotal)}</span>
+                <span>
+                  {locale === "fr" ? "Sous-total HT" : "Subtotal excl. tax"}
+                </span>
+                <span className="font-medium">
+                  {formatXaf(preview.subtotal)}
+                </span>
               </div>
               {preview.discount > 0 && (
                 <div className="flex justify-between text-gray-600 dark:text-gray-300">

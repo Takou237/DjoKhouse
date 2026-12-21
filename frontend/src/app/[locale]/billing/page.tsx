@@ -64,14 +64,14 @@ export default function BillingPage() {
       if (tab === "quotes") {
         if (statusFilter) qs.set("status", statusFilter);
         const res = await apiFetch<QuoteListResponse>(
-          `/api/v1/quotes?${qs.toString()}`,
+          `/quotes?${qs.toString()}`,
         );
         setQuotes(res.data);
       } else {
         if (tab === "pending") qs.set("validation_status", "pending");
         if (statusFilter) qs.set("status", statusFilter);
         const res = await apiFetch<InvoiceListResponse>(
-          `/api/v1/invoices?${qs.toString()}`,
+          `/invoices?${qs.toString()}`,
         );
         setInvoices(res.data);
         setSummary(res.summary);
