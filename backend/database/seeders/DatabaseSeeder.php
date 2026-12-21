@@ -12,7 +12,10 @@ final class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(RolesAndPermissionsSeeder::class);
+        $this->call([
+            RolesAndPermissionsSeeder::class,
+            SettingsAndTaxRatesSeeder::class,
+        ]);
 
         // Compte DG / Super-Admin de démonstration uniquement hors production
         if (! app()->environment('production')) {

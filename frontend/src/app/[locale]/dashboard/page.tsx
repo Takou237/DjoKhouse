@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Clock,
   FileClock,
+  Settings,
   Shield,
   ShieldCheck,
   UserRound,
@@ -44,6 +45,14 @@ export default function DashboardPage() {
       icon: FileClock,
       tone: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200",
       show: hasPermission("audit.view"),
+    },
+    {
+      href: `/${locale}/admin/settings`,
+      label: t("settings.title"),
+      desc: t("settings.subtitle"),
+      icon: Settings,
+      tone: "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300",
+      show: hasPermission("settings.view") || hasPermission("settings.manage"),
     },
   ].filter((l) => l.show);
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\SettingController;
+use App\Http\Controllers\Api\V1\TaxRateController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Support\DoualaTime;
 use Illuminate\Http\Request;
@@ -81,5 +83,15 @@ Route::prefix('v1')->group(function (): void {
 
         // Journal d'audit (lecture seule stricte)
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('api.v1.audit-logs.index');
+
+        // Paramètres généraux DjoKhouse & visuels (logo / cachet)
+        Route::get('/settings', [SettingController::class, 'index'])->name('api.v1.settings.index');
+        Route::put('/settings', [SettingController::class, 'update'])->name('api.v1.settings.update');
+        Route::post('/settings/assets/{asset}', [SettingController::class, 'uploadAsset'])->name('api.v1.settings.assets.upload');
+
+        // Taux fiscaux historisés par date d'effet (TVA / précompte)
+        Route::get('/tax-rates', [TaxRateController::class, 'index'])->name('api.v1.tax-rates.index');
+        Route::post('/tax-rates', [TaxRateController::class, 'store'])->name('api.v1.tax-rates.store');
+        Route::patch('/tax-rates/{taxRate}', [TaxRateController::class, 'update'])->name('api.v1.tax-rates.update');
     });
 });

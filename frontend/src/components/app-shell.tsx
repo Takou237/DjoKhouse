@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Settings,
   Shield,
   Sun,
   Users,
@@ -88,6 +89,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       label: t("nav.auditLogs"),
       icon: FileClock,
       show: hasPermission("audit.view"),
+    },
+    {
+      href: `/${locale}/admin/settings`,
+      label: t("nav.settings"),
+      icon: Settings,
+      show: hasPermission("settings.view") || hasPermission("settings.manage"),
     },
   ].filter((item) => item.show);
 

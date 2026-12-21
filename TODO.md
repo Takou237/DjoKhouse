@@ -166,15 +166,15 @@
 
 ### 5.2 Paramétrage DjoKhouse & Bilinguisme FR/EN (Semaine 2–3)
 **Backend**
-- [ ] Table `settings` (typée / JSONB) : raison sociale, slogan, adresse, RCCM, NIU, téléphone, e-mail, représentant légal, logo HD, cachet/signature PNG transparent, coordonnées bancaires & Mobile Money.
-- [ ] Paramètres métier : seuils double validation, délais d'alertes/relances, durée préavis par défaut, formats de numérotation `RG-01`.
-- [ ] **Table dédiée `tax_rates` (Paramétrabilité fiscale — encadré p. 6)** : taux de TVA (défaut `19,25 %`), taux de précompte sur loyer (défaut `10 %`) et règles d'exigibilité **avec date d'effet (`effective_from` / `effective_to`)** et historique — jamais figés en dur, permettant d'appliquer toute évolution de la loi de finances camerounaise sans redéploiement.
-- [ ] API lecture/mise à jour paramètres + upload logo/cachet (accès écriture réservé DG / Admin Système, audit complet).
-- [ ] Fichiers de traduction backend `lang/fr` et `lang/en` (erreurs validation, statuts, libellés PDF, e-mails).
+- [x] Table `settings` (typée / JSONB) : raison sociale, slogan, adresse, RCCM, NIU, téléphone, e-mail, représentant légal, logo HD, cachet/signature PNG transparent, coordonnées bancaires & Mobile Money.
+- [x] Paramètres métier : seuils double validation, délais d'alertes/relances, durée préavis par défaut, formats de numérotation `RG-01`.
+- [x] **Table dédiée `tax_rates` (Paramétrabilité fiscale — encadré p. 6)** : taux de TVA (défaut `19,25 %`), taux de précompte sur loyer (défaut `10 %`) et règles d'exigibilité **avec date d'effet (`effective_from` / `effective_to`)** et historique — jamais figés en dur, permettant d'appliquer toute évolution de la loi de finances camerounaise sans redéploiement.
+- [x] API lecture/mise à jour paramètres + upload logo/cachet (accès écriture réservé DG / Admin Système, audit complet).
+- [x] Fichiers de traduction backend `lang/fr` et `lang/en` (erreurs validation, statuts, libellés PDF, e-mails).
 
 **Frontend**
-- [ ] Écran Paramètres généraux (onglets : Identité & visuels, Fiscalité & historique des taux par date d'effet, Règles métier, Workflows & seuils, Numérotation, E-mail/SMTP test).
-- [ ] Sélecteur de langue FR/EN persistant (API + cookie), dictionnaires `messages/fr.json` et `messages/en.json` complétés au fil des modules.
+- [x] Écran Paramètres généraux (onglets : Identité & visuels, Fiscalité & historique des taux par date d'effet, Règles métier, Workflows & seuils, Numérotation, Banques & MoMo). *(Test E-mail/SMTP à raccorder en Phase 2.)*
+- [x] Sélecteur de langue FR/EN persistant (API + cookie), dictionnaires `messages/fr.json` et `messages/en.json` complétés au fil des modules.
 
 ### 5.3 Module Patrimoine & Biens Immobiliers (Semaines 3–4)
 **Backend**
