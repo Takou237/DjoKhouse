@@ -7,6 +7,7 @@ import {
   Building2,
   Clock,
   FileClock,
+  FolderKanban,
   Settings,
   Shield,
   ShieldCheck,
@@ -30,6 +31,14 @@ export default function DashboardPage() {
       icon: Building2,
       tone: "bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500",
       show: hasPermission("properties.view") || hasPermission("properties.view_assigned"),
+    },
+    {
+      href: `/${locale}/projects`,
+      label: t("projects.title"),
+      desc: t("projects.subtitle"),
+      icon: FolderKanban,
+      tone: "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300",
+      show: hasPermission("projects.view") || hasPermission("projects.view_assigned"),
     },
     {
       href: `/${locale}/admin/users`,

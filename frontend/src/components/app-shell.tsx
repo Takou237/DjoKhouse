@@ -8,6 +8,7 @@ import {
   Bell,
   Building2,
   FileClock,
+  FolderKanban,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -83,6 +84,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       label: t("nav.clients"),
       icon: UserRound,
       show: hasPermission("clients.view") || hasPermission("clients.view_assigned"),
+    },
+    {
+      href: `/${locale}/projects`,
+      label: t("nav.projects"),
+      icon: FolderKanban,
+      show: hasPermission("projects.view") || hasPermission("projects.view_assigned"),
     },
     {
       href: `/${locale}/admin/audit-logs`,

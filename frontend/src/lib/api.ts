@@ -418,3 +418,216 @@ export interface ClientListResponse {
 }
 
 export const API_EXPORT_BASE = API_BASE;
+
+export type ProjectType =
+  | "promotion"
+  | "subdivision"
+  | "renovation"
+  | "managed_mandate"
+  | "custom";
+
+export type ProjectStatus =
+  | "draft"
+  | "studying"
+  | "approved"
+  | "in_progress"
+  | "on_hold"
+  | "completed"
+  | "cancelled";
+
+export type ProjectMilestoneStatus =
+  | "pending"
+  | "in_progress"
+  | "completed"
+  | "delayed";
+
+export type ProjectTaskPriority = "low" | "medium" | "high" | "urgent";
+export type ProjectTaskStatus =
+  | "todo"
+  | "in_progress"
+  | "review"
+  | "done"
+  | "blocked";
+
+export type ProjectReportPhase = "before" | "during" | "after" | "general";
+
+export type ProjectDocCategory =
+  | "plan"
+  | "permit"
+  | "quote"
+  | "contract"
+  | "report"
+  | "photo"
+  | "other";
+
+export interface ProjectManagerRef {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface ProjectBudgetSummary {
+  planned_expenses_xaf: number;
+  actual_expenses_xaf: number;
+  expense_variance_xaf: number;
+  planned_income_xaf: number;
+  actual_income_xaf: number;
+  income_variance_xaf: number;
+  planned_margin_xaf: number;
+  actual_margin_xaf: number;
+}
+
+export interface ProjectSummaryItem {
+  id: number;
+  reference: string;
+  code: string | null;
+  title: string;
+  type: ProjectType;
+  city: string | null;
+  district: string | null;
+  status: ProjectStatus;
+  progress_percent: number;
+  start_date_planned: string | null;
+  end_date_planned: string | null;
+  budget_planned_xaf: number;
+  budget_actual_xaf: number;
+  revenue_planned_xaf: number;
+  revenue_actual_xaf: number;
+  manager: ProjectManagerRef | null;
+  deleted_at: string | null;
+  archive_reason: string | null;
+  created_at: string | null;
+}
+
+export interface ProjectListResponse {
+  data: ProjectSummaryItem[];
+  counts_by_status: Record<ProjectStatus, number>;
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+}
+
+export interface ProjectBudgetLineItem {
+  id: number;
+  type: "expense" | "income";
+  category: string;
+  label: string;
+  planned_amount_xaf: number;
+  actual_amount_xaf: number;
+  variance_xaf: number;
+  notes: string | null;
+}
+
+export interface ProjectMilestoneItem {
+  id: number;
+  title: string;
+  description: string | null;
+  due_date: string | null;
+  completed_at: string | null;
+  status: ProjectMilestoneStatus;
+  sort_order: number;
+}
+
+export interface ProjectTaskItem {
+  id: number;
+  milestone_id: number | null;
+  depends_on_task_id: number | null;
+  assigned_to: number | null;
+  assignee_name: string | null;
+  title: string;
+  description: string | null;
+  priority: ProjectTaskPriority;
+  status: ProjectTaskStatus;
+  due_date: string | null;
+  progress_percent: number;
+}
+
+export interface ProjectReportItem {
+  id: number;
+  report_date: string;
+  title: string;
+  summary: string | null;
+  phase: ProjectReportPhase;
+  author_name: string | null;
+  photo_url: string | null;
+  original_name: string | null;
+}
+
+export interface ProjectDocumentItem {
+  id: number;
+  category: ProjectDocCategory;
+  title: string;
+  original_name: string;
+  mime_type: string;
+  size_bytes: number;
+  uploader_name: string | null;
+  download_url: string;
+  created_at: string | null;
+}
+
+export interface ProjectStatusHistoryItem {
+  id: number;
+  from_status: ProjectStatus | null;
+  to_status: ProjectStatus;
+  reason: string | null;
+  actor_name: string | null;
+  created_at: string | null;
+}
+
+export interface ProjectDetailItem {
+  id: number;
+  reference: string;
+  code: string | null;
+  title: string;
+  type: ProjectType;
+  description: string | null;
+  city: string | null;
+  district: string | null;
+  address: string | null;
+  project_manager_id: number | null;
+  manager: ProjectManagerRef | null;
+  start_date_planned: string | null;
+  end_date_planned: string | null;
+  start_date_actual: string | null;
+  end_date_actual: string | null;
+  status: ProjectStatus;
+  allowed_transitions: ProjectStatus[];
+  budget_planned_xaf: number;
+  revenue_planned_xaf: number;
+  budget_summary: ProjectBudgetSummary;
+  progress_percent: number;
+  team: Array<{
+    id: number;
+    name: string;
+    email: string;
+    role_in_project: string;
+  }>;
+  clients: Array<{
+    id: number;
+    reference: string;
+    display_name: string;
+    is_company: boolean;
+    categories: string[];
+    role_in_project: string;
+  }>;
+  properties: Array<{
+    id: number;
+    reference: string;
+    name: string;
+    city: string | null;
+    property_type: string;
+    status: string;
+  }>;
+  status_histories: ProjectStatusHistoryItem[];
+  budget_lines: ProjectBudgetLineItem[];
+  milestones: ProjectMilestoneItem[];
+  tasks: ProjectTaskItem[];
+  reports: ProjectReportItem[];
+  documents: ProjectDocumentItem[];
+  deleted_at: string | null;
+  archive_reason: string | null;
+  created_at: string | null;
+}

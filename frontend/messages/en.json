@@ -263,5 +263,31 @@
       "email": "Email",
       "meeting": "Meeting"
     }
+  },
+  "projects": {
+    "title": "Real Estate Projects",
+    "subtitle": "Track developments, subdivisions, renovations and structured mandates.",
+    "newProject": "New project",
+    "editProject": "Edit project",
+    "searchPlaceholder": "Search ref, code, title, city, district...",
+    "allTypes": "All types",
+    "allStatuses": "All statuses",
+    "empty": "No projects found.",
+    "types": {
+      "promotion": "Property development",
+      "subdivision": "Subdivision",
+      "renovation": "Renovation",
+      "managed_mandate": "Structured mandate",
+      "custom": "Custom"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "studying": "Under study",
+      "approved": "Approved",
+      "in_progress": "In progress",
+      "on_hold": "On hold",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
   }
 }

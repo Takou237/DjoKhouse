@@ -263,5 +263,31 @@
       "email": "E-mail",
       "meeting": "Rendez-vous"
     }
+  },
+  "projects": {
+    "title": "Projets immobiliers",
+    "subtitle": "Suivi des promotions, lotissements, rénovations et mandats structurés.",
+    "newProject": "Nouveau projet",
+    "editProject": "Modifier le projet",
+    "searchPlaceholder": "Rechercher réf, code, intitulé, ville, quartier...",
+    "allTypes": "Tous les types",
+    "allStatuses": "Tous les statuts",
+    "empty": "Aucun projet trouvé.",
+    "types": {
+      "promotion": "Promotion immobilière",
+      "subdivision": "Lotissement",
+      "renovation": "Rénovation",
+      "managed_mandate": "Mandat structuré",
+      "custom": "Sur mesure"
+    },
+    "statuses": {
+      "draft": "Brouillon",
+      "studying": "En étude",
+      "approved": "Approuvé",
+      "in_progress": "En cours",
+      "on_hold": "En pause",
+      "completed": "Terminé",
+      "cancelled": "Annulé"
+    }
   }
 }

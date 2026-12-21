@@ -204,17 +204,17 @@
 
 ### 5.5 Module Gestion de Projets — socle (Semaines 5–6)
 **Backend**
-- [ ] Migrations `projects` (référence `DJK-PRJ`, code, intitulé, type : promotion/lotissement/rénovation/mandat structuré/sur mesure, localisation, `project_manager_id`, dates prév./réelles, **7 statuts** stricts avec table `project_status_history`, budget prévisionnel `BIGINT`, recettes prévues `BIGINT`, soft delete), `project_users` (assignation équipe), `project_clients`, `project_properties`, `project_budget_lines` (poste/catégorie), `project_milestones`, `project_tasks` (assigné, priorité, échéance, dépendance simple, % avancement), `project_reports` (rapports datés + photos chantier avant/pendant/après), `project_documents` (GED projet).
-- [ ] **Cloisonnement strict (`CA-01`)** : Global scope / Policy imposant qu'un `chef_projet` ne puisse voir, lister ou modifier que les projets présents dans `project_users` (test API direct par ID → `403`).
-- [ ] Validation stricte des transitions de la machine à états des 7 statuts (**Figure 2**, p. 9).
-- [ ] Calcul automatique du réalisé budgétaire (entrées/sorties affectées au projet), écart et marge.
-- [ ] Endpoints CRUD projets, équipe, jalons, tâches (vue liste), budget, photos/rapports chantier, GED projet.
-- [ ] Tests cloisonnement chef de projet, transitions de statuts interdites, calcul budget.
+- [x] Migrations `projects` (référence `DJK-PRJ`, code, intitulé, type : promotion/lotissement/rénovation/mandat structuré/sur mesure, localisation, `project_manager_id`, dates prév./réelles, **7 statuts** stricts avec table `project_status_histories`, budget prévisionnel `BIGINT`, recettes prévues `BIGINT`, soft delete), `project_users` (assignation équipe), `project_clients`, `project_properties`, `project_budget_lines` (poste/catégorie), `project_milestones`, `project_tasks` (assigné, priorité, échéance, dépendance simple, % avancement), `project_reports` (rapports datés + photos chantier avant/pendant/après), `project_documents` (GED projet).
+- [x] **Cloisonnement strict (`CA-01`)** : Policy imposant qu'un `chef_projet` ne puisse voir, lister ou modifier que les projets présents dans `project_users` (test API direct par ID → `403`).
+- [x] Validation stricte des transitions de la machine à états des 7 statuts (**Figure 2**, p. 9).
+- [x] Calcul automatique du réalisé budgétaire (entrées/sorties affectées au projet), écart et marge.
+- [x] Endpoints CRUD projets, équipe, jalons, tâches (vue liste), budget, photos/rapports chantier, GED projet.
+- [x] Tests cloisonnement chef de projet, transitions de statuts interdites, calcul budget.
 
 **Frontend**
-- [ ] Liste projets filtrable par statut/type/chef de projet + compteurs par statut.
-- [ ] Formulaire création/édition projet + affectation équipe/clients/biens.
-- [ ] Fiche projet avec onglets : Résumé & statuts, Équipe, Budget vs Réalisé, Jalons & Tâches (vue Liste MVP), Photos chantier & Rapports terrain, GED projet, Contrats & Finances liées.
+- [x] Liste projets filtrable par statut/type/chef de projet + compteurs par statut.
+- [x] Formulaire création/édition projet + affectation équipe/clients/biens.
+- [x] Fiche projet avec onglets : Résumé & statuts, Équipe & parties, Budget vs Réalisé, Jalons & Tâches (vue Liste MVP), Photos chantier & Rapports terrain, GED projet.
 
 ### 5.6 Module Contrats & Génération PDF brandée — MVP (Semaines 6–8)
 **Backend**
