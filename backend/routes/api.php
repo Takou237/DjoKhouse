@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\TaxRateController;
+use App\Http\Controllers\Api\V1\TreasuryController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Support\DoualaTime;
 use Illuminate\Http\Request;
@@ -168,5 +169,20 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/contracts/{id}/signed-scan', [ContractController::class, 'uploadSignedScan'])->whereNumber('id')->name('api.v1.contracts.signed-scan');
         Route::post('/contracts/{id}/archive', [ContractController::class, 'archive'])->whereNumber('id')->name('api.v1.contracts.archive');
         Route::post('/contracts/{id}/restore', [ContractController::class, 'restore'])->whereNumber('id')->name('api.v1.contracts.restore');
+
+        // Trésorerie & Comptabilité simplifiée (Phase 1.7)
+        Route::prefix('treasury')->group(function (): void {
+            Route::get('/accounts', [TreasuryController::class, 'accounts'])->name('api.v1.treasury.accounts.index');
+            Route::post('/accounts', [TreasuryController::class, 'storeAccount'])->name('api.v1.treasury.accounts.store');
+            Route::get('/categories', [TreasuryController::class, 'categories'])->name('api.v1.treasury.categories.index');
+            Route::post('/categories', [TreasuryController::class, 'storeCategory'])->name('api.v1.treasury.categories.store');
+            Route::get('/transactions', [TreasuryController::class, 'transactions'])->name('api.v1.treasury.transactions.index');
+            Route::post('/transactions', [TreasuryController::class, 'storeTransaction'])->name('api.v1.treasury.transactions.store');
+            Route::post('/transfers', [TreasuryController::class, 'transfer'])->name('api.v1.treasury.transfers.store');
+            Route::post('/transactions/{id}/validate', [TreasuryController::class, 'validateTransaction'])->whereNumber('id')->name('api.v1.treasury.transactions.validate');
+            Route::post('/transactions/{id}/archive', [TreasuryController::class, 'archiveTransaction'])->whereNumber('id')->name('api.v1.treasury.transactions.archive');
+            Route::get('/report', [TreasuryController::class, 'report'])->name('api.v1.treasury.report');
+            Route::get('/report/export', [TreasuryController::class, 'exportReportCsv'])->name('api.v1.treasury.report.export');
+        });
     });
 });

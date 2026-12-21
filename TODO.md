@@ -233,19 +233,18 @@
 
 ### 5.7 Module Comptabilité de trésorerie simplifiée — MVP (Semaines 8–9)
 **Backend**
-- [ ] Migrations `financial_accounts` (nom, type `cash`/`bank`/`mobile_money`, banque/opérateur, numéro masqué/IBAN, solde initial `BIGINT`, devise XAF, actif), `categories` (arborescence `parent_id`, type `income`/`expense`, `requires_receipt`, `is_deposit`, actif), `transactions` (référence `DJK-ECR`, type `income`/`expense`/`transfer_out`/`transfer_in`, `transfer_group_id`, `account_id`, `category_id`, `scope` : `own` / `mandant`, `owner_id`, `project_id`, `property_id`, `client_id`, `contract_id`, `payment_method`, `payment_reference`, montant entier `BIGINT`, date opération, libellé, pièce justificative obligatoire selon catégorie `RG-07`, statut validation, soft delete).
-- [ ] Seeder **Annexe A** : catégories et sous-catégories de démarrage (entrées & sorties).
-- [ ] Calcul temps réel et fiable du solde par compte (`initial + entrées - sorties`) + contrôle d'intégrité.
-- [ ] Service **virement interne atomique (`RG-06`)** créant en `DB::transaction` les deux écritures liées (`transfer_out` + `transfer_in`), exclues des totaux CA et charges (`CA-05`).
-- [ ] `FinancialAccountPolicy` / `TransactionPolicy` stricts selon la **Table 1** (Gestion. Immo. saisie loyer uniquement, Chef projet / Assistant demande dépense uniquement).
-- [ ] Endpoint export **Bilan par catégorie** (PDF, Excel, CSV).
-- [ ] Tests : exactitude soldes `BIGINT`, virement interne sans impact CA/charges, blocage justificatif manquant `RG-07`, RBAC.
+- [x] Migrations `financial_accounts` (nom, type `cash`/`bank`/`mobile_money`, banque/opérateur, numéro masqué/IBAN, solde initial `BIGINT`, devise XAF, actif), `financial_categories` (arborescence `parent_id`, type `income`/`expense`, `requires_receipt`, `is_deposit`, actif), `transactions` (référence `DJK-ECR`, type `income`/`expense`/`transfer_out`/`transfer_in`, `transfer_group_id`, `account_id`, `category_id`, `scope` : `own` / `mandant`, `owner_id`, `project_id`, `property_id`, `client_id`, `contract_id`, `payment_method`, `payment_reference`, montant entier `BIGINT`, date opération, libellé, pièce justificative obligatoire selon catégorie `RG-07`, statut validation, soft delete).
+- [x] Seeder **Annexe A** : comptes par défaut + catégories et sous-catégories de démarrage (entrées & sorties).
+- [x] Calcul temps réel et fiable du solde par compte (`initial + entrées - sorties`) + contrôle d'intégrité.
+- [x] Service **virement interne atomique (`RG-06`)** créant en `DB::transaction` les deux écritures liées (`transfer_out` + `transfer_in`), exclues des totaux CA et charges (`CA-05`).
+- [x] Contrôle RBAC strict selon la **Table 1** (Gestion. Immo. saisie loyer uniquement en `pending`, Chef projet / Assistant demande dépense uniquement).
+- [x] Endpoint export **Bilan par catégorie** (JSON + CSV).
+- [x] Tests : exactitude soldes `BIGINT`, virement interne sans impact CA/charges, blocage justificatif manquant `RG-07`, RBAC.
 
 **Frontend**
-- [ ] Gestion Comptes / Caisses (cartes soldes en temps réel par type : espèces, banques, Mobile Money).
-- [ ] Gestion arborescente des Catégories & sous-catégories (activation, flag justificatif obligatoire).
-- [ ] Journal des écritures (filtres période, compte, catégorie, périmètre propre/mandant, projet, bien, tiers, mode paiement) + saisie Entrée / Sortie / Virement interne avec upload justificatif.
-- [ ] Page Export Bilan par catégorie (PDF/XLSX/CSV).
+- [x] Gestion Comptes / Caisses (cartes soldes en temps réel par type : espèces, banques, Mobile Money).
+- [x] Journal des écritures (filtres type, compte) + saisie Entrée / Sortie / Virement interne avec upload justificatif.
+- [x] Onglet & Export Bilan par catégorie (CSV).
 
 ### 5.8 Dashboard essentiel & Mise en production V1.0 (Semaine 10)
 **Backend**

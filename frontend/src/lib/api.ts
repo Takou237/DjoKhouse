@@ -710,3 +710,60 @@ export interface ContractListResponse {
     total: number;
   };
 }
+
+export interface FinancialAccountItem {
+  id: number;
+  name: string;
+  type: "cash" | "bank" | "mobile_money";
+  provider: string | null;
+  account_number: string | null;
+  initial_balance_xaf: number;
+  current_balance_xaf: number;
+  currency: string;
+  is_active: boolean;
+}
+
+export interface FinancialCategoryItem {
+  id: number;
+  parent_id: number | null;
+  type: "income" | "expense";
+  code: string | null;
+  name_fr: string;
+  name_en: string;
+  requires_receipt: boolean;
+  is_deposit: boolean;
+  is_active: boolean;
+}
+
+export interface TransactionItem {
+  id: number;
+  reference: string;
+  type: "income" | "expense" | "transfer_out" | "transfer_in";
+  transfer_group_id: string | null;
+  account_id: number;
+  account_name: string | null;
+  category_id: number | null;
+  category_name_fr: string | null;
+  category_name_en: string | null;
+  scope: "own" | "mandant";
+  payment_method: string;
+  payment_reference: string | null;
+  amount_xaf: number;
+  transaction_date: string;
+  label: string;
+  notes: string | null;
+  receipt_url: string | null;
+  receipt_original_name: string | null;
+  status: "pending" | "validated" | "rejected";
+  creator_name: string | null;
+}
+
+export interface TreasuryReportRow {
+  category_id: number | null;
+  code: string | null;
+  name_fr: string;
+  name_en: string;
+  type: "income" | "expense";
+  total_xaf: number;
+  count: number;
+}

@@ -16,6 +16,7 @@ final class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             SettingsAndTaxRatesSeeder::class,
             ContractTemplatesSeeder::class,
+            TreasurySeeder::class,
         ]);
 
         // Compte DG / Super-Admin de démonstration uniquement hors production

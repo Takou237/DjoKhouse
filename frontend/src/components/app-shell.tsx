@@ -17,6 +17,7 @@ import {
   Settings,
   Sun,
   UserRound,
+  Wallet,
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
@@ -97,6 +98,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       label: t("nav.contracts"),
       icon: FileSignature,
       show: hasPermission("contracts.view") || hasPermission("contracts.view_assigned"),
+    },
+    {
+      href: `/${locale}/treasury`,
+      label: locale === "fr" ? "Trésorerie" : "Treasury",
+      icon: Wallet,
+      show:
+        hasPermission("transactions.view") ||
+        hasPermission("accounts.view") ||
+        hasPermission("transactions.request_expense"),
     },
     {
       href: `/${locale}/admin/audit-logs`,

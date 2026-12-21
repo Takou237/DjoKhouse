@@ -316,5 +316,9 @@
       "expired": "Expiré",
       "terminated": "Résilié"
     }
+  },
+  "treasury": {
+    "title": "Trésorerie & Comptabilité",
+    "subtitle": "Comptes multi-supports (espèces, banques, MoMo), écritures XAF, virements internes et bilan."
   }
 }

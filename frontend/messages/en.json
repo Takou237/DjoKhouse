@@ -316,5 +316,9 @@
       "expired": "Expired",
       "terminated": "Terminated"
     }
+  },
+  "treasury": {
+    "title": "Treasury & Accounting",
+    "subtitle": "Multi-channel accounts (cash, bank, MoMo), XAF ledger, internal transfers and category report."
   }
 }
