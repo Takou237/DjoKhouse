@@ -16,6 +16,7 @@
     "events": "Événements & Zones",
     "map": "Cartographie",
     "reports": "Rapports",
+    "attendance": "Pointage",
     "finance": "Trésorerie & Finances",
     "maintenance": "Maintenance / SAV",
     "admin": "Administration",
@@ -393,5 +394,11 @@
     "tabUploaded": "Rapports déposés",
     "tabAuto": "Rapports automatiques",
     "newReport": "Déposer un rapport"
+  },
+  "attendance": {
+    "title": "Pointage du personnel",
+    "subtitle": "Arrivée / départ quotidien, suivi des missions terrain et feuilles de présence mensuelles.",
+    "tabMine": "Mon pointage",
+    "tabTeam": "Suivi équipe"
   }
 }

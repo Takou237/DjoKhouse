@@ -16,6 +16,7 @@
     "events": "Events & Zones",
     "map": "Map",
     "reports": "Reports",
+    "attendance": "Attendance",
     "finance": "Treasury & Finance",
     "maintenance": "Maintenance / Support",
     "admin": "Administration",
@@ -393,5 +394,11 @@
     "tabUploaded": "Uploaded reports",
     "tabAuto": "Automated reports",
     "newReport": "Upload report"
+  },
+  "attendance": {
+    "title": "Staff Attendance",
+    "subtitle": "Daily check-in / check-out, field mission tracking and monthly timesheets.",
+    "tabMine": "My attendance",
+    "tabTeam": "Team overview"
   }
 }

@@ -9,6 +9,7 @@ import {
   Building2,
   CalendarRange,
   ChevronDown,
+  Clock,
   FileBarChart2,
   FileClock,
   FileSignature,
@@ -161,6 +162,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       href: `/${locale}/reports`,
       label: t("nav.reports"),
       icon: FileBarChart2,
+      show: true,
+    },
+    {
+      href: `/${locale}/attendance`,
+      label: t("nav.attendance"),
+      icon: Clock,
       show: true,
     },
     {

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClientController;
@@ -272,6 +273,15 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{id}/review', [ReportController::class, 'review'])->whereNumber('id')->name('api.v1.reports.review');
             Route::get('/{id}/download', [ReportController::class, 'download'])->whereNumber('id')->name('api.v1.reports.download');
             Route::post('/{id}/archive', [ReportController::class, 'archive'])->whereNumber('id')->name('api.v1.reports.archive');
+        });
+
+        // Pointage quotidien du personnel (§ 11.6)
+        Route::prefix('attendance')->group(function (): void {
+            Route::get('/me', [AttendanceController::class, 'me'])->name('api.v1.attendance.me');
+            Route::post('/check-in', [AttendanceController::class, 'checkIn'])->name('api.v1.attendance.check-in');
+            Route::post('/check-out', [AttendanceController::class, 'checkOut'])->name('api.v1.attendance.check-out');
+            Route::get('/export', [AttendanceController::class, 'exportCsv'])->name('api.v1.attendance.export');
+            Route::get('/', [AttendanceController::class, 'index'])->name('api.v1.attendance.index');
         });
     });
 });

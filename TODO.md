@@ -614,13 +614,13 @@ DjoKhouse/
 
 ### 11.6 Menu Pointage quotidien du personnel (Arrivée / Départ)
 **Backend**
-- [ ] Migration `attendance_records` (utilisateur, date `work_date`, heure d'arrivée `check_in_at`, heure de départ `check_out_at`, durée travaillée calculée en minutes, statut : présent / retard / absent / congé / mission terrain / télétravail, lieu/mode : bureau ou terrain avec GPS optionnel + IP, note/justification, validé par RH/DG, `updated_by` pour correction auditée).
-- [ ] Endpoints : `POST /attendance/check-in`, `POST /attendance/check-out`, `GET /attendance/me` (historique personnel), `GET /attendance` (vue RH/DG filtrable par employé/date/statut/mois), correction manuelle auditée réservée DG/Admin, export CSV/PDF mensuel des feuilles de présence.
-- [ ] Règle anti-doublon (1 pointage principal par jour et par employé, sauf sessions multiples si activé en paramètre) + horaires de référence configurables dans `settings` (ex. 08:00–17:00, tolérance retard).
+- [x] Migration `attendance_records` (utilisateur, date `work_date`, heure d'arrivée `check_in_at`, heure de départ `check_out_at`, durée travaillée calculée en minutes, statut : présent / retard / absent / congé / mission terrain / télétravail, lieu/mode : bureau ou terrain avec GPS optionnel + IP, note/justification, validé par RH/DG, `updated_by` pour correction auditée).
+- [x] Endpoints : `POST /attendance/check-in`, `POST /attendance/check-out`, `GET /attendance/me` (historique personnel), `GET /attendance` (vue RH/DG filtrable par employé/date/statut/mois), correction manuelle auditée réservée DG/Admin, export CSV/PDF mensuel des feuilles de présence.
+- [x] Règle anti-doublon (1 pointage principal par jour et par employé, sauf sessions multiples si activé en paramètre) + horaires de référence configurables dans `settings` (ex. 08:00–17:00, tolérance retard).
 
 **Frontend**
-- [ ] Entrée dédiée **Pointage** dans le menu principal + widget rapide **« Pointer mon arrivée / départ »** accessible depuis le tableau de bord.
-- [ ] Vue **Mon pointage** (compteur temps écoulé en direct, calendrier/historique mensuel) et vue **Suivi équipe** (pour DG/RH : tableau du jour, retards, absences, cumul d'heures mensuel, export feuille de présence).
+- [x] Entrée dédiée **Pointage** dans le menu principal + widget rapide **« Pointer mon arrivée / départ »** accessible depuis le tableau de bord.
+- [x] Vue **Mon pointage** (compteur temps écoulé en direct, calendrier/historique mensuel) et vue **Suivi équipe** (pour DG/RH : tableau du jour, retards, absences, cumul d'heures mensuel, export feuille de présence).
 
 ### 11.7 Factures & Devis (modèle inspiré de PEKEGNO)
 **Backend**

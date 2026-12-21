@@ -1246,3 +1246,48 @@ export interface ReportListResponse {
     draft: number;
   };
 }
+
+export type AttendanceStatus =
+  | "present"
+  | "late"
+  | "absent"
+  | "leave"
+  | "field_mission"
+  | "remote";
+
+export type AttendanceMode = "office" | "field" | "remote";
+
+export interface AttendanceRecordItem {
+  id: number;
+  user_id: number;
+  user: { id: number; name: string; email: string } | null;
+  work_date: string | null;
+  check_in_at: string | null;
+  check_out_at: string | null;
+  worked_minutes: number;
+  status: AttendanceStatus;
+  work_mode: AttendanceMode;
+  latitude: number | null;
+  longitude: number | null;
+  note: string | null;
+}
+
+export interface AttendanceMeResponse {
+  today: AttendanceRecordItem | null;
+  history: AttendanceRecordItem[];
+  stats: {
+    month_minutes: number;
+    month_hours: number;
+    days_logged: number;
+  };
+}
+
+export interface AttendanceTeamResponse {
+  data: AttendanceRecordItem[];
+  stats: {
+    total: number;
+    present: number;
+    late: number;
+    total_hours: number;
+  };
+}
