@@ -566,15 +566,15 @@ DjoKhouse/
 
 ### 11.1 Événements, Commerciaux & Zones de déploiement
 **Backend**
-- [ ] Migrations `commercial_zones` (nom, ville, quartier(s), polygone/coordonnées GPS optionnelles, description, actif), `commercial_zone_assignments` (liaison commercial ↔ zone, période, objectif mensuel de prospects/ventes).
-- [ ] Migrations `events` (référence `DJK-EVT-YYYY-0001`, titre, description, type : salon / journée portes ouvertes / descente terrain / webinaire / visite groupée, statut : **`upcoming`** (à venir) / **`in_progress`** (en cours) / **`completed`** (terminé) / **`cancelled`** (annulé), date/heure début & fin, lieu + adresse/repère + lat/lng GPS, zone rattachée, budget prévu/réel `BIGINT` XAF, objectifs & bilan) et `event_team_members` (équipe constituée : utilisateur, rôle sur l'événement, présence).
-- [ ] Suivi des performances par commercial et par zone (nb prospects collectés, visites réalisées, conversions, commissions).
-- [ ] API CRUD + filtres par statut (`à venir`, `en cours`, `terminé`), période, zone, commercial ; gestion de l'équipe affectée.
+- [x] Migrations `commercial_zones` (nom, ville, quartier(s), polygone/coordonnées GPS optionnelles, description, actif), `commercial_zone_assignments` (liaison commercial ↔ zone, période, objectif mensuel de prospects/ventes).
+- [x] Migrations `events` (référence `DJK-EVT-YYYY-0001`, titre, description, type : salon / journée portes ouvertes / descente terrain / webinaire / visite groupée, statut : **`upcoming`** (à venir) / **`in_progress`** (en cours) / **`completed`** (terminé) / **`cancelled`** (annulé), date/heure début & fin, lieu + adresse/repère + lat/lng GPS, zone rattachée, budget prévu/réel `BIGINT` XAF, objectifs & bilan) et `event_team_members` (équipe constituée : utilisateur, rôle sur l'événement, présence).
+- [x] Suivi des performances par commercial et par zone (nb prospects collectés, visites réalisées, conversions, commissions).
+- [x] API CRUD + filtres par statut (`à venir`, `en cours`, `terminé`), période, zone, commercial ; gestion de l'équipe affectée.
 
 **Frontend**
-- [ ] Menu **Événements & Commerciaux** (onglets : Événements à venir / en cours / terminés, Commerciaux & performances, Zones de déploiement).
-- [ ] Formulaire création/édition événement avec sélection du lieu (coordonnées GPS) et composition de l'équipe terrain.
-- [ ] Affectation visuelle des commerciaux aux zones de déploiement + tableau de suivi des résultats par zone.
+- [x] Menu **Événements & Commerciaux** (onglets : Événements à venir / en cours / terminés, Commerciaux & performances, Zones de déploiement).
+- [x] Formulaire création/édition événement avec sélection du lieu (coordonnées GPS) et composition de l'équipe terrain.
+- [x] Affectation visuelle des commerciaux aux zones de déploiement + tableau de suivi des résultats par zone.
 
 ### 11.2 Menu Prospects dédié & Conversion en Client
 **Backend**

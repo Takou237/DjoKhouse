@@ -12,6 +12,7 @@
     "projects": "Projets",
     "contracts": "Contrats & GED",
     "billing": "Factures & Devis",
+    "events": "Événements & Zones",
     "finance": "Trésorerie & Finances",
     "maintenance": "Maintenance / SAV",
     "admin": "Administration",
@@ -359,5 +360,14 @@
     "kpiPaid": "Total encaissé",
     "kpiDue": "Reste à recouvrer",
     "kpiPending": "À valider"
+  },
+  "events": {
+    "title": "Événements, Commerciaux & Zones",
+    "subtitle": "Salons, portes ouvertes, descentes terrain, équipes commerciales, zones de déploiement et performances.",
+    "tabEvents": "Événements",
+    "tabZones": "Zones de déploiement",
+    "tabPerformances": "Commerciaux & performances",
+    "newEvent": "Nouvel événement",
+    "newZone": "Nouvelle zone"
   }
 }

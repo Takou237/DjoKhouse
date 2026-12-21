@@ -981,3 +981,98 @@ export interface QuoteListResponse {
     total: number;
   };
 }
+
+export type CommercialEventType =
+  | "trade_show"
+  | "open_house"
+  | "field_trip"
+  | "webinar"
+  | "group_visit"
+  | "other";
+
+export type CommercialEventStatus =
+  | "upcoming"
+  | "in_progress"
+  | "completed"
+  | "cancelled";
+
+export interface CommercialZoneAssignmentItem {
+  id: number;
+  user_id: number;
+  user_name: string | null;
+  monthly_prospect_target: number;
+  monthly_sales_target_xaf: number;
+  is_active: boolean;
+}
+
+export interface CommercialZoneItem {
+  id: number;
+  name: string;
+  city: string;
+  districts: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  description: string | null;
+  is_active: boolean;
+  events_count: number;
+  assignments: CommercialZoneAssignmentItem[];
+  deleted_at: string | null;
+}
+
+export interface EventTeamMemberItem {
+  id: number;
+  user_id: number;
+  user_name: string | null;
+  role: string;
+  attendance_status: "expected" | "present" | "absent";
+}
+
+export interface CommercialEventItem {
+  id: number;
+  reference: string;
+  title: string;
+  type: CommercialEventType;
+  status: CommercialEventStatus;
+  description: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  venue: string | null;
+  address: string | null;
+  city: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  zone_id: number | null;
+  zone: { id: number; name: string; city: string } | null;
+  budget_planned_xaf: number;
+  budget_actual_xaf: number;
+  prospect_target: number;
+  prospects_collected: number;
+  summary: string | null;
+  team: EventTeamMemberItem[];
+  deleted_at: string | null;
+}
+
+export interface CommercialEventListResponse {
+  data: CommercialEventItem[];
+  counts: {
+    all: number;
+    upcoming: number;
+    in_progress: number;
+    completed: number;
+    cancelled: number;
+  };
+}
+
+export interface CommercialPerformanceItem {
+  user_id: number;
+  name: string;
+  email: string;
+  role: string | null;
+  zones: string[];
+  events_count: number;
+  quotes_count: number;
+  invoices_count: number;
+  invoiced_xaf: number;
+  collected_xaf: number;
+  commissions_xaf: number;
+}

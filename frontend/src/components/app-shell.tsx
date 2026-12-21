@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   Bell,
   Building2,
+  CalendarRange,
   ChevronDown,
   FileClock,
   FileSignature,
@@ -131,6 +132,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         hasPermission("documents.view_assigned") ||
         hasPermission("transactions.view") ||
         hasPermission("contracts.view"),
+    },
+    {
+      href: `/${locale}/events`,
+      label: t("nav.events"),
+      icon: CalendarRange,
+      show: true,
     },
     {
       href: `/${locale}/treasury`,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClientController;
+use App\Http\Controllers\Api\V1\CommercialFieldController;
 use App\Http\Controllers\Api\V1\ContractController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\InvoiceController;
@@ -219,5 +220,25 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{id}/archive', [InvoiceController::class, 'archive'])->whereNumber('id')->name('api.v1.invoices.archive');
             Route::post('/{id}/restore', [InvoiceController::class, 'restore'])->whereNumber('id')->name('api.v1.invoices.restore');
         });
+
+        // Événements, Commerciaux & Zones de déploiement (§ 11.1)
+        Route::prefix('commercial-zones')->group(function (): void {
+            Route::get('/', [CommercialFieldController::class, 'listZones'])->name('api.v1.zones.index');
+            Route::post('/', [CommercialFieldController::class, 'storeZone'])->name('api.v1.zones.store');
+            Route::put('/{id}', [CommercialFieldController::class, 'updateZone'])->whereNumber('id')->name('api.v1.zones.update');
+            Route::post('/{id}/members', [CommercialFieldController::class, 'assignZoneMember'])->whereNumber('id')->name('api.v1.zones.members.assign');
+            Route::delete('/{id}/members/{userId}', [CommercialFieldController::class, 'removeZoneMember'])->whereNumber(['id', 'userId'])->name('api.v1.zones.members.remove');
+            Route::post('/{id}/archive', [CommercialFieldController::class, 'archiveZone'])->whereNumber('id')->name('api.v1.zones.archive');
+        });
+
+        Route::prefix('events')->group(function (): void {
+            Route::get('/', [CommercialFieldController::class, 'listEvents'])->name('api.v1.events.index');
+            Route::post('/', [CommercialFieldController::class, 'storeEvent'])->name('api.v1.events.store');
+            Route::put('/{id}', [CommercialFieldController::class, 'updateEvent'])->whereNumber('id')->name('api.v1.events.update');
+            Route::post('/{id}/status', [CommercialFieldController::class, 'updateEventStatus'])->whereNumber('id')->name('api.v1.events.status');
+            Route::post('/{id}/archive', [CommercialFieldController::class, 'archiveEvent'])->whereNumber('id')->name('api.v1.events.archive');
+        });
+
+        Route::get('/commercial-performances', [CommercialFieldController::class, 'performances'])->name('api.v1.commercial.performances');
     });
 });

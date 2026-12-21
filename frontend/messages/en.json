@@ -12,6 +12,7 @@
     "projects": "Projects",
     "contracts": "Contracts & DMS",
     "billing": "Invoices & Quotes",
+    "events": "Events & Zones",
     "finance": "Treasury & Finance",
     "maintenance": "Maintenance / Support",
     "admin": "Administration",
@@ -359,5 +360,14 @@
     "kpiPaid": "Total collected",
     "kpiDue": "Balance due",
     "kpiPending": "Pending review"
+  },
+  "events": {
+    "title": "Events, Sales Team & Zones",
+    "subtitle": "Trade shows, open houses, field trips, sales team assignments, deployment zones and performance.",
+    "tabEvents": "Events",
+    "tabZones": "Deployment zones",
+    "tabPerformances": "Sales & performance",
+    "newEvent": "New event",
+    "newZone": "New zone"
   }
 }

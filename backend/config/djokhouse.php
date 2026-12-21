@@ -32,5 +32,6 @@ return [
         'amendment' => 'DJK-AVN',
         'inspection' => 'DJK-EDL',
         'funding_call' => 'DJK-ADF',
+        'event' => 'DJK-EVT',
     ],
 ];

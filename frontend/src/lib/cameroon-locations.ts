@@ -167,3 +167,7 @@ export const CAMEROON_CITIES: Record<string, string[]> = {
 };
 
 export const CAMEROON_CITY_NAMES = Object.keys(CAMEROON_CITIES);
+
+export function getDistrictsForCity(city: string): string[] {
+  return CAMEROON_CITIES[city] ?? [];
+}
