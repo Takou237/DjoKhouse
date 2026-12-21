@@ -557,3 +557,98 @@ DjoKhouse/
 - **Garant :** `{{guarantor.full_name}}`, `{{guarantor.id_num}}`, `{{guarantor.address}}`, `{{guarantor.phone}}`
 - **Projet :** `{{project.reference}}`, `{{project.name}}`, `{{project.location}}`, `{{project.start_date}}`, `{{project.end_date}}`
 - **Contrat & Finances :** `{{lease.duration}}`, `{{lease.notice_period}}`, `{{lease.charges_amount}}`, `{{lease.payment_day}}`, `{{contract.sale_price}}`, `{{contract.commission_rate}}`, `{{contract.signature_date}}`, `{{contract.signature_city}}`
+
+---
+
+## 11. Évolutions & Extensions Métier (Demandes complémentaires)
+
+> Ajouts intégrés à la feuille de route pour couvrir l’animation commerciale terrain, la prospection, la cartographie foncière, le reporting, la gestion des présences, la facturation avancée (modèle PEKEGNO) et les bonnes pratiques des sociétés foncières.
+
+### 11.1 Événements, Commerciaux & Zones de déploiement
+**Backend**
+- [ ] Migrations `commercial_zones` (nom, ville, quartier(s), polygone/coordonnées GPS optionnelles, description, actif), `commercial_zone_assignments` (liaison commercial ↔ zone, période, objectif mensuel de prospects/ventes).
+- [ ] Migrations `events` (référence `DJK-EVT-YYYY-0001`, titre, description, type : salon / journée portes ouvertes / descente terrain / webinaire / visite groupée, statut : **`upcoming`** (à venir) / **`in_progress`** (en cours) / **`completed`** (terminé) / **`cancelled`** (annulé), date/heure début & fin, lieu + adresse/repère + lat/lng GPS, zone rattachée, budget prévu/réel `BIGINT` XAF, objectifs & bilan) et `event_team_members` (équipe constituée : utilisateur, rôle sur l'événement, présence).
+- [ ] Suivi des performances par commercial et par zone (nb prospects collectés, visites réalisées, conversions, commissions).
+- [ ] API CRUD + filtres par statut (`à venir`, `en cours`, `terminé`), période, zone, commercial ; gestion de l'équipe affectée.
+
+**Frontend**
+- [ ] Menu **Événements & Commerciaux** (onglets : Événements à venir / en cours / terminés, Commerciaux & performances, Zones de déploiement).
+- [ ] Formulaire création/édition événement avec sélection du lieu (coordonnées GPS) et composition de l'équipe terrain.
+- [ ] Affectation visuelle des commerciaux aux zones de déploiement + tableau de suivi des résultats par zone.
+
+### 11.2 Menu Prospects dédié & Conversion en Client
+**Backend**
+- [ ] Endpoint / vue dédiée **Prospects** (`clients` étiquetés `prospect` ou table dédiée `leads` liée) avec pipeline commercial (nouveau, contacté, qualifié, visite planifiée, négociation, **converti**, perdu + motif), origine (événement, zone, réseau social, recommandation), commercial assigné, bien(s) d'intérêt et budget estimé `BIGINT` XAF.
+- [ ] Action métier **« Convertir en client »** (automatique ou en 1 clic lors de la validation d'une vente ou d'un bail) : bascule vers `tenant` / `buyer`, conservation de tout l'historique d'échanges/notes/visites/événements d'origine, liaison au contrat créé.
+- [ ] Tests RBAC (chaque commercial voit ses prospects / sa zone ; DG & Responsable Commercial voient tout).
+
+**Frontend**
+- [ ] Entrée dédiée **Prospects** dans le menu principal (en plus de **Clients / Tiers**).
+- [ ] Vues **Liste** et **Kanban** filtrables par commercial, zone, événement d'origine, statut et bien d'intérêt.
+- [ ] Bouton **« Convertir en client »** (vente ou location) ouvrant directement le brouillon de contrat pré-rempli.
+
+### 11.3 Cartographie Google Maps (Terrains, Biens & Services)
+**Backend**
+- [ ] Extension géospatiale des données : vérification/complétion `latitude`, `longitude` (et polygone GeoJSON optionnel pour délimiter les parcelles/lotissements) sur `properties`, ainsi que `service_locations` (siège social, agences, points de vente, bureaux commerciaux, zones de déploiement).
+- [ ] Endpoint léger `GET /api/v1/map/markers` retournant en une requête les marqueurs filtrés (type : terrain, maison, immeuble, appartement, local commercial, entrepôt, bureau/service DjoKhouse ; statut ; ville/quartier ; propre/mandat ; disponibilité).
+
+**Frontend**
+- [ ] Menu **Cartographie** intégré avec **Google Maps** (`@react-google-maps/api` ou Google Maps JavaScript API, clé `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`).
+- [ ] Marqueurs différenciés par couleur/icône (terrains disponibles, réservés, vendus, loués, en chantier, agences/services de l'entreprise) + affichage des limites de parcelles (polygones) quand disponibles.
+- [ ] Filtres dynamiques (type, statut, ville, service), recherche par quartier/titre foncier, info-bulle au clic avec photo, superficie, prix/loyer et lien direct vers la fiche détail / itinéraire Google Maps.
+
+### 11.4 Menu Rapports (Dépôt, Suivi & Exports)
+**Backend**
+- [ ] Migration `reports` (référence `DJK-RPT-YYYY-0001`, titre, catégorie : terrain / commercial / événement / chantier / financier / foncier / hebdomadaire / mensuel / autre, auteur, période couverte, description/synthèse, lien optionnel vers un projet / bien / événement / zone, statut : brouillon / soumis / validé / archivé, fichier privé joint PDF/DOCX/XLSX/images, soft delete `RG-04`).
+- [ ] API CRUD + upload/téléchargement via URL signée privée, filtres par catégorie/auteur/période/statut, validation DG + commentaires de relecture.
+- [ ] Génération de rapports automatiques exportables (PDF/CSV/XLSX) en complément des rapports déposés manuellement.
+
+**Frontend**
+- [ ] Entrée dédiée **Rapports** dans le menu principal.
+- [ ] Deux onglets clairs : **Rapports déposés** (formulaire dépôt rapide mobile/desktop, filtres, aperçu/téléchargement, validation DG) et **Rapports automatiques** (bilan financier, commercial, occupation, foncier).
+
+### 11.5 Gestion des Utilisateurs & Contrôle d'Accès (Renforcement)
+- [ ] Rappel/consolidation de l'existant (`Paramètres → Utilisateurs` et `Rôles & permissions`, déjà livré en Phase 1.1–1.3) : ajouter les permissions granulaires pour les nouveaux modules (`events.*`, `zones.*`, `prospects.*`, `map.view`, `reports.*`, `attendance.*`, `invoices.*`, `quotes.*`, `land_registry.*`).
+- [ ] Permettre une gestion fine **par utilisateur** (surcharges optionnelles de permissions, rattachement à une zone commerciale / agence / projet) en plus du rôle principal.
+- [ ] Journaliser chaque changement de rôle, de permission ou de zone dans `audit_logs`.
+
+### 11.6 Menu Pointage quotidien du personnel (Arrivée / Départ)
+**Backend**
+- [ ] Migration `attendance_records` (utilisateur, date `work_date`, heure d'arrivée `check_in_at`, heure de départ `check_out_at`, durée travaillée calculée en minutes, statut : présent / retard / absent / congé / mission terrain / télétravail, lieu/mode : bureau ou terrain avec GPS optionnel + IP, note/justification, validé par RH/DG, `updated_by` pour correction auditée).
+- [ ] Endpoints : `POST /attendance/check-in`, `POST /attendance/check-out`, `GET /attendance/me` (historique personnel), `GET /attendance` (vue RH/DG filtrable par employé/date/statut/mois), correction manuelle auditée réservée DG/Admin, export CSV/PDF mensuel des feuilles de présence.
+- [ ] Règle anti-doublon (1 pointage principal par jour et par employé, sauf sessions multiples si activé en paramètre) + horaires de référence configurables dans `settings` (ex. 08:00–17:00, tolérance retard).
+
+**Frontend**
+- [ ] Entrée dédiée **Pointage** dans le menu principal + widget rapide **« Pointer mon arrivée / départ »** accessible depuis le tableau de bord.
+- [ ] Vue **Mon pointage** (compteur temps écoulé en direct, calendrier/historique mensuel) et vue **Suivi équipe** (pour DG/RH : tableau du jour, retards, absences, cumul d'heures mensuel, export feuille de présence).
+
+### 11.7 Factures & Devis (modèle inspiré de PEKEGNO)
+**Backend**
+- [ ] Migrations `quotes` (Devis — `DJK-DEV-YYYY-0001`), `invoices` (Factures — `DJK-FAC-YYYY-0001`), `invoice_items` (lignes : bien/service, libellé, description, période début/fin optionnelle, prix unitaire `BIGINT`, quantité, total ligne `BIGINT`), `invoice_payments` (règlements complets/partiels, avance déclarée, moyen de paiement / caisse, référence Mobile Money, date de réception `received_at`, numéro de reçu imprimable `DJK-REC`), `invoice_payment_proofs` (justificatifs privés).
+- [ ] Reprendre exactement le workflow éprouvé de **PEKEGNO** :
+  - Statuts facture : `unpaid` (impayée) / `partial` (partielle) / `paid` (payée) / `cancelled` (annulée).
+  - Workflow de validation : `pending` (en attente) / `validated` (validée) / `rejected` (rejetée avec `rejection_reason` obligatoire, `validated_by`, `validated_at`).
+  - Origine (`source`) : `in_person` (bureau) / `commercial_online` (commercial terrain) / `client_self` ; rattachement commercial + calcul commission.
+  - Calculs entiers `BIGINT` XAF : sous-total HT, remise (`discount`), **TVA paramétrable (`19,25 %`)** et **précompte (`10 %`)** résolus par date d'effet (`tax_rates`), Total TTC, Net à payer, reste dû (`balance_due`).
+  - Verrouillage anti-doublon & verrouillage de date en période clôturée (`RG-05`).
+- [ ] Conversion **Devis → Facture** en 1 clic avec conservation des lignes et du client/prospect.
+- [ ] Rendu **PDF imprimable brandé DjoKhouse (FR/EN)** façon `InvoicePrint` de PEKEGNO : en-tête légal (RCCM/NIU), bloc client, tableau lignes, récapitulatif taxes, comptes bancaires & Mobile Money de paiement, cachet + signature (uniquement après validation), montant en toutes lettres.
+- [ ] Génération automatique des écritures en **Trésorerie** lors de la validation d'un paiement.
+
+**Frontend**
+- [ ] Entrée **Factures & Devis** (onglets : Devis, Factures, En attente de validation).
+- [ ] Formulaire multi-lignes dynamique inspiré de `InvoiceFormPage` (PEKEGNO) : choix client/prospect, ajout/suppression lignes, remise, calcul temps réel HT / TVA / Précompte / TTC / Net, commercial référent, avance éventuelle + preuve de paiement.
+- [ ] Fiche détail inspirée de `InvoiceDetailPage` (PEKEGNO) : badges statut & validation, historique des paiements partiels, ajout de règlement (génération reçu `DJK-REC`), actions Valider / Rejeter (avec motif) / Annuler / Imprimer PDF.
+
+### 11.8 Modèle de gestion foncière (inspiration sociétés immobilières)
+> **Principes clés à modéliser pour un opérateur foncier / promoteur (type DjoKhouse SARL) :**
+- [ ] **Dossier foncier complet par terrain / lotissement** : n° de titre foncier (TF), numéro de lot/îlot, contenance exacte (m² / ha), bornage & coordonnées GPS/polygone des bornes, statut juridique (`TF établi`, `morcellement en cours`, `immatriculation en cours`, `attestation d'abandon`, `convention de vente`), conservation foncière, charges/servitudes éventuelles.
+- [ ] **Cycle de vie d'un lotissement** : Acquisition foncière → Études & plans de morcellement → Bornage & VRD (voirie, eau, électricité) → Commercialisation des lots (`disponible` / `option` / `réservé` / `vendu` / `payé intégralement` / `TF livré`) → Signature acte notarié & remise de titre.
+- [ ] **Plan de lotissement interactif** : liaison entre la liste des lots (`properties` hiérarchique), leurs statuts commerciaux et leur position sur la carte Google Maps (§ 11.3).
+- [ ] **Suivi des dossiers notariaux & mutations** : notaire partenaire assigné, étapes administratives (dossier technique, certificat d'urbanisme, acte de vente, enregistrement DGI, mutation/morcellement TF, retrait titre définitif) avec pièces jointes et délais.
+- [ ] **Échéanciers d'acquisition foncière & appels de fonds** : réservation/acompte, paiements échelonnés par tranches (§ 7.3), pénalités de retard, génération reçus (`DJK-REC`) et attestation de fin de paiement.
+- [x] **Modèle de référence retenu : Odoo Real Estate / ERPNext Real Estate** *(choix validé)* — intégration tout-en-un : lots, morcellement, CRM prospects, devis/factures, contrats, trésorerie et RH/pointage dans un seul ERP.
+- [ ] *Autres inspirations secondaires étudiées :*
+  - *Buildium / AppFolio / Yardi Breeze* (gestion locative, mandants, baux, maintenance, comptabilité).
+  - *Salesforce Propertybase / HubSpot* (pipeline prospects, zones & équipes commerciales, événements terrain).
+  - *ArcGIS / QGIS + Google Maps* (parcellaire foncier, bornes, polygones, disponibilité visuelle).
