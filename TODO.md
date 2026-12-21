@@ -642,10 +642,10 @@ DjoKhouse/
 
 ### 11.8 Modèle de gestion foncière (inspiration sociétés immobilières)
 > **Principes clés à modéliser pour un opérateur foncier / promoteur (type DjoKhouse SARL) :**
-- [x] **Dossier foncier complet par terrain / lotissement** : n° de titre foncier (TF), numéro de lot/îlot, contenance exacte (m² / ha), bornage & coordonnées GPS/polygone des bornes, statut juridique (`TF établi`, `morcellement en cours`, `immatriculation en cours`, `attestation d'abandon`, `convention de vente`), conservation foncière, charges/servitudes éventuelles.
-- [x] **Cycle de vie d'un lotissement** : Acquisition foncière → Études & plans de morcellement → Bornage & VRD (voirie, eau, électricité) → Commercialisation des lots (`disponible` / `option` / `réservé` / `vendu` / `payé intégralement` / `TF livré`) → Signature acte notarié & remise de titre.
+- [ ] **Dossier foncier complet par terrain / lotissement** : n° de titre foncier (TF), numéro de lot/îlot, contenance exacte (m² / ha), bornage & coordonnées GPS/polygone des bornes, statut juridique (`TF établi`, `morcellement en cours`, `immatriculation en cours`, `attestation d'abandon`, `convention de vente`), conservation foncière, charges/servitudes éventuelles.
+- [ ] **Cycle de vie d'un lotissement** : Acquisition foncière → Études & plans de morcellement → Bornage & VRD (voirie, eau, électricité) → Commercialisation des lots (`disponible` / `option` / `réservé` / `vendu` / `payé intégralement` / `TF livré`) → Signature acte notarié & remise de titre.
 - [ ] **Plan de lotissement interactif** : liaison entre la liste des lots (`properties` hiérarchique), leurs statuts commerciaux et leur position sur la carte Google Maps (§ 11.3).
-- [x] **Suivi des dossiers notariaux & mutations** : notaire partenaire assigné, étapes administratives (dossier technique, certificat d'urbanisme, acte de vente, enregistrement DGI, mutation/morcellement TF, retrait titre définitif) avec pièces jointes et délais.
+- [ ] **Suivi des dossiers notariaux & mutations** : notaire partenaire assigné, étapes administratives (dossier technique, certificat d'urbanisme, acte de vente, enregistrement DGI, mutation/morcellement TF, retrait titre définitif) avec pièces jointes et délais.
 - [ ] **Échéanciers d'acquisition foncière & appels de fonds** : réservation/acompte, paiements échelonnés par tranches (§ 7.3), pénalités de retard, génération reçus (`DJK-REC`) et attestation de fin de paiement.
 - [x] **Modèle de référence retenu : Odoo Real Estate / ERPNext Real Estate** *(choix validé)* — intégration tout-en-un : lots, morcellement, CRM prospects, devis/factures, contrats, trésorerie et RH/pointage dans un seul ERP.
 - [ ] *Autres inspirations secondaires étudiées :*

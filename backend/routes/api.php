@@ -10,7 +10,6 @@ use App\Http\Controllers\Api\V1\CommercialFieldController;
 use App\Http\Controllers\Api\V1\ContractController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\InvoiceController;
-use App\Http\Controllers\Api\V1\LandRegistryController;
 use App\Http\Controllers\Api\V1\MapController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\PropertyController;
@@ -283,15 +282,6 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/check-out', [AttendanceController::class, 'checkOut'])->name('api.v1.attendance.check-out');
             Route::get('/export', [AttendanceController::class, 'exportCsv'])->name('api.v1.attendance.export');
             Route::get('/', [AttendanceController::class, 'index'])->name('api.v1.attendance.index');
-        });
-
-        // Dossiers fonciers & Lotissements (§ 11.8)
-        Route::prefix('land-dossiers')->group(function (): void {
-            Route::get('/', [LandRegistryController::class, 'index'])->name('api.v1.land-dossiers.index');
-            Route::post('/', [LandRegistryController::class, 'store'])->name('api.v1.land-dossiers.store');
-            Route::put('/{id}', [LandRegistryController::class, 'update'])->whereNumber('id')->name('api.v1.land-dossiers.update');
-            Route::post('/{id}/archive', [LandRegistryController::class, 'archive'])->whereNumber('id')->name('api.v1.land-dossiers.archive');
-            Route::post('/{id}/restore', [LandRegistryController::class, 'restore'])->whereNumber('id')->name('api.v1.land-dossiers.restore');
         });
     });
 });

@@ -76,9 +76,9 @@ export function UsersTab() {
     enabled: Boolean(editTarget),
   });
 
-  const { data: locationsRes } = useQuery<{ services?: Array<{ id: number; name?: string; title?: string }> }>({
+  const { data: locationsRes } = useQuery<{ data?: Array<{ id: number; name: string }> } | Array<{ id: number; name: string }>>({
     queryKey: ["users-modal-locations"],
-    queryFn: () => apiFetch("/map/markers?include_services=1"),
+    queryFn: () => apiFetch("/map/service-locations"),
     enabled: Boolean(editTarget),
   });
 
@@ -182,7 +182,9 @@ export function UsersTab() {
   const roles = rolesRes?.roles ?? [];
   const allPermissions = rolesRes?.permissions ?? [];
   const zones = Array.isArray(zonesRes) ? zonesRes : (zonesRes?.data ?? []);
-  const locations = locationsRes?.services ?? [];
+  const locations = Array.isArray(locationsRes)
+    ? locationsRes
+    : (locationsRes?.data ?? []);
   const projects = Array.isArray(projectsRes)
     ? projectsRes
     : (projectsRes?.data ?? []);
@@ -602,7 +604,7 @@ export function UsersTab() {
                     <option value="">—</option>
                     {locations.map((loc) => (
                       <option key={loc.id} value={String(loc.id)}>
-                        {loc.title ?? loc.name ?? `#${loc.id}`}
+                        {loc.name}
                       </option>
                     ))}
                   </select>
