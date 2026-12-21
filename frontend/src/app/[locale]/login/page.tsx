@@ -4,9 +4,11 @@ import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Lock } from "lucide-react";
 import { apiFetch, ApiError, ensureCsrfCookie, type AuthUser } from "@/lib/api";
-import { LocaleSwitcher } from "@/components/locale-switcher";
+import { AuthLayout } from "@/components/ui/auth-layout";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export default function LoginPage() {
   const t = useTranslations();
@@ -45,89 +47,47 @@ export default function LoginPage() {
         router.push(`/${locale}/dashboard`);
       }
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : t("common.offline"),
-      );
+      setError(err instanceof ApiError ? err.message : t("common.offline"));
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      <div className="flex h-1.5 w-full">
-        <div className="w-1/3 bg-djk-green" />
-        <div className="w-1/3 bg-djk-red" />
-        <div className="w-1/3 bg-djk-gold" />
-      </div>
+    <AuthLayout
+      title={t("auth.loginTitle")}
+      subtitle={t("auth.loginSubtitle")}
+      tagline={t("app.slogan")}
+    >
+      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        {error && <Alert variant="error">{error}</Alert>}
 
-      <div className="flex justify-end p-4">
-        <LocaleSwitcher />
-      </div>
+        <Input
+          label={t("auth.email")}
+          type="email"
+          name="email"
+          autoComplete="username"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="nom@djokhouse.cm"
+        />
 
-      <div className="flex flex-1 items-center justify-center px-4 pb-16">
-        <div className="w-full max-w-md rounded-2xl border border-djk-border bg-white p-8 shadow-sm">
-          <div className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-djk-green-light text-djk-green">
-              <Lock className="h-6 w-6" />
-            </div>
-            <p className="text-xl font-extrabold text-djk-black">
-              Djo<span className="text-djk-green">K</span>
-              <span className="text-djk-red">hou</span>se
-            </p>
-            <h1 className="mt-2 text-lg font-bold text-djk-black">
-              {t("auth.loginTitle")}
-            </h1>
-            <p className="mt-1 text-xs text-djk-gray">
-              {t("auth.loginSubtitle")}
-            </p>
-          </div>
+        <Input
+          label={t("auth.password")}
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••••"
+        />
 
-          {error && (
-            <div className="mb-4 rounded-lg border border-djk-red/30 bg-djk-red-light px-3.5 py-2.5 text-sm text-djk-red">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={onSubmit} className="space-y-4">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-djk-black">
-                {t("auth.email")}
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                className="w-full rounded-lg border border-djk-border px-3 py-2 text-sm outline-none focus:border-djk-green focus:ring-2 focus:ring-djk-green/20"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-djk-black">
-                {t("auth.password")}
-              </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                className="w-full rounded-lg border border-djk-border px-3 py-2 text-sm outline-none focus:border-djk-green focus:ring-2 focus:ring-djk-green/20"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded-lg bg-djk-green px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-djk-green/90 disabled:opacity-60"
-            >
-              {submitting ? t("auth.signingIn") : t("auth.submit")}
-            </button>
-          </form>
-        </div>
-      </div>
-    </div>
+        <Button type="submit" isLoading={submitting} fullWidth>
+          {submitting ? t("auth.signingIn") : t("auth.submit")}
+        </Button>
+      </form>
+    </AuthLayout>
   );
 }

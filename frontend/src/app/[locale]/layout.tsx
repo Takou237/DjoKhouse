@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Outfit } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -7,14 +7,10 @@ import { routing } from "@/i18n/routing";
 import { Providers } from "@/components/providers";
 import "../globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const outfit = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 export function generateStaticParams() {
@@ -22,7 +18,7 @@ export function generateStaticParams() {
 }
 
 export const metadata = {
-  title: "DjoKhouse — Gestion Immobilière",
+  title: "DjoKhouse | Plateforme de Gestion Immobilière",
   description:
     "Plateforme interne DjoKhouse SARL : patrimoine, CRM, projets, contrats PDF et trésorerie FCFA.",
 };
@@ -43,11 +39,8 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html
-      lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable}`}
-    >
-      <body className="min-h-screen antialiased">
+    <html lang={locale} className={outfit.variable} suppressHydrationWarning>
+      <body className="min-h-screen font-sans antialiased">
         <NextIntlClientProvider messages={messages}>
           <Providers>{children}</Providers>
         </NextIntlClientProvider>

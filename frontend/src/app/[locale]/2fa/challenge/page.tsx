@@ -4,8 +4,11 @@ import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { KeyRound } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { AuthLayout } from "@/components/ui/auth-layout";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export default function TwoFactorChallengePage() {
   const t = useTranslations();
@@ -37,44 +40,27 @@ export default function TwoFactorChallengePage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-djk-border bg-white p-8 shadow-sm">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-djk-gold-light text-djk-black">
-            <KeyRound className="h-6 w-6" />
-          </div>
-          <h1 className="text-lg font-bold text-djk-black">
-            {t("auth.challengeTitle")}
-          </h1>
-          <p className="mt-1 text-xs text-djk-gray">
-            {t("auth.challengeDesc")}
-          </p>
-        </div>
+    <AuthLayout
+      title={t("auth.challengeTitle")}
+      subtitle={t("auth.challengeDesc")}
+      tagline={t("app.slogan")}
+    >
+      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        {error && <Alert variant="error">{error}</Alert>}
 
-        {error && (
-          <div className="mb-4 rounded-lg border border-djk-red/30 bg-djk-red-light px-3.5 py-2.5 text-sm text-djk-red">
-            {error}
-          </div>
-        )}
+        <Input
+          type="text"
+          required
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          placeholder={t("auth.codePlaceholder")}
+          className="text-center font-mono text-lg tracking-widest"
+        />
 
-        <form onSubmit={onSubmit} className="space-y-4">
-          <input
-            type="text"
-            required
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder={t("auth.codePlaceholder")}
-            className="w-full rounded-lg border border-djk-border px-3 py-2.5 text-center font-mono text-base tracking-wider outline-none focus:border-djk-green focus:ring-2 focus:ring-djk-green/20"
-          />
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg bg-djk-green px-4 py-2.5 text-sm font-semibold text-white hover:bg-djk-green/90 disabled:opacity-60"
-          >
-            {t("auth.verify")}
-          </button>
-        </form>
-      </div>
-    </div>
+        <Button type="submit" isLoading={submitting} fullWidth>
+          {t("auth.verify")}
+        </Button>
+      </form>
+    </AuthLayout>
   );
 }

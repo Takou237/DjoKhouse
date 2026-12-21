@@ -76,6 +76,10 @@ class User extends Authenticatable
 
     public function requiresTwoFactor(): bool
     {
+        if (! config('djokhouse.two_factor_enforced', false)) {
+            return false;
+        }
+
         return $this->hasAnyRole(RolesAndPermissions::TWO_FACTOR_REQUIRED_ROLES);
     }
 

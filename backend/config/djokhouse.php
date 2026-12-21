@@ -10,6 +10,7 @@ return [
     'timezone_display' => env('DJOKHOUSE_DISPLAY_TIMEZONE', 'Africa/Douala'),
     'pdf_driver' => env('PDF_DRIVER', 'dompdf'), // dompdf | browsershot
     'supported_locales' => ['fr', 'en'],
+    'two_factor_enforced' => (bool) env('TWO_FACTOR_ENFORCED', false),
     'default_double_validation_threshold_xaf' => (int) env('DJK_VALIDATION_THRESHOLD_XAF', 250000),
 
     /*

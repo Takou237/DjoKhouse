@@ -1,40 +1,103 @@
 @import "tailwindcss";
 
-:root {
-  /* Charte DjoKhouse SARL (CDC v1.0) */
-  --djk-black: #14181f;
-  --djk-green: #007a33;
-  --djk-green-light: #eaf5ee;
-  --djk-red: #c8102e;
-  --djk-red-light: #fceeef;
-  --djk-gold: #c99a00;
-  --djk-gold-light: #fff9e6;
-  --djk-gray: #4b5563;
-  --djk-gray-light: #f3f4f6;
-  --djk-border: #d1d5db;
+/* Dark mode piloté par la classe .dark sur <html> (même principe que PEKEGNO / TailAdmin) */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --background: #f8fafc;
-  --foreground: #14181f;
+@theme {
+  /* Palette TailAdmin adaptée à l'identité DjoKhouse (vert architectural) */
+  --color-brand-25: #f6fef9;
+  --color-brand-50: #ecfdf3;
+  --color-brand-100: #d1fadf;
+  --color-brand-200: #a6f4c5;
+  --color-brand-300: #6ce9a6;
+  --color-brand-400: #32b86d;
+  --color-brand-500: #007a33;
+  --color-brand-600: #00662a;
+  --color-brand-700: #025423;
+  --color-brand-800: #05441f;
+  --color-brand-900: #06351a;
+
+  --color-gray-25: #fcfcfd;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f2f4f7;
+  --color-gray-200: #e4e7ec;
+  --color-gray-300: #d0d5dd;
+  --color-gray-400: #98a2b3;
+  --color-gray-500: #667085;
+  --color-gray-600: #475467;
+  --color-gray-700: #344054;
+  --color-gray-800: #1d2939;
+  --color-gray-900: #101828;
+  --color-gray-950: #0c111d;
+
+  --color-success-25: #f6fef9;
+  --color-success-50: #ecfdf3;
+  --color-success-100: #d1fadf;
+  --color-success-500: #12b76a;
+  --color-success-600: #039855;
+  --color-success-700: #027a48;
+
+  --color-error-25: #fffbfa;
+  --color-error-50: #fef3f2;
+  --color-error-100: #fee4e2;
+  --color-error-500: #f04438;
+  --color-error-600: #d92d20;
+  --color-error-700: #b42318;
+
+  --color-warning-25: #fffcf5;
+  --color-warning-50: #fffaeb;
+  --color-warning-100: #fef0c7;
+  --color-warning-500: #f79009;
+  --color-warning-600: #dc6803;
+  --color-warning-700: #b54708;
+
+  /* Alias DjoKhouse (compatibilité CDC v1.0) */
+  --color-djk-black: #101828;
+  --color-djk-green: #007a33;
+  --color-djk-green-light: #ecfdf3;
+  --color-djk-red: #c8102e;
+  --color-djk-red-light: #fef3f2;
+  --color-djk-gold: #c99a00;
+  --color-djk-gold-light: #fffaeb;
+  --color-djk-gray: #667085;
+  --color-djk-gray-light: #f2f4f7;
+  --color-djk-border: #e4e7ec;
+
+  --font-sans: var(--font-outfit), "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --animate-shimmer: shimmer 1.8s infinite linear;
+
+  @keyframes shimmer {
+    0% {
+      background-position: -400px 0;
+    }
+    100% {
+      background-position: 400px 0;
+    }
+  }
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-djk-black: var(--djk-black);
-  --color-djk-green: var(--djk-green);
-  --color-djk-green-light: var(--djk-green-light);
-  --color-djk-red: var(--djk-red);
-  --color-djk-red-light: var(--djk-red-light);
-  --color-djk-gold: var(--djk-gold);
-  --color-djk-gold-light: var(--djk-gold-light);
-  --color-djk-gray: var(--djk-gray);
-  --color-djk-gray-light: var(--djk-gray-light);
-  --color-djk-border: var(--djk-border);
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), monospace;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-800 dark:bg-gray-950 dark:text-gray-100;
+    font-family: var(--font-sans);
+  }
+
+  input,
+  select,
+  textarea {
+    min-width: 0;
+  }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }

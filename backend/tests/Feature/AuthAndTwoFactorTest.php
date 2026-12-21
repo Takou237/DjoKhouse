@@ -19,6 +19,7 @@ final class AuthAndTwoFactorTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['djokhouse.two_factor_enforced' => true]);
         $this->seed(RolesAndPermissionsSeeder::class);
     }
 
