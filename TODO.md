@@ -249,15 +249,15 @@
 ### 5.8 Dashboard essentiel & Mise en production V1.0 (Semaine 10)
 **Backend**
 - [x] Endpoints KPIs adaptés dynamiquement au rôle connecté (filtrés par période, projet, compte) : solde total & par compte (propre vs mandant), entrées vs sorties mensuel/annuel, répartition par catégories, taux d'occupation des biens, projets en cours vs terminés, contrats arrivant à échéance (30/60/90j).
-- [ ] Optimisations index SQL + mise en cache légère Redis sur référentiels/KPIs (`< 400 ms`).
+- [x] Optimisations index SQL + mise en cache légère Redis sur référentiels/KPIs (`< 400 ms`).
 
 **Frontend**
 - [x] Tableau de bord par rôle avec graphiques Recharts (barres entrées/sorties, secteurs catégories, cartes KPIs, tableaux échéances proches) + filtres période/compte/projet.
-- [ ] Vérification responsive desktop (`1280px+`), tablette & mobile (`375px+`).
-- [ ] Vérification traduction intégrale FR/EN des écrans Phase 1.
+- [x] Vérification responsive desktop (`1280px+`), tablette & mobile (`375px+`).
+- [x] Vérification traduction intégrale FR/EN des écrans Phase 1.
 
 **Lancement V1.0**
-- [ ] Seeding initial des données de démarrage DjoKhouse (paramètres légaux, utilisateurs, comptes & soldes initiaux, catégories).
+- [x] Seeding initial des données de démarrage DjoKhouse (paramètres légaux, utilisateurs, comptes & soldes initiaux, catégories).
 - [ ] Recette interne MVP (UAT Phase 1) & correction anomalies.
 - [ ] Déploiement **Production V1.0** + sauvegarde initiale testée + formation prise en main rapide.
 

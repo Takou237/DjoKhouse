@@ -980,8 +980,8 @@ export default function ProjectDetailPage() {
                   </form>
                 )}
 
-                <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-900">
-                  <table className="w-full text-left text-sm">
+                <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-900">
+                  <table className="w-full min-w-[640px] text-left text-sm">
                     <thead className="border-b border-gray-100 bg-gray-50/70 text-xs uppercase text-gray-500 dark:border-gray-800 dark:bg-gray-800/40">
                       <tr>
                         <th className="px-4 py-3">Type</th>

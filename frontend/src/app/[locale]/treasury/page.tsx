@@ -404,16 +404,16 @@ export default function TreasuryPage() {
               </select>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-900">
-              <table className="w-full text-left text-sm">
+            <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-900">
+              <table className="w-full min-w-[680px] text-left text-sm">
                 <thead className="border-b border-gray-100 bg-gray-50/70 text-xs uppercase text-gray-500 dark:border-gray-800 dark:bg-gray-800/40">
                   <tr>
-                    <th className="px-4 py-3">Date / Réf</th>
-                    <th className="px-4 py-3">Libellé</th>
-                    <th className="px-4 py-3">Compte</th>
+                    <th className="px-4 py-3">{locale === "fr" ? "Date / Réf" : "Date / Ref"}</th>
+                    <th className="px-4 py-3">{locale === "fr" ? "Libellé" : "Label"}</th>
+                    <th className="px-4 py-3">{locale === "fr" ? "Compte" : "Account"}</th>
                     <th className="px-4 py-3">Type</th>
-                    <th className="px-4 py-3 text-right">Montant</th>
-                    <th className="px-4 py-3">Statut</th>
+                    <th className="px-4 py-3 text-right">{locale === "fr" ? "Montant" : "Amount"}</th>
+                    <th className="px-4 py-3">{locale === "fr" ? "Statut" : "Status"}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -563,13 +563,13 @@ export default function TreasuryPage() {
         )}
 
         {tab === "report" && (
-          <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-900">
-            <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-900">
+            <table className="w-full min-w-[520px] text-left text-sm">
               <thead className="border-b border-gray-100 bg-gray-50/70 text-xs uppercase text-gray-500 dark:border-gray-800 dark:bg-gray-800/40">
                 <tr>
                   <th className="px-5 py-3">Type</th>
-                  <th className="px-4 py-3">Catégorie</th>
-                  <th className="px-4 py-3 text-right">Écritures</th>
+                  <th className="px-4 py-3">{locale === "fr" ? "Catégorie" : "Category"}</th>
+                  <th className="px-4 py-3 text-right">{locale === "fr" ? "Écritures" : "Entries"}</th>
                   <th className="px-5 py-3 text-right">Total (XAF)</th>
                 </tr>
               </thead>

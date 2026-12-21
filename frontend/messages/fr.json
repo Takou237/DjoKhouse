@@ -105,7 +105,15 @@
     "date": "Date (Africa/Douala)",
     "details": "Détails JSON",
     "rolesTitle": "Matrice Rôles & Permissions",
-    "rolesDesc": "Référentiel conforme à la Table 1 du cahier des charges."
+    "rolesDesc": "Référentiel conforme à la Table 1 du cahier des charges.",
+    "searchUsers": "Rechercher un utilisateur...",
+    "showArchived": "Afficher les archivés",
+    "archived": "Archivé",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "createUser": "Créer l'utilisateur",
+    "fullName": "Nom complet",
+    "archiveReason": "Motif d'archivage"
   },
   "dashboard": {
     "title": "Tableau de bord",

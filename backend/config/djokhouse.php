@@ -12,6 +12,7 @@ return [
     'supported_locales' => ['fr', 'en'],
     'two_factor_enforced' => (bool) env('TWO_FACTOR_ENFORCED', false),
     'default_double_validation_threshold_xaf' => (int) env('DJK_VALIDATION_THRESHOLD_XAF', 250000),
+    'dashboard_cache_ttl_seconds' => (int) env('DASHBOARD_CACHE_TTL_SECONDS', 60),
 
     /*
      * Préfixes de numérotation séquentielle unique (RG-01).

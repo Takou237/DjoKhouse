@@ -105,7 +105,15 @@
     "date": "Date (Africa/Douala)",
     "details": "JSON Details",
     "rolesTitle": "Roles & Permissions Matrix",
-    "rolesDesc": "Access control matrix aligned with Table 1 of the specification."
+    "rolesDesc": "Access control matrix aligned with Table 1 of the specification.",
+    "searchUsers": "Search users...",
+    "showArchived": "Show archived",
+    "archived": "Archived",
+    "active": "Active",
+    "inactive": "Inactive",
+    "createUser": "Create user",
+    "fullName": "Full name",
+    "archiveReason": "Archive reason"
   },
   "dashboard": {
     "title": "Dashboard",
