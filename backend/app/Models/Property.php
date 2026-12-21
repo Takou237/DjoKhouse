@@ -61,6 +61,8 @@ final class Property extends Model
         'reference_rent_xaf',
         'reference_sale_price_xaf',
         'monthly_charges_xaf',
+        'deposit_amount_xaf',
+        'advance_months',
         'land_title_number',
         'description',
         'created_by',
@@ -81,6 +83,8 @@ final class Property extends Model
             'reference_rent_xaf' => 'integer',
             'reference_sale_price_xaf' => 'integer',
             'monthly_charges_xaf' => 'integer',
+            'deposit_amount_xaf' => 'integer',
+            'advance_months' => 'integer',
         ];
     }
 

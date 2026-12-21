@@ -216,6 +216,8 @@ export interface PropertyItem {
   reference_rent_xaf: number | null;
   reference_sale_price_xaf: number | null;
   monthly_charges_xaf: number | null;
+  deposit_amount_xaf: number | null;
+  advance_months: number | null;
   land_title_number: string | null;
   description: string | null;
   children_count: number;
@@ -682,6 +684,7 @@ export interface ContractItem {
   notice_period_days: number;
   rent_amount_xaf: number;
   deposit_amount_xaf: number;
+  advance_months: number;
   commission_rate_bps: number | null;
   total_amount_xaf: number;
   status: ContractStatus;

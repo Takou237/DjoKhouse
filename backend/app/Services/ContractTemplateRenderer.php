@@ -91,6 +91,7 @@ final class ContractTemplateRenderer
             'project.reference' => (string) ($contract->project?->reference ?? '—'),
             'lease.rent_amount_xaf' => MoneyXaf::format($contract->rent_amount_xaf),
             'lease.deposit_amount' => MoneyXaf::format($contract->deposit_amount_xaf),
+            'lease.advance_months' => (string) ($contract->advance_months ?? 0),
             'lease.start_date' => $contract->start_date?->format('d/m/Y') ?? '—',
             'lease.end_date' => $contract->end_date?->format('d/m/Y') ?? '—',
             'lease.notice_days' => (string) $contract->notice_period_days,

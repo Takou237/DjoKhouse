@@ -102,6 +102,7 @@ export function ContractCreateModal({
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [rentAmount, setRentAmount] = useState("0");
+  const [advanceMonths, setAdvanceMonths] = useState("0");
   const [depositAmount, setDepositAmount] = useState("0");
   const [totalAmount, setTotalAmount] = useState("0");
   const [commissionPct, setCommissionPct] = useState("");
@@ -139,11 +140,33 @@ export function ContractCreateModal({
 
   if (!open) return null;
 
+  // Adaptation des champs selon le modèle / type de contrat
+  const isLease = [
+    "lease_furnished",
+    "lease_unfurnished",
+    "lease_commercial",
+    "lease_seasonal",
+  ].includes(type);
+  const isMandate = ["management_mandate", "sale_mandate"].includes(type);
+  const isSale = ["sale_mandate", "sale_agreement"].includes(type);
+  const isWorks = type === "works_contract";
+
+  const rentNum = Math.max(0, Number(rentAmount) || 0);
+  const advNum = Math.max(0, Number(advanceMonths) || 0);
+  const depNum = Math.max(0, Number(depositAmount) || 0);
+  const leaseEntryTotal = rentNum * advNum + depNum;
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
     try {
+      const computedTotal = isLease
+        ? Number(totalAmount) > 0
+          ? Number(totalAmount)
+          : leaseEntryTotal
+        : Math.max(0, Number(totalAmount) || 0);
+
       const created = await apiFetch<ContractItem>("/contracts", {
         method: "POST",
         body: JSON.stringify({
@@ -152,18 +175,24 @@ export function ContractCreateModal({
           type,
           title: title.trim(),
           property_id: propertyId ? Number(propertyId) : null,
-          client_id: clientId ? Number(clientId) : null,
-          owner_id: ownerId ? Number(ownerId) : null,
-          guarantor_id: guarantorId ? Number(guarantorId) : null,
-          project_id: projectId ? Number(projectId) : null,
+          client_id: isMandate && type === "management_mandate"
+            ? null
+            : clientId
+              ? Number(clientId)
+              : null,
+          owner_id: isWorks ? null : ownerId ? Number(ownerId) : null,
+          guarantor_id: isLease && guarantorId ? Number(guarantorId) : null,
+          project_id: isWorks && projectId ? Number(projectId) : null,
           start_date: startDate || null,
           end_date: endDate || null,
-          rent_amount_xaf: Math.max(0, Number(rentAmount) || 0),
-          deposit_amount_xaf: Math.max(0, Number(depositAmount) || 0),
-          total_amount_xaf: Math.max(0, Number(totalAmount) || 0),
-          commission_rate_bps: commissionPct
-            ? Math.round(Number(commissionPct) * 100)
-            : null,
+          rent_amount_xaf: isLease ? rentNum : 0,
+          advance_months: isLease ? advNum : 0,
+          deposit_amount_xaf: isLease ? depNum : 0,
+          total_amount_xaf: computedTotal,
+          commission_rate_bps:
+            isMandate && commissionPct
+              ? Math.round(Number(commissionPct) * 100)
+              : null,
           special_clauses: specialClauses.trim() || null,
         }),
       });
@@ -227,7 +256,7 @@ export function ContractCreateModal({
                   const found = templates.find((tpl) => String(tpl.id) === id);
                   if (found) {
                     setType(found.type);
-                    if (!title) setTitle(found.name);
+                    setTitle(found.name);
                   }
                 }}
                 className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
@@ -278,9 +307,74 @@ export function ContractCreateModal({
                 ))}
               </select>
             </div>
+
+            {isWorks ? (
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                  {locale === "fr" ? "Projet lié" : "Project"}
+                </label>
+                <select
+                  value={projectId}
+                  onChange={(e) => setProjectId(e.target.value)}
+                  className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+                >
+                  <option value="">—</option>
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title} ({p.reference})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : type === "management_mandate" ? (
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                  {locale === "fr" ? "Mandant / Propriétaire" : "Owner"}
+                </label>
+                <select
+                  value={ownerId}
+                  onChange={(e) => setOwnerId(e.target.value)}
+                  className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+                >
+                  <option value="">—</option>
+                  {clients.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.display_name} ({c.reference})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                  {isSale
+                    ? locale === "fr"
+                      ? "Acheteur"
+                      : "Buyer"
+                    : locale === "fr"
+                      ? "Locataire / Preneur"
+                      : "Tenant"}
+                </label>
+                <select
+                  value={clientId}
+                  onChange={(e) => setClientId(e.target.value)}
+                  className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+                >
+                  <option value="">—</option>
+                  {clients.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.display_name} ({c.reference})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+
+          {isWorks && (
             <div>
               <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
-                {locale === "fr" ? "Client / Preneur" : "Client / Tenant"}
+                {locale === "fr" ? "Prestataire / Entrepreneur" : "Contractor"}
               </label>
               <select
                 value={clientId}
@@ -295,12 +389,51 @@ export function ContractCreateModal({
                 ))}
               </select>
             </div>
-          </div>
+          )}
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          {isLease && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                  {locale === "fr" ? "Mandant / Propriétaire" : "Owner"}
+                </label>
+                <select
+                  value={ownerId}
+                  onChange={(e) => setOwnerId(e.target.value)}
+                  className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+                >
+                  <option value="">—</option>
+                  {clients.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.display_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                  {locale === "fr" ? "Garant" : "Guarantor"}
+                </label>
+                <select
+                  value={guarantorId}
+                  onChange={(e) => setGuarantorId(e.target.value)}
+                  className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+                >
+                  <option value="">—</option>
+                  {clients.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.display_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+
+          {isSale && (
             <div>
               <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
-                {locale === "fr" ? "Mandant / Propriétaire" : "Owner"}
+                {locale === "fr" ? "Vendeur / Propriétaire" : "Seller / Owner"}
               </label>
               <select
                 value={ownerId}
@@ -315,41 +448,7 @@ export function ContractCreateModal({
                 ))}
               </select>
             </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
-                {locale === "fr" ? "Garant" : "Guarantor"}
-              </label>
-              <select
-                value={guarantorId}
-                onChange={(e) => setGuarantorId(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
-              >
-                <option value="">—</option>
-                {clients.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.display_name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
-                {locale === "fr" ? "Projet lié" : "Project"}
-              </label>
-              <select
-                value={projectId}
-                onChange={(e) => setProjectId(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
-              >
-                <option value="">—</option>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.title} ({p.reference})
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+          )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -374,43 +473,100 @@ export function ContractCreateModal({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
-                {locale === "fr" ? "Loyer (XAF)" : "Rent (XAF)"}
-              </label>
-              <Input
-                type="number"
-                min={0}
-                value={rentAmount}
-                onChange={(e) => setRentAmount(e.target.value)}
-              />
+          {/* Conditions financières adaptées */}
+          {isLease && (
+            <div className="space-y-3 rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-gray-800 dark:bg-gray-800/40">
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                    {locale === "fr" ? "Loyer mensuel (XAF)" : "Monthly rent (XAF)"}
+                  </label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={rentAmount}
+                    onChange={(e) => setRentAmount(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                    {locale === "fr" ? "Mois d'avance" : "Advance months"}
+                  </label>
+                  <Input
+                    type="number"
+                    min={0}
+                    max={60}
+                    value={advanceMonths}
+                    onChange={(e) => setAdvanceMonths(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                    {locale === "fr" ? "Caution (XAF)" : "Deposit (XAF)"}
+                  </label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={depositAmount}
+                    onChange={(e) => setDepositAmount(e.target.value)}
+                  />
+                </div>
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {locale === "fr"
+                  ? "Total à l'entrée estimé (avance + caution) : "
+                  : "Estimated move-in total (advance + deposit): "}
+                <strong className="font-mono text-gray-900 dark:text-white">
+                  {formatXaf(leaseEntryTotal)}
+                </strong>
+              </p>
             </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
-                {locale === "fr" ? "Caution (XAF)" : "Deposit (XAF)"}
-              </label>
-              <Input
-                type="number"
-                min={0}
-                value={depositAmount}
-                onChange={(e) => setDepositAmount(e.target.value)}
-              />
+          )}
+
+          {(isSale || isWorks) && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                  {isSale
+                    ? locale === "fr"
+                      ? "Prix de vente (XAF)"
+                      : "Sale price (XAF)"
+                    : locale === "fr"
+                      ? "Montant du marché (XAF)"
+                      : "Contract total (XAF)"}
+                </label>
+                <Input
+                  type="number"
+                  min={0}
+                  value={totalAmount}
+                  onChange={(e) => setTotalAmount(e.target.value)}
+                />
+              </div>
+              {isMandate && (
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                    {locale === "fr" ? "Commission (%)" : "Commission (%)"}
+                  </label>
+                  <Input
+                    type="number"
+                    step="0.1"
+                    min={0}
+                    max={100}
+                    value={commissionPct}
+                    onChange={(e) => setCommissionPct(e.target.value)}
+                    placeholder="5"
+                  />
+                </div>
+              )}
             </div>
-            <div>
+          )}
+
+          {type === "management_mandate" && (
+            <div className="sm:w-1/2">
               <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
-                {locale === "fr" ? "Montant total" : "Total XAF"}
-              </label>
-              <Input
-                type="number"
-                min={0}
-                value={totalAmount}
-                onChange={(e) => setTotalAmount(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
-                {locale === "fr" ? "Commission (%)" : "Fee (%)"}
+                {locale === "fr"
+                  ? "Honoraires de gestion (%)"
+                  : "Management fee (%)"}
               </label>
               <Input
                 type="number"
@@ -422,7 +578,7 @@ export function ContractCreateModal({
                 placeholder="10"
               />
             </div>
-          </div>
+          )}
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">

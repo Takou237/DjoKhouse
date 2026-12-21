@@ -588,6 +588,8 @@ final class PropertyController extends Controller
             'reference_rent_xaf' => ['nullable', 'integer', 'min:0'],
             'reference_sale_price_xaf' => ['nullable', 'integer', 'min:0'],
             'monthly_charges_xaf' => ['nullable', 'integer', 'min:0'],
+            'deposit_amount_xaf' => ['nullable', 'integer', 'min:0'],
+            'advance_months' => ['nullable', 'integer', 'min:0', 'max:60'],
             'land_title_number' => ['nullable', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:5000'],
         ]);
@@ -633,6 +635,8 @@ final class PropertyController extends Controller
             'reference_rent_xaf' => $p->reference_rent_xaf,
             'reference_sale_price_xaf' => $p->reference_sale_price_xaf,
             'monthly_charges_xaf' => $p->monthly_charges_xaf,
+            'deposit_amount_xaf' => $p->deposit_amount_xaf,
+            'advance_months' => $p->advance_months,
             'land_title_number' => $p->land_title_number,
             'description' => $p->description,
             'children_count' => $p->children_count ?? ($p->relationLoaded('children') ? $p->children->count() : 0),

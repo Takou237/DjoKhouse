@@ -4,14 +4,10 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowRight,
   Building2,
   CalendarClock,
-  FileClock,
-  FileSignature,
   FolderKanban,
   Landmark,
-  Settings,
   Smartphone,
   UserRound,
   Users,
@@ -56,7 +52,7 @@ function formatCompactXaf(amount: number): string {
 export default function DashboardPage() {
   const t = useTranslations();
   const locale = useLocale();
-  const { user, hasPermission } = useAuth();
+  const { user } = useAuth();
 
   const { data, isLoading } = useQuery({
     queryKey: ["dashboard-kpis"],
@@ -73,69 +69,6 @@ export default function DashboardPage() {
     value: item.total_xaf,
     type: item.type,
   }));
-
-  const quickLinks = [
-    {
-      href: `/${locale}/properties`,
-      label: t("properties.title"),
-      desc: t("properties.subtitle"),
-      icon: Building2,
-      tone: "bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500",
-      show: hasPermission("properties.view") || hasPermission("properties.view_assigned"),
-    },
-    {
-      href: `/${locale}/clients`,
-      label: t("clients.title"),
-      desc: t("clients.subtitle"),
-      icon: Users,
-      tone: "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300",
-      show: hasPermission("clients.view") || hasPermission("clients.view_assigned"),
-    },
-    {
-      href: `/${locale}/projects`,
-      label: t("projects.title"),
-      desc: t("projects.subtitle"),
-      icon: FolderKanban,
-      tone: "bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-warning-500",
-      show: hasPermission("projects.view") || hasPermission("projects.view_assigned"),
-    },
-    {
-      href: `/${locale}/contracts`,
-      label: t("contracts.title"),
-      desc: t("contracts.subtitle"),
-      icon: FileSignature,
-      tone: "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300",
-      show: hasPermission("contracts.view") || hasPermission("contracts.view_assigned"),
-    },
-    {
-      href: `/${locale}/treasury`,
-      label: t("treasury.title"),
-      desc: t("treasury.subtitle"),
-      icon: Wallet,
-      tone: "bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500",
-      show: hasPermission("transactions.view") || hasPermission("accounts.view"),
-    },
-    {
-      href: `/${locale}/admin/settings`,
-      label: t("settings.title"),
-      desc: t("settings.subtitle"),
-      icon: Settings,
-      tone: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200",
-      show:
-        hasPermission("settings.view") ||
-        hasPermission("settings.manage") ||
-        hasPermission("users.view") ||
-        hasPermission("roles.view"),
-    },
-    {
-      href: `/${locale}/admin/audit-logs`,
-      label: t("admin.auditTitle"),
-      desc: t("admin.auditDesc"),
-      icon: FileClock,
-      tone: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200",
-      show: hasPermission("audit.view"),
-    },
-  ].filter((l) => l.show);
 
   return (
     <AppShell>
@@ -452,39 +385,6 @@ export default function DashboardPage() {
             </div>
           )}
         </div>
-
-        {/* Quick Access */}
-        {quickLinks.length > 0 && (
-          <div className="space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-              {t("dashboard.quickAccess")}
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {quickLinks.map(({ href, label, desc, icon: Icon, tone }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="group rounded-2xl border border-gray-100 bg-white p-5 transition-all hover:border-brand-200 hover:shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-500/40"
-                >
-                  <div className="flex items-start justify-between">
-                    <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-lg ${tone}`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-gray-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-500" />
-                  </div>
-                  <h3 className="mt-4 text-sm font-semibold text-gray-900 dark:text-white">
-                    {label}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-                    {desc}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </AppShell>
   );

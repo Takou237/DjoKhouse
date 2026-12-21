@@ -1,20 +1,22 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { X } from "lucide-react";
+import { Crosshair, ImagePlus, Loader2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
 import {
   apiFetch,
+  apiUpload,
   ApiError,
   PropertyItem,
   PropertyOwnershipType,
   PropertyStatus,
   PropertyType,
 } from "@/lib/api";
+import { CAMEROON_CITIES, CAMEROON_CITY_NAMES } from "@/lib/cameroon-locations";
 
 export const PROPERTY_TYPES: PropertyType[] = [
   "land",
@@ -80,6 +82,8 @@ interface PropertyFormModalProps {
   locale: string;
 }
 
+const OTHER_DISTRICT = "__other__";
+
 export function PropertyFormModal({
   open,
   onClose,
@@ -92,9 +96,20 @@ export function PropertyFormModal({
   const t = useTranslations("properties");
   const isEdit = Boolean(initial);
 
+  const initialCity =
+    initial?.city && CAMEROON_CITIES[initial.city] ? initial.city : "Douala";
+  const initialDistricts = CAMEROON_CITIES[initialCity] ?? [];
+  const initialNeighborhood = initial?.neighborhood ?? "";
+  const isInitialCustomDistrict =
+    initialNeighborhood !== "" && !initialDistricts.includes(initialNeighborhood);
+
   const [name, setName] = useState(initial?.name ?? "");
   const [parentId, setParentId] = useState<string>(
-    initial?.parent_id ? String(initial.parent_id) : defaultParentId ? String(defaultParentId) : "",
+    initial?.parent_id
+      ? String(initial.parent_id)
+      : defaultParentId
+        ? String(defaultParentId)
+        : "",
   );
   const [ownershipType, setOwnershipType] = useState<PropertyOwnershipType>(
     initial?.ownership_type ?? "own",
@@ -104,12 +119,19 @@ export function PropertyFormModal({
     initial?.property_type ?? "apartment",
   );
   const [status, setStatus] = useState<PropertyStatus>(initial?.status ?? "available");
-  const [city, setCity] = useState(initial?.city ?? "Douala");
-  const [neighborhood, setNeighborhood] = useState(initial?.neighborhood ?? "");
+  const [city, setCity] = useState(initialCity);
+  const [districtSelect, setDistrictSelect] = useState(
+    isInitialCustomDistrict ? OTHER_DISTRICT : initialNeighborhood,
+  );
+  const [customDistrict, setCustomDistrict] = useState(
+    isInitialCustomDistrict ? initialNeighborhood : "",
+  );
   const [landmark, setLandmark] = useState(initial?.landmark ?? "");
   const [address, setAddress] = useState(initial?.address ?? "");
   const [latitude, setLatitude] = useState(initial?.latitude?.toString() ?? "");
   const [longitude, setLongitude] = useState(initial?.longitude?.toString() ?? "");
+  const [locating, setLocating] = useState(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
   const [areaSqm, setAreaSqm] = useState(initial?.area_sqm?.toString() ?? "");
   const [rooms, setRooms] = useState(initial?.rooms?.toString() ?? "");
   const [bedrooms, setBedrooms] = useState(initial?.bedrooms?.toString() ?? "");
@@ -117,6 +139,12 @@ export function PropertyFormModal({
   const [floor, setFloor] = useState(initial?.floor ?? "");
   const [referenceRent, setReferenceRent] = useState(
     initial?.reference_rent_xaf?.toString() ?? "",
+  );
+  const [advanceMonths, setAdvanceMonths] = useState(
+    initial?.advance_months?.toString() ?? "",
+  );
+  const [depositAmount, setDepositAmount] = useState(
+    initial?.deposit_amount_xaf?.toString() ?? "",
   );
   const [referenceSale, setReferenceSale] = useState(
     initial?.reference_sale_price_xaf?.toString() ?? "",
@@ -129,15 +157,84 @@ export function PropertyFormModal({
   const [amenities, setAmenities] = useState<Record<string, boolean>>(
     initial?.amenities ?? {},
   );
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(
+    initial?.primary_photo_url ?? null,
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!photoPreview || !photoPreview.startsWith("blob:")) return;
+    return () => URL.revokeObjectURL(photoPreview);
+  }, [photoPreview]);
+
   if (!open) return null;
+
+  // Règles d'adaptation du formulaire selon le type de bien et le statut
+  const showLandTitle = ["land", "house", "building", "warehouse"].includes(propertyType);
+  const showRooms = ["house", "apartment", "building", "commercial"].includes(propertyType);
+  const showBedroomsBathrooms = ["house", "apartment"].includes(propertyType);
+  const showFloor = ["apartment", "commercial", "building"].includes(propertyType);
+  const isForSale = status === "for_sale" || status === "sold";
+  const isForRent = !isForSale;
+  const districtOptions = CAMEROON_CITIES[city] ?? [];
+
+  const filteredAmenities = AMENITY_KEYS.filter((item) => {
+    if (propertyType === "land") {
+      return ["borehole", "security"].includes(item.key);
+    }
+    if (propertyType === "parking") {
+      return ["security", "eneo_prepaid", "eneo_postpaid"].includes(item.key);
+    }
+    if (["warehouse", "commercial"].includes(propertyType) && item.key === "furnished") {
+      return false;
+    }
+    return true;
+  });
+
+  function handleLocateMe() {
+    setGpsError(null);
+    if (!navigator.geolocation) {
+      setGpsError(
+        locale === "fr"
+          ? "La géolocalisation n'est pas prise en charge par ce navigateur."
+          : "Geolocation is not supported by this browser.",
+      );
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLatitude(pos.coords.latitude.toFixed(6));
+        setLongitude(pos.coords.longitude.toFixed(6));
+        setLocating(false);
+      },
+      (err) => {
+        setLocating(false);
+        setGpsError(
+          err.code === err.PERMISSION_DENIED
+            ? locale === "fr"
+              ? "Autorisation GPS refusée. Activez la localisation dans le navigateur."
+              : "Location permission denied."
+            : locale === "fr"
+              ? "Impossible de récupérer la position GPS."
+              : "Unable to retrieve GPS position.",
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
+
+    const finalNeighborhood =
+      districtSelect === OTHER_DISTRICT
+        ? customDistrict.trim() || null
+        : districtSelect.trim() || null;
 
     const payload = {
       parent_id: parentId ? Number(parentId) : null,
@@ -147,26 +244,28 @@ export function PropertyFormModal({
       property_type: propertyType,
       status,
       city: city.trim(),
-      neighborhood: neighborhood.trim() || null,
+      neighborhood: finalNeighborhood,
       landmark: landmark.trim() || null,
       address: address.trim() || null,
       latitude: latitude ? Number(latitude) : null,
       longitude: longitude ? Number(longitude) : null,
       area_sqm: areaSqm ? Number(areaSqm) : null,
-      rooms: rooms ? Number(rooms) : null,
-      bedrooms: bedrooms ? Number(bedrooms) : null,
-      bathrooms: bathrooms ? Number(bathrooms) : null,
-      floor: floor.trim() || null,
-      reference_rent_xaf: referenceRent ? Number(referenceRent) : null,
-      reference_sale_price_xaf: referenceSale ? Number(referenceSale) : null,
-      monthly_charges_xaf: monthlyCharges ? Number(monthlyCharges) : null,
-      land_title_number: landTitle.trim() || null,
+      rooms: showRooms && rooms ? Number(rooms) : null,
+      bedrooms: showBedroomsBathrooms && bedrooms ? Number(bedrooms) : null,
+      bathrooms: showBedroomsBathrooms && bathrooms ? Number(bathrooms) : null,
+      floor: showFloor && floor.trim() ? floor.trim() : null,
+      reference_rent_xaf: isForRent && referenceRent ? Number(referenceRent) : null,
+      advance_months: isForRent && advanceMonths ? Number(advanceMonths) : null,
+      deposit_amount_xaf: isForRent && depositAmount ? Number(depositAmount) : null,
+      monthly_charges_xaf: isForRent && monthlyCharges ? Number(monthlyCharges) : null,
+      reference_sale_price_xaf: isForSale && referenceSale ? Number(referenceSale) : null,
+      land_title_number: showLandTitle ? landTitle.trim() || null : null,
       description: description.trim() || null,
       amenities,
     };
 
     try {
-      const saved = isEdit
+      let saved = isEdit
         ? await apiFetch<PropertyItem>(`/properties/${initial!.id}`, {
             method: "PUT",
             body: JSON.stringify(payload),
@@ -175,6 +274,21 @@ export function PropertyFormModal({
             method: "POST",
             body: JSON.stringify(payload),
           });
+
+      if (photoFile) {
+        const fd = new FormData();
+        fd.append("file", photoFile);
+        fd.append("category", "photo");
+        fd.append("title", saved.name);
+        fd.append("is_primary", "1");
+        try {
+          await apiUpload(`/properties/${saved.id}/media`, fd);
+          saved = await apiFetch<PropertyItem>(`/properties/${saved.id}`);
+        } catch {
+          // Ne pas bloquer la création du bien si l'upload photo échoue
+        }
+      }
+
       onSaved(saved);
       onClose();
     } catch (err) {
@@ -204,8 +318,46 @@ export function PropertyFormModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+        <form onSubmit={handleSubmit} className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
           {error && <Alert variant="error">{error}</Alert>}
+
+          {/* Photo principale du bien */}
+          <div className="flex flex-col gap-3 rounded-xl border border-dashed border-gray-200 bg-gray-50/70 p-4 sm:flex-row sm:items-center dark:border-gray-700 dark:bg-gray-800/40">
+            <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+              {photoPreview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={photoPreview}
+                  alt="Aperçu du bien"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <ImagePlus className="h-6 w-6 text-gray-400" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                {locale === "fr" ? "Photo principale du bien" : "Main property photo"}
+              </p>
+              <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                {locale === "fr"
+                  ? "JPG, PNG ou WebP (max 10 Mo) — enregistrée dans le stockage privé."
+                  : "JPG, PNG or WebP (max 10 MB) — stored securely."}
+              </p>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  setPhotoFile(file);
+                  setPhotoPreview(
+                    file ? URL.createObjectURL(file) : (initial?.primary_photo_url ?? null),
+                  );
+                }}
+                className="mt-2 block w-full text-xs text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-brand-700 hover:file:bg-brand-100 dark:text-gray-300 dark:file:bg-brand-500/15 dark:file:text-brand-300"
+              />
+            </div>
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
@@ -216,7 +368,9 @@ export function PropertyFormModal({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder={locale === "fr" ? "Ex : Immeuble Bonapriso A" : "e.g. Bonapriso Building A"}
+                placeholder={
+                  locale === "fr" ? "Ex : Immeuble Bonapriso A" : "e.g. Bonapriso Building A"
+                }
               />
             </div>
 
@@ -229,7 +383,9 @@ export function PropertyFormModal({
                 onChange={(e) => setParentId(e.target.value)}
                 className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3.5 text-sm text-gray-800 focus:border-brand-400 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
               >
-                <option value="">{locale === "fr" ? "— Bien racine (Site / Immeuble) —" : "— Root property —"}</option>
+                <option value="">
+                  {locale === "fr" ? "— Bien racine (Site / Immeuble) —" : "— Root property —"}
+                </option>
                 {parentOptions
                   .filter((p) => p.id !== initial?.id)
                   .map((p) => (
@@ -301,33 +457,88 @@ export function PropertyFormModal({
               </div>
             )}
 
+            {/* Ville & Quartier en selects cascadés */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {locale === "fr" ? "Ville *" : "City *"}
               </label>
-              <Input required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Douala" />
+              <select
+                required
+                value={city}
+                onChange={(e) => {
+                  setCity(e.target.value);
+                  setDistrictSelect("");
+                  setCustomDistrict("");
+                }}
+                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3.5 text-sm text-gray-800 focus:border-brand-400 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+              >
+                {CAMEROON_CITY_NAMES.map((cityName) => (
+                  <option key={cityName} value={cityName}>
+                    {cityName}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {locale === "fr" ? "Quartier" : "District"}
               </label>
-              <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Bonapriso" />
+              <select
+                value={districtSelect}
+                onChange={(e) => setDistrictSelect(e.target.value)}
+                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3.5 text-sm text-gray-800 focus:border-brand-400 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+              >
+                <option value="">
+                  {locale === "fr" ? "— Sélectionner un quartier —" : "— Select district —"}
+                </option>
+                {districtOptions.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+                <option value={OTHER_DISTRICT}>
+                  {locale === "fr" ? "Autre quartier..." : "Other district..."}
+                </option>
+              </select>
             </div>
+
+            {districtSelect === OTHER_DISTRICT && (
+              <div className="sm:col-span-2">
+                <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  {locale === "fr" ? "Préciser le quartier" : "Specify district"}
+                </label>
+                <Input
+                  value={customDistrict}
+                  onChange={(e) => setCustomDistrict(e.target.value)}
+                  placeholder={locale === "fr" ? "Nom du quartier..." : "District name..."}
+                />
+              </div>
+            )}
 
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {locale === "fr" ? "Repère local" : "Local landmark"}
               </label>
-              <Input value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Face Carrefour..." />
+              <Input
+                value={landmark}
+                onChange={(e) => setLandmark(e.target.value)}
+                placeholder="Face Carrefour..."
+              />
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                {locale === "fr" ? "N° Titre foncier" : "Land title number"}
-              </label>
-              <Input value={landTitle} onChange={(e) => setLandTitle(e.target.value)} placeholder="TF 12345/Wouri" />
-            </div>
+            {showLandTitle && (
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  {locale === "fr" ? "N° Titre foncier" : "Land title number"}
+                </label>
+                <Input
+                  value={landTitle}
+                  onChange={(e) => setLandTitle(e.target.value)}
+                  placeholder="TF 12345/Wouri"
+                />
+              </div>
+            )}
 
             <div className="sm:col-span-2">
               <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -336,74 +547,183 @@ export function PropertyFormModal({
               <Input value={address} onChange={(e) => setAddress(e.target.value)} />
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Latitude GPS
-              </label>
-              <Input type="number" step="any" value={latitude} onChange={(e) => setLatitude(e.target.value)} placeholder="4.0273" />
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Longitude GPS
-              </label>
-              <Input type="number" step="any" value={longitude} onChange={(e) => setLongitude(e.target.value)} placeholder="9.7015" />
+            {/* Coordonnées GPS avec bouton capture directe */}
+            <div className="sm:col-span-2">
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  {locale === "fr" ? "Coordonnées GPS" : "GPS coordinates"}
+                </label>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleLocateMe}
+                  disabled={locating}
+                  className="h-8 gap-1.5 text-xs"
+                >
+                  {locating ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Crosshair className="h-3.5 w-3.5 text-brand-600" />
+                  )}
+                  {locale === "fr" ? "Ma position GPS" : "Use my location"}
+                </Button>
+              </div>
+              {gpsError && (
+                <p className="mb-2 text-xs text-error-600 dark:text-error-400">{gpsError}</p>
+              )}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  type="number"
+                  step="any"
+                  value={latitude}
+                  onChange={(e) => setLatitude(e.target.value)}
+                  placeholder="Latitude (ex: 4.0273)"
+                />
+                <Input
+                  type="number"
+                  step="any"
+                  value={longitude}
+                  onChange={(e) => setLongitude(e.target.value)}
+                  placeholder="Longitude (ex: 9.7015)"
+                />
+              </div>
             </div>
           </div>
 
           <div className="border-t border-gray-100 pt-4 dark:border-gray-800">
             <h3 className="mb-3 text-sm font-semibold text-gray-800 dark:text-white">
-              {locale === "fr" ? "Caractéristiques & valeurs (FCFA)" : "Specs & values (XAF)"}
+              {isForSale
+                ? locale === "fr"
+                  ? "Caractéristiques & prix de vente (FCFA)"
+                  : "Specs & sale price (XAF)"
+                : locale === "fr"
+                  ? "Caractéristiques & conditions locatives (FCFA)"
+                  : "Specs & rental terms (XAF)"}
             </h3>
             <div className="grid gap-4 sm:grid-cols-4">
               <div>
                 <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
                   {locale === "fr" ? "Surface (m²)" : "Area (m²)"}
                 </label>
-                <Input type="number" step="0.01" value={areaSqm} onChange={(e) => setAreaSqm(e.target.value)} />
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={areaSqm}
+                  onChange={(e) => setAreaSqm(e.target.value)}
+                />
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                  {locale === "fr" ? "Pièces" : "Rooms"}
-                </label>
-                <Input type="number" value={rooms} onChange={(e) => setRooms(e.target.value)} />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                  {locale === "fr" ? "Chambres" : "Bedrooms"}
-                </label>
-                <Input type="number" value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                  {locale === "fr" ? "Salles d'eau" : "Bathrooms"}
-                </label>
-                <Input type="number" value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                  {locale === "fr" ? "Étage" : "Floor"}
-                </label>
-                <Input value={floor} onChange={(e) => setFloor(e.target.value)} placeholder="R+2" />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                  {locale === "fr" ? "Loyer réf. (FCFA)" : "Ref. rent (XAF)"}
-                </label>
-                <Input type="number" value={referenceRent} onChange={(e) => setReferenceRent(e.target.value)} />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                  {locale === "fr" ? "Charges mens. (FCFA)" : "Monthly charges"}
-                </label>
-                <Input type="number" value={monthlyCharges} onChange={(e) => setMonthlyCharges(e.target.value)} />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                  {locale === "fr" ? "Prix vente (FCFA)" : "Sale price (XAF)"}
-                </label>
-                <Input type="number" value={referenceSale} onChange={(e) => setReferenceSale(e.target.value)} />
-              </div>
+              {showRooms && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                    {locale === "fr" ? "Pièces" : "Rooms"}
+                  </label>
+                  <Input
+                    type="number"
+                    value={rooms}
+                    onChange={(e) => setRooms(e.target.value)}
+                  />
+                </div>
+              )}
+              {showBedroomsBathrooms && (
+                <>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                      {locale === "fr" ? "Chambres" : "Bedrooms"}
+                    </label>
+                    <Input
+                      type="number"
+                      value={bedrooms}
+                      onChange={(e) => setBedrooms(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                      {locale === "fr" ? "Salles d'eau" : "Bathrooms"}
+                    </label>
+                    <Input
+                      type="number"
+                      value={bathrooms}
+                      onChange={(e) => setBathrooms(e.target.value)}
+                    />
+                  </div>
+                </>
+              )}
+              {showFloor && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                    {locale === "fr" ? "Étage" : "Floor"}
+                  </label>
+                  <Input
+                    value={floor}
+                    onChange={(e) => setFloor(e.target.value)}
+                    placeholder="R+2"
+                  />
+                </div>
+              )}
+
+              {isForRent ? (
+                <>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                      {locale === "fr" ? "Loyer mensuel (FCFA)" : "Monthly rent (XAF)"}
+                    </label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={referenceRent}
+                      onChange={(e) => setReferenceRent(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                      {locale === "fr" ? "Mois d'avance" : "Advance months"}
+                    </label>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={60}
+                      value={advanceMonths}
+                      onChange={(e) => setAdvanceMonths(e.target.value)}
+                      placeholder="Ex: 6"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                      {locale === "fr" ? "Caution (FCFA)" : "Deposit (XAF)"}
+                    </label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={depositAmount}
+                      onChange={(e) => setDepositAmount(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                      {locale === "fr" ? "Charges mens. (FCFA)" : "Monthly charges"}
+                    </label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={monthlyCharges}
+                      onChange={(e) => setMonthlyCharges(e.target.value)}
+                    />
+                  </div>
+                </>
+              ) : (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                    {locale === "fr" ? "Prix de vente (FCFA)" : "Sale price (XAF)"}
+                  </label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={referenceSale}
+                    onChange={(e) => setReferenceSale(e.target.value)}
+                  />
+                </div>
+              )}
             </div>
           </div>
 
@@ -412,7 +732,7 @@ export function PropertyFormModal({
               {locale === "fr" ? "Équipements & réseaux" : "Amenities & utilities"}
             </h3>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-              {AMENITY_KEYS.map((item) => {
+              {filteredAmenities.map((item) => {
                 const active = Boolean(amenities[item.key]);
                 return (
                   <label

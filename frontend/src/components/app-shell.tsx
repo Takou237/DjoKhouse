@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Bell,
   Building2,
+  ChevronDown,
   FileClock,
   FileSignature,
   FolderKanban,
@@ -19,6 +20,7 @@ import {
   UserRound,
   Wallet,
   X,
+  Zap,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { useTheme } from "@/components/theme-provider";
@@ -28,6 +30,8 @@ import { cn } from "@/lib/utils";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const quickRef = useRef<HTMLDivElement>(null);
   const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
@@ -41,6 +45,24 @@ export function AppShell({ children }: { children: ReactNode }) {
     hasPermission,
     logout,
   } = useAuth();
+
+  useEffect(() => {
+    if (!quickOpen) return;
+    function handleOutside(e: MouseEvent) {
+      if (quickRef.current && !quickRef.current.contains(e.target as Node)) {
+        setQuickOpen(false);
+      }
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setQuickOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [quickOpen]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -216,11 +238,45 @@ export function AppShell({ children }: { children: ReactNode }) {
               <BrandLogo size="sm" href={`/${locale}/dashboard`} />
             </div>
 
-            <div className="hidden items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-600 lg:flex dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
-              <span className="h-2 w-2 rounded-full bg-brand-500" />
-              <span>{t("common.currency")}</span>
-              <span className="text-gray-300 dark:text-gray-600">•</span>
-              <span>{t("common.timezone")}</span>
+            <div className="relative" ref={quickRef}>
+              <button
+                type="button"
+                onClick={() => setQuickOpen((v) => !v)}
+                className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-brand-500/40 dark:hover:bg-brand-500/15 dark:hover:text-brand-300"
+                aria-expanded={quickOpen}
+                aria-haspopup="menu"
+              >
+                <Zap className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
+                <span>{t("dashboard.quickAccess")}</span>
+                <ChevronDown
+                  className={cn(
+                    "h-3.5 w-3.5 text-gray-400 transition-transform",
+                    quickOpen && "rotate-180",
+                  )}
+                />
+              </button>
+
+              {quickOpen && (
+                <div
+                  role="menu"
+                  className="absolute left-0 mt-2 w-64 rounded-xl border border-gray-100 bg-white p-1.5 shadow-lg dark:border-gray-800 dark:bg-gray-900"
+                >
+                  {navItems
+                    .filter((item) => item.href !== `/${locale}/dashboard`)
+                    .map(({ href, label, icon: Icon }) => (
+                      <Link
+                        key={href}
+                        href={href}
+                        role="menuitem"
+                        onClick={() => setQuickOpen(false)}
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-brand-50 hover:text-brand-700 dark:text-gray-200 dark:hover:bg-brand-500/15 dark:hover:text-brand-300"
+                      >
+                        <Icon className="h-4 w-4 shrink-0 text-gray-400" />
+                        <span className="truncate">{label}</span>
+                      </Link>
+                    ))}
+                </div>
+              )}
             </div>
 
             <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">

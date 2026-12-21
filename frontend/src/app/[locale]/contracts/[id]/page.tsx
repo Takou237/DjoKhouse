@@ -260,24 +260,26 @@ export default function ContractDetailPage() {
           </div>
         ) : (
           <div className="grid gap-6 lg:grid-cols-3">
-            {/* Aperçu du document */}
-            <div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-xs lg:col-span-2 dark:border-gray-800 dark:bg-gray-900">
-              <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
+            {/* Aperçu exact du document PDF */}
+            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 shadow-xs lg:col-span-2 dark:border-gray-800 dark:bg-gray-950">
+              <div className="flex items-center justify-between border-b border-gray-200 bg-white px-5 py-3 dark:border-gray-800 dark:bg-gray-900">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-400">
                   {locale === "fr"
-                    ? "Aperçu du contrat rendu"
-                    : "Rendered contract preview"}
+                    ? "Aperçu fidèle du PDF"
+                    : "Exact PDF preview"}
                 </h2>
                 <span className="text-xs text-gray-500">
                   {contract.template_name ?? "—"}
                 </span>
               </div>
-              <div
-                className="prose prose-sm max-w-none text-gray-700 dark:prose-invert dark:text-gray-200 [&_h3]:mt-4 [&_h3]:mb-1.5 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-brand-700 dark:[&_h3]:text-brand-300 [&_p]:mb-2"
-                dangerouslySetInnerHTML={{
-                  __html: contract.rendered_preview_html ?? "",
-                }}
-              />
+              <div className="p-4 sm:p-6">
+                <iframe
+                  title={contract.reference}
+                  srcDoc={contract.rendered_preview_html ?? ""}
+                  sandbox="allow-same-origin"
+                  className="mx-auto h-[840px] w-full max-w-[794px] rounded-lg border border-gray-200 bg-white shadow-sm"
+                />
+              </div>
             </div>
 
             {/* Colonne droite : synthèse, scan signé, DGI */}
@@ -293,6 +295,14 @@ export default function ContractDetailPage() {
                     </dt>
                     <dd className="font-mono font-medium">
                       {formatXaf(contract.rent_amount_xaf)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-gray-500">
+                      {locale === "fr" ? "Mois d'avance" : "Advance months"}
+                    </dt>
+                    <dd className="font-mono font-medium">
+                      {contract.advance_months ?? 0}
                     </dd>
                   </div>
                   <div className="flex justify-between">
