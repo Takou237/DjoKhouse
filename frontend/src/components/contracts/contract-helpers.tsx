@@ -1,0 +1,453 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { X } from "lucide-react";
+import {
+  apiFetch,
+  type ContractItem,
+  type ContractStatus,
+  type ContractTemplateItem,
+  type ContractType,
+} from "@/lib/api";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+export const CONTRACT_TYPES: ContractType[] = [
+  "lease_furnished",
+  "lease_unfurnished",
+  "lease_commercial",
+  "lease_seasonal",
+  "management_mandate",
+  "sale_mandate",
+  "sale_agreement",
+  "works_contract",
+];
+
+export const CONTRACT_STATUSES: ContractStatus[] = [
+  "draft",
+  "in_review",
+  "validated",
+  "active",
+  "expired",
+  "terminated",
+];
+
+export function formatXaf(amount: number): string {
+  return `${Math.round(amount).toLocaleString("fr-FR")} FCFA`;
+}
+
+export function contractStatusVariant(
+  status: ContractStatus,
+): "neutral" | "brand" | "success" | "warning" | "error" {
+  switch (status) {
+    case "validated":
+    case "active":
+      return "success";
+    case "in_review":
+      return "brand";
+    case "expired":
+      return "warning";
+    case "terminated":
+      return "error";
+    default:
+      return "neutral";
+  }
+}
+
+export function ContractStatusBadge({
+  status,
+  label,
+}: {
+  status: ContractStatus;
+  label: string;
+}) {
+  return <Badge variant={contractStatusVariant(status)}>{label}</Badge>;
+}
+
+export function ContractCreateModal({
+  open,
+  locale,
+  onClose,
+  onCreated,
+}: {
+  open: boolean;
+  locale: string;
+  onClose: () => void;
+  onCreated: (created: ContractItem) => void;
+}) {
+  const [docLocale, setDocLocale] = useState<"fr" | "en">(
+    locale === "en" ? "en" : "fr",
+  );
+  const [templates, setTemplates] = useState<ContractTemplateItem[]>([]);
+  const [properties, setProperties] = useState<
+    Array<{ id: number; name: string; reference: string }>
+  >([]);
+  const [clients, setClients] = useState<
+    Array<{ id: number; display_name: string; reference: string }>
+  >([]);
+  const [projects, setProjects] = useState<
+    Array<{ id: number; title: string; reference: string }>
+  >([]);
+
+  const [templateId, setTemplateId] = useState("");
+  const [type, setType] = useState<ContractType>("lease_furnished");
+  const [title, setTitle] = useState("");
+  const [propertyId, setPropertyId] = useState("");
+  const [clientId, setClientId] = useState("");
+  const [ownerId, setOwnerId] = useState("");
+  const [guarantorId, setGuarantorId] = useState("");
+  const [projectId, setProjectId] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [rentAmount, setRentAmount] = useState("0");
+  const [depositAmount, setDepositAmount] = useState("0");
+  const [totalAmount, setTotalAmount] = useState("0");
+  const [commissionPct, setCommissionPct] = useState("");
+  const [specialClauses, setSpecialClauses] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    apiFetch<{ data: ContractTemplateItem[] }>(
+      `/contract-templates?locale=${docLocale}`,
+    )
+      .then((r) => setTemplates(r.data ?? []))
+      .catch(() => setTemplates([]));
+  }, [open, docLocale]);
+
+  useEffect(() => {
+    if (!open) return;
+    apiFetch<{ data: Array<{ id: number; name: string; reference: string }> }>(
+      "/properties?per_page=100",
+    )
+      .then((r) => setProperties(r.data ?? []))
+      .catch(() => {});
+    apiFetch<{
+      data: Array<{ id: number; display_name: string; reference: string }>;
+    }>("/clients?per_page=100")
+      .then((r) => setClients(r.data ?? []))
+      .catch(() => {});
+    apiFetch<{ data: Array<{ id: number; title: string; reference: string }> }>(
+      "/projects?per_page=100",
+    )
+      .then((r) => setProjects(r.data ?? []))
+      .catch(() => {});
+  }, [open]);
+
+  if (!open) return null;
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    try {
+      const created = await apiFetch<ContractItem>("/contracts", {
+        method: "POST",
+        body: JSON.stringify({
+          template_id: templateId ? Number(templateId) : null,
+          locale: docLocale,
+          type,
+          title: title.trim(),
+          property_id: propertyId ? Number(propertyId) : null,
+          client_id: clientId ? Number(clientId) : null,
+          owner_id: ownerId ? Number(ownerId) : null,
+          guarantor_id: guarantorId ? Number(guarantorId) : null,
+          project_id: projectId ? Number(projectId) : null,
+          start_date: startDate || null,
+          end_date: endDate || null,
+          rent_amount_xaf: Math.max(0, Number(rentAmount) || 0),
+          deposit_amount_xaf: Math.max(0, Number(depositAmount) || 0),
+          total_amount_xaf: Math.max(0, Number(totalAmount) || 0),
+          commission_rate_bps: commissionPct
+            ? Math.round(Number(commissionPct) * 100)
+            : null,
+          special_clauses: specialClauses.trim() || null,
+        }),
+      });
+      onCreated(created);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-xs">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-gray-100 bg-white p-6 shadow-xl dark:border-gray-800 dark:bg-gray-900">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {locale === "fr" ? "Nouveau contrat" : "New contract"}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {error && (
+          <Alert variant="error" className="mb-4">
+            {error}
+          </Alert>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Langue du PDF" : "Document language"}
+              </label>
+              <select
+                value={docLocale}
+                onChange={(e) => {
+                  setDocLocale(e.target.value as "fr" | "en");
+                  setTemplateId("");
+                }}
+                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+              >
+                <option value="fr">Français (FR)</option>
+                <option value="en">English (EN)</option>
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Modèle de contrat" : "Contract template"}
+              </label>
+              <select
+                value={templateId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setTemplateId(id);
+                  const found = templates.find((tpl) => String(tpl.id) === id);
+                  if (found) {
+                    setType(found.type);
+                    if (!title) setTitle(found.name);
+                  }
+                }}
+                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+              >
+                <option value="">
+                  {locale === "fr" ? "— Choisir un modèle —" : "— Select template —"}
+                </option>
+                {templates.map((tpl) => (
+                  <option key={tpl.id} value={tpl.id}>
+                    {tpl.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+              {locale === "fr" ? "Titre du contrat *" : "Contract title *"}
+            </label>
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+              placeholder={
+                locale === "fr"
+                  ? "Ex: Bail Appartement Bonapriso A1"
+                  : "Ex: Bonapriso Apartment A1 Lease"
+              }
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Bien immobilier" : "Property"}
+              </label>
+              <select
+                value={propertyId}
+                onChange={(e) => setPropertyId(e.target.value)}
+                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+              >
+                <option value="">—</option>
+                {properties.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.reference})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Client / Preneur" : "Client / Tenant"}
+              </label>
+              <select
+                value={clientId}
+                onChange={(e) => setClientId(e.target.value)}
+                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+              >
+                <option value="">—</option>
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.display_name} ({c.reference})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Mandant / Propriétaire" : "Owner"}
+              </label>
+              <select
+                value={ownerId}
+                onChange={(e) => setOwnerId(e.target.value)}
+                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+              >
+                <option value="">—</option>
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.display_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Garant" : "Guarantor"}
+              </label>
+              <select
+                value={guarantorId}
+                onChange={(e) => setGuarantorId(e.target.value)}
+                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+              >
+                <option value="">—</option>
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.display_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Projet lié" : "Project"}
+              </label>
+              <select
+                value={projectId}
+                onChange={(e) => setProjectId(e.target.value)}
+                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+              >
+                <option value="">—</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title} ({p.reference})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Date de début" : "Start date"}
+              </label>
+              <Input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Date de fin" : "End date"}
+              </label>
+              <Input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-4">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Loyer (XAF)" : "Rent (XAF)"}
+              </label>
+              <Input
+                type="number"
+                min={0}
+                value={rentAmount}
+                onChange={(e) => setRentAmount(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Caution (XAF)" : "Deposit (XAF)"}
+              </label>
+              <Input
+                type="number"
+                min={0}
+                value={depositAmount}
+                onChange={(e) => setDepositAmount(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Montant total" : "Total XAF"}
+              </label>
+              <Input
+                type="number"
+                min={0}
+                value={totalAmount}
+                onChange={(e) => setTotalAmount(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" ? "Commission (%)" : "Fee (%)"}
+              </label>
+              <Input
+                type="number"
+                step="0.1"
+                min={0}
+                max={100}
+                value={commissionPct}
+                onChange={(e) => setCommissionPct(e.target.value)}
+                placeholder="10"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+              {locale === "fr" ? "Clauses particulières" : "Special clauses"}
+            </label>
+            <textarea
+              value={specialClauses}
+              onChange={(e) => setSpecialClauses(e.target.value)}
+              rows={3}
+              className="w-full rounded-lg border border-gray-300 bg-transparent p-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              {locale === "fr" ? "Annuler" : "Cancel"}
+            </Button>
+            <Button type="submit" isLoading={submitting}>
+              {locale === "fr"
+                ? "Créer le brouillon & PDF"
+                : "Create draft & PDF"}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

@@ -289,5 +289,32 @@
       "completed": "Terminé",
       "cancelled": "Annulé"
     }
+  },
+  "contracts": {
+    "title": "Contrats & GED",
+    "subtitle": "Modèles bilingues FR/EN, génération PDF brandée, validation DG et cachet officiel.",
+    "newContract": "Nouveau contrat",
+    "searchPlaceholder": "Rechercher réf, titre, référence DGI...",
+    "allTypes": "Tous les types",
+    "allStatuses": "Tous les statuts",
+    "empty": "Aucun contrat trouvé.",
+    "types": {
+      "lease_furnished": "Bail habitation meublé",
+      "lease_unfurnished": "Bail habitation non meublé",
+      "lease_commercial": "Bail commercial (OHADA)",
+      "lease_seasonal": "Location saisonnière",
+      "management_mandate": "Mandat de gestion",
+      "sale_mandate": "Mandat de vente",
+      "sale_agreement": "Compromis de vente",
+      "works_contract": "Marché de travaux"
+    },
+    "statuses": {
+      "draft": "Brouillon",
+      "in_review": "En revue",
+      "validated": "Validé DG",
+      "active": "Actif",
+      "expired": "Expiré",
+      "terminated": "Résilié"
+    }
   }
 }

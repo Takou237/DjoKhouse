@@ -15,6 +15,7 @@ final class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             SettingsAndTaxRatesSeeder::class,
+            ContractTemplatesSeeder::class,
         ]);
 
         // Compte DG / Super-Admin de démonstration uniquement hors production

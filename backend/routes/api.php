@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClientController;
+use App\Http\Controllers\Api\V1\ContractController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\RoleController;
@@ -154,5 +155,18 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('/projects/{id}/reports/{reportId}', [ProjectController::class, 'deleteReport'])->whereNumber('id')->name('api.v1.projects.reports.delete');
         Route::post('/projects/{id}/documents', [ProjectController::class, 'uploadDocument'])->whereNumber('id')->name('api.v1.projects.documents.upload');
         Route::delete('/projects/{id}/documents/{documentId}', [ProjectController::class, 'deleteDocument'])->whereNumber('id')->name('api.v1.projects.documents.delete');
+
+        // Contrats & Génération PDF brandée (Phase 1.6)
+        Route::get('/contract-templates', [ContractController::class, 'templates'])->name('api.v1.contract-templates.index');
+        Route::get('/contracts', [ContractController::class, 'index'])->name('api.v1.contracts.index');
+        Route::post('/contracts', [ContractController::class, 'store'])->name('api.v1.contracts.store');
+        Route::get('/contracts/{id}', [ContractController::class, 'show'])->whereNumber('id')->name('api.v1.contracts.show');
+        Route::put('/contracts/{id}', [ContractController::class, 'update'])->whereNumber('id')->name('api.v1.contracts.update');
+        Route::post('/contracts/{id}/submit', [ContractController::class, 'submitReview'])->whereNumber('id')->name('api.v1.contracts.submit');
+        Route::post('/contracts/{id}/validate', [ContractController::class, 'validateContract'])->whereNumber('id')->name('api.v1.contracts.validate');
+        Route::post('/contracts/{id}/pdf', [ContractController::class, 'regeneratePdf'])->whereNumber('id')->name('api.v1.contracts.pdf');
+        Route::post('/contracts/{id}/signed-scan', [ContractController::class, 'uploadSignedScan'])->whereNumber('id')->name('api.v1.contracts.signed-scan');
+        Route::post('/contracts/{id}/archive', [ContractController::class, 'archive'])->whereNumber('id')->name('api.v1.contracts.archive');
+        Route::post('/contracts/{id}/restore', [ContractController::class, 'restore'])->whereNumber('id')->name('api.v1.contracts.restore');
     });
 });

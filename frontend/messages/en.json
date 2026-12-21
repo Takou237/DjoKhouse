@@ -289,5 +289,32 @@
       "completed": "Completed",
       "cancelled": "Cancelled"
     }
+  },
+  "contracts": {
+    "title": "Contracts & DMS",
+    "subtitle": "Bilingual FR/EN templates, branded PDF generation, DG validation and official stamp.",
+    "newContract": "New contract",
+    "searchPlaceholder": "Search ref, title, DGI reference...",
+    "allTypes": "All types",
+    "allStatuses": "All statuses",
+    "empty": "No contracts found.",
+    "types": {
+      "lease_furnished": "Furnished lease",
+      "lease_unfurnished": "Unfurnished lease",
+      "lease_commercial": "Commercial lease (OHADA)",
+      "lease_seasonal": "Seasonal rental",
+      "management_mandate": "Management mandate",
+      "sale_mandate": "Sales mandate",
+      "sale_agreement": "Sale agreement",
+      "works_contract": "Works contract"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "in_review": "In review",
+      "validated": "Validated",
+      "active": "Active",
+      "expired": "Expired",
+      "terminated": "Terminated"
+    }
   }
 }

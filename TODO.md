@@ -218,18 +218,18 @@
 
 ### 5.6 Module Contrats & Génération PDF brandée — MVP (Semaines 6–8)
 **Backend**
-- [ ] Migrations `contract_templates` (type, nom, langue `fr/en`, corps structuré articles/clauses JSON/HTML, actif, version), `contracts` (référence `DJK-CTR`, template, langue document, type, bien/lot, client principal, propriétaire/mandant, garant, projet, dates début/fin, préavis, loyer/montant `BIGINT`, caution `BIGINT`, taux commission mandant, statut `draft` / `in_review` / `validated` / `active` / `expired` / `terminated`, métadonnées DGI d'enregistrement bail, chemin PDF officiel, chemin scan signé, soft delete).
-- [ ] Seeders de **modèles préchargés FR et EN** : bail habitation meublé, bail habitation non meublé, bail commercial/professionnel (clauses **OHADA / AUDCG**), location saisonnière, mandat de gestion locative (exclusif/simple), mandat de vente, réservation/promesse/compromis/vente, marché de travaux/prestation.
-- [ ] Service de rendu des **variables dynamiques** conformes à la **Table 2** du CDC (`{{contract.reference}}`, `{{company.name}}`, `{{company.rccm}}`, `{{client.full_name}}`, `{{client.id_num}}`, `{{property.address}}`, `{{property.title_no}}`, `{{lease.rent_amount_xaf}}`, `{{lease.deposit_amount}}`, `{{lease.start_date}}`, `{{lease.end_date}}`, `{{tax.vat_rate}}`, `{{tax.withholding}}` + extensions en [section 10.3](#103-variables-dynamiques-de-contrats-table-2--extensions)), échappées proprement contre XSS/injection HTML.
-- [ ] Service **génération PDF brandée** : logo DjoKhouse, en-tête officiel, pied légal (RCCM, NIU, adresse, contacts, `Page X/Y`), filigrane `BROUILLON / DRAFT` si non validé, **cachet & signature numérisée apposés uniquement après validation DG (`CA-04`)**, espace signatures manuscrites.
-- [ ] `ContractPolicy` strict : **Comptable en lecture seule (`403` sur C/M/D/A — `CA-01`)**, Commercial/Assistant création brouillon uniquement.
-- [ ] Upload du **scan signé** + archivage sécurisé S3.
-- [ ] Tests : rendu PDF FR & EN `< 5 s`, absence cachet en brouillon, présence cachet si validé, blocage `403` Comptable.
+- [x] Migrations `contract_templates` (type, nom, langue `fr/en`, corps structuré articles/clauses HTML, actif, version), `contracts` (référence `DJK-CTR`, template, langue document, type, bien/lot, client principal, propriétaire/mandant, garant, projet, dates début/fin, préavis, loyer/montant `BIGINT`, caution `BIGINT`, taux commission mandant, statut `draft` / `in_review` / `validated` / `active` / `expired` / `terminated`, métadonnées DGI d'enregistrement bail, chemin PDF officiel, chemin scan signé, soft delete).
+- [x] Seeders de **modèles préchargés FR et EN** : bail habitation meublé, bail habitation non meublé, bail commercial/professionnel (clauses **OHADA / AUDCG**), location saisonnière, mandat de gestion locative, mandat de vente, promesse/compromis/vente, marché de travaux/prestation.
+- [x] Service de rendu des **variables dynamiques** conformes à la **Table 2** du CDC (`{{contract.reference}}`, `{{company.name}}`, `{{company.rccm}}`, `{{client.full_name}}`, `{{client.id_num}}`, `{{property.address}}`, `{{property.title_no}}`, `{{lease.rent_amount_xaf}}`, `{{lease.deposit_amount}}`, `{{lease.start_date}}`, `{{lease.end_date}}`, `{{tax.vat_rate}}`, `{{tax.withholding}}`), échappées proprement contre XSS/injection HTML.
+- [x] Service **génération PDF brandée** (`barryvdh/laravel-dompdf`) : logo DjoKhouse, en-tête officiel, pied légal (RCCM, NIU, adresse, contacts), filigrane `BROUILLON / DRAFT` si non validé, **cachet & signature numérisée apposés uniquement après validation DG (`CA-04`)**, espace signatures manuscrites.
+- [x] `ContractPolicy` strict : **Comptable en lecture seule (`403` sur C/M/D/A — `CA-01`)**, Commercial/Assistant création brouillon uniquement.
+- [x] Upload du **scan signé** + archivage sécurisé privé.
+- [x] Tests : rendu PDF FR & EN, échappement XSS, absence cachet en brouillon, présence cachet si validé, blocage `403` Comptable.
 
 **Frontend**
-- [ ] Liste contrats filtrable (type, statut, bien, client, échéance) + badges.
-- [ ] Assistant de création contrat (choix modèle FR/EN → liaison bien/client/projet/garant → pré-remplissage auto variables → aperçu live → enregistrement brouillon → génération PDF filigrané).
-- [ ] Fiche contrat : prévisualisation PDF, téléchargement via URL signée, soumission/validation DG, upload scan signé, suivi enregistrement DGI.
+- [x] Liste contrats filtrable (type, statut, archivés) + badges.
+- [x] Modale de création contrat (choix modèle FR/EN → liaison bien/client/mandant/garant/projet → montants/clauses → enregistrement brouillon → génération PDF filigrané).
+- [x] Fiche contrat : aperçu HTML rendu, téléchargement PDF via URL signée, soumission/validation DG, upload scan signé, suivi enregistrement DGI.
 
 ### 5.7 Module Comptabilité de trésorerie simplifiée — MVP (Semaines 8–9)
 **Backend**

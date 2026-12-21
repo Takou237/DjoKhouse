@@ -631,3 +631,82 @@ export interface ProjectDetailItem {
   archive_reason: string | null;
   created_at: string | null;
 }
+
+export type ContractType =
+  | "lease_furnished"
+  | "lease_unfurnished"
+  | "lease_commercial"
+  | "lease_seasonal"
+  | "management_mandate"
+  | "sale_mandate"
+  | "sale_agreement"
+  | "works_contract";
+
+export type ContractStatus =
+  | "draft"
+  | "in_review"
+  | "validated"
+  | "active"
+  | "expired"
+  | "terminated";
+
+export interface ContractTemplateItem {
+  id: number;
+  code: string;
+  type: ContractType;
+  name: string;
+  locale: "fr" | "en";
+  body_html: string;
+  version: number;
+}
+
+export interface ContractItem {
+  id: number;
+  reference: string;
+  template_id: number | null;
+  template_name: string | null;
+  locale: "fr" | "en";
+  type: ContractType;
+  title: string;
+  property_id: number | null;
+  property_name: string | null;
+  property_reference: string | null;
+  client_id: number | null;
+  client_name: string | null;
+  owner_id: number | null;
+  guarantor_id: number | null;
+  project_id: number | null;
+  project_reference: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  notice_period_days: number;
+  rent_amount_xaf: number;
+  deposit_amount_xaf: number;
+  commission_rate_bps: number | null;
+  total_amount_xaf: number;
+  status: ContractStatus;
+  is_stamped: boolean;
+  validated_at: string | null;
+  validator_name: string | null;
+  special_clauses: string | null;
+  dgi_reference: string | null;
+  dgi_registered_at: string | null;
+  dgi_amount_xaf: number | null;
+  pdf_url: string | null;
+  signed_scan_url: string | null;
+  signed_scan_original_name: string | null;
+  rendered_preview_html?: string;
+  deleted_at: string | null;
+  archive_reason: string | null;
+  created_at: string | null;
+}
+
+export interface ContractListResponse {
+  data: ContractItem[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+}
