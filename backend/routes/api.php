@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\ContractController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\MapController;
+use App\Http\Controllers\Api\V1\OwnerStatementController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\ProspectController;
@@ -282,6 +283,17 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/check-out', [AttendanceController::class, 'checkOut'])->name('api.v1.attendance.check-out');
             Route::get('/export', [AttendanceController::class, 'exportCsv'])->name('api.v1.attendance.export');
             Route::get('/', [AttendanceController::class, 'index'])->name('api.v1.attendance.index');
+        });
+
+        // Fonds mandants & CRG propriétaires (Phase 2.1)
+        Route::prefix('owner-statements')->group(function (): void {
+            Route::get('/balances', [OwnerStatementController::class, 'balances'])->name('api.v1.owner-statements.balances');
+            Route::get('/', [OwnerStatementController::class, 'index'])->name('api.v1.owner-statements.index');
+            Route::post('/preview', [OwnerStatementController::class, 'preview'])->name('api.v1.owner-statements.preview');
+            Route::post('/', [OwnerStatementController::class, 'store'])->name('api.v1.owner-statements.store');
+            Route::post('/{id}/validate', [OwnerStatementController::class, 'validateStatement'])->whereNumber('id')->name('api.v1.owner-statements.validate');
+            Route::post('/{id}/pay', [OwnerStatementController::class, 'payStatement'])->whereNumber('id')->name('api.v1.owner-statements.pay');
+            Route::post('/{id}/archive', [OwnerStatementController::class, 'archive'])->whereNumber('id')->name('api.v1.owner-statements.archive');
         });
     });
 });

@@ -269,16 +269,16 @@
 
 ### 6.1 Séparation fonds propres / fonds mandants & CRG propriétaires (Semaines 11–12)
 **Backend**
-- [ ] Compte de gestion virtuel (balance mandant) par propriétaire : agrégation des loyers encaissés (scope `mandant`), honoraires de gestion (taux % ou forfait paramétrable par mandat), dépenses/travaux imputés au propriétaire, retenues éventuelles et calcul exact :
+- [x] Compte de gestion virtuel (balance mandant) par propriétaire : agrégation des loyers encaissés (scope `mandant`), honoraires de gestion (taux % ou forfait paramétrable par mandat), dépenses/travaux imputés au propriétaire, retenues éventuelles et calcul exact :
   `Net à reverser = Loyers encaissés - Honoraires - Dépenses imputées - Retenues`.
-- [ ] Migration `owner_statements` (CRG — référence `DJK-CRG`, propriétaire, période mensuelle/trimestrielle, lignes détaillées JSON/table dédiée, totaux `BIGINT`, statut `draft`/`validated`/`paid`, PDF archivé).
-- [ ] Génération automatique des écritures liées lors de la validation du CRG (commission → recette fonds propres DjoKhouse ; reversement net → sortie flux mandant).
-- [ ] Template PDF **Compte Rendu de Gérance (CRG)** brandé DjoKhouse (FR/EN) avec détail par lot, impayés, dépenses déduites et justificatifs.
-- [ ] Tests d'exactitude comptable (`CA-05`).
+- [x] Migration `owner_statements` (CRG — référence `DJK-CRG`, propriétaire, période mensuelle/trimestrielle, lignes détaillées JSON/table dédiée, totaux `BIGINT`, statut `draft`/`validated`/`paid`, PDF archivé).
+- [x] Génération automatique des écritures liées lors de la validation du CRG (commission → recette fonds propres DjoKhouse ; reversement net → sortie flux mandant).
+- [x] Template PDF **Compte Rendu de Gérance (CRG)** brandé DjoKhouse (FR/EN) avec détail par lot, impayés, dépenses déduites et justificatifs.
+- [x] Tests d'exactitude comptable (`CA-05`).
 
 **Frontend**
-- [ ] Vue « Fonds mandants & Balances propriétaires » (solde à reverser par bailleur).
-- [ ] Générateur & historique des CRG (aperçu calcul → soumission validation DG → PDF → enregistrement paiement reversement).
+- [x] Vue « Fonds mandants & Balances propriétaires » (solde à reverser par bailleur).
+- [x] Générateur & historique des CRG (aperçu calcul → soumission validation DG → PDF → enregistrement paiement reversement).
 
 ### 6.2 Loyers automatiques, paiements partiels, reçus, quittances, cautions & impayés (Semaines 12–14)
 **Backend**

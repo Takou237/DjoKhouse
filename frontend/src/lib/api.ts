@@ -1298,3 +1298,53 @@ export interface AttendanceTeamResponse {
     total_hours: number;
   };
 }
+
+export interface OwnerBalanceItem {
+  owner_id: number;
+  owner_name: string;
+  phone: string | null;
+  email: string | null;
+  gross_rent_collected_xaf: number;
+  management_fee_bps: number;
+  estimated_fee_xaf: number;
+  expenses_xaf: number;
+  payouts_xaf: number;
+  paid_statements_xaf: number;
+  net_balance_xaf: number;
+}
+
+export interface OwnerStatementItem {
+  id: number;
+  reference: string;
+  owner_id: number;
+  owner_name: string | null;
+  period_start: string;
+  period_end: string;
+  period_label: string;
+  locale: "fr" | "en";
+  gross_rent_collected_xaf: number;
+  management_fee_bps: number;
+  management_fee_xaf: number;
+  expenses_deducted_xaf: number;
+  withholdings_xaf: number;
+  net_payable_xaf: number;
+  lines: Array<{
+    transaction_id?: number;
+    reference?: string;
+    date?: string;
+    label?: string;
+    type?: string;
+    amount_xaf?: number;
+  }>;
+  status: "draft" | "validated" | "paid";
+  pdf_url: string | null;
+  commission_transaction_id: number | null;
+  payout_transaction_id: number | null;
+  creator_name: string | null;
+  validator_name: string | null;
+  validated_at: string | null;
+  paid_at: string | null;
+  notes: string | null;
+  deleted_at: string | null;
+  created_at: string | null;
+}

@@ -14,6 +14,7 @@ import {
   FileClock,
   FileSignature,
   FolderKanban,
+  Landmark,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -178,6 +179,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         hasPermission("transactions.view") ||
         hasPermission("accounts.view") ||
         hasPermission("transactions.request_expense"),
+    },
+    {
+      href: `/${locale}/owner-statements`,
+      label: t("nav.ownerStatements"),
+      icon: Landmark,
+      show: hasPermission("mandants.view"),
     },
     {
       href: `/${locale}/admin/audit-logs`,
