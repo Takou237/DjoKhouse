@@ -11,6 +11,7 @@
     "clients": "Clients / Tiers",
     "projects": "Projets",
     "contracts": "Contrats & GED",
+    "billing": "Factures & Devis",
     "finance": "Trésorerie & Finances",
     "maintenance": "Maintenance / SAV",
     "admin": "Administration",
@@ -345,5 +346,18 @@
   "treasury": {
     "title": "Trésorerie & Comptabilité",
     "subtitle": "Comptes multi-supports (espèces, banques, MoMo), écritures XAF, virements internes et bilan."
+  },
+  "billing": {
+    "title": "Factures & Devis",
+    "subtitle": "Devis clients, facturation multi-lignes HT/TVA/Précompte, validation DG, règlements partiels et reçus PDF.",
+    "tabInvoices": "Factures",
+    "tabQuotes": "Devis",
+    "tabPending": "En attente de validation",
+    "newInvoice": "Nouvelle facture",
+    "newQuote": "Nouveau devis",
+    "kpiInvoiced": "Total facturé",
+    "kpiPaid": "Total encaissé",
+    "kpiDue": "Reste à recouvrer",
+    "kpiPending": "À valider"
   }
 }

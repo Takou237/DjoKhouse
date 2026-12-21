@@ -1,6 +1,7 @@
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1";
 const API_ORIGIN = API_BASE.replace(/\/api\/v1\/?$/, "");
+export const API_BASE_URL = API_ORIGIN;
 
 export class ApiError extends Error {
   constructor(
@@ -823,4 +824,160 @@ export interface DashboardKpisResponse {
     type: "income" | "expense";
     total_xaf: number;
   }>;
+}
+
+export type QuoteStatus =
+  | "draft"
+  | "sent"
+  | "accepted"
+  | "rejected"
+  | "converted"
+  | "expired";
+
+export type InvoiceStatus = "unpaid" | "partial" | "paid" | "cancelled";
+export type InvoiceValidationStatus = "pending" | "validated" | "rejected";
+export type InvoiceSource = "in_person" | "commercial_online" | "client_self";
+
+export interface BillingLineItem {
+  id?: number;
+  property_id?: number | null;
+  label: string;
+  description?: string | null;
+  period_start?: string | null;
+  period_end?: string | null;
+  unit_price_xaf: number;
+  quantity: number;
+  line_total_xaf?: number;
+}
+
+export interface InvoicePaymentItem {
+  id: number;
+  receipt_number: string;
+  amount_xaf: number;
+  payment_method: string;
+  treasury_account_id: number | null;
+  treasury_account_name: string | null;
+  transaction_id: number | null;
+  is_advance: boolean;
+  received_at: string | null;
+  reference: string | null;
+  comment: string | null;
+  receiver_name: string | null;
+  proof_url: string | null;
+  proof_original_name: string | null;
+  cancelled_at: string | null;
+}
+
+export interface QuoteItem {
+  id: number;
+  reference: string;
+  locale: "fr" | "en";
+  title: string;
+  client_id: number | null;
+  client_name: string | null;
+  client_phone: string | null;
+  client_email: string | null;
+  property_id: number | null;
+  property: { id: number; reference: string; name: string } | null;
+  project_id: number | null;
+  commercial_id: number | null;
+  commercial: { id: number; name: string } | null;
+  issue_date: string | null;
+  valid_until: string | null;
+  subtotal_xaf: number;
+  discount_xaf: number;
+  apply_vat: boolean;
+  vat_rate_bps: number;
+  vat_amount_xaf: number;
+  apply_withholding: boolean;
+  withholding_rate_bps: number;
+  withholding_amount_xaf: number;
+  total_ttc_xaf: number;
+  net_payable_xaf: number;
+  status: QuoteStatus;
+  converted_invoice_id: number | null;
+  converted_invoice: { id: number; reference: string; status: string } | null;
+  notes?: string | null;
+  terms?: string | null;
+  items?: BillingLineItem[];
+  deleted_at: string | null;
+  archive_reason: string | null;
+  created_at: string | null;
+}
+
+export interface InvoiceItem {
+  id: number;
+  reference: string;
+  quote_id: number | null;
+  quote_reference: string | null;
+  locale: "fr" | "en";
+  title: string;
+  source: InvoiceSource;
+  client_id: number | null;
+  client_name: string | null;
+  client_phone: string | null;
+  client_email: string | null;
+  property_id: number | null;
+  property: { id: number; reference: string; name: string } | null;
+  project_id: number | null;
+  contract_id: number | null;
+  commercial_id: number | null;
+  commercial: { id: number; name: string } | null;
+  invoice_date: string | null;
+  due_date: string | null;
+  subtotal_xaf: number;
+  discount_xaf: number;
+  apply_vat: boolean;
+  vat_rate_bps: number;
+  vat_amount_xaf: number;
+  apply_withholding: boolean;
+  withholding_rate_bps: number;
+  withholding_amount_xaf: number;
+  total_ttc_xaf: number;
+  net_payable_xaf: number;
+  amount_paid_xaf: number;
+  balance_due_xaf: number;
+  declared_advance_xaf: number;
+  commission_amount_xaf: number;
+  status: InvoiceStatus;
+  validation_status: InvoiceValidationStatus;
+  validated_by: number | null;
+  validator_name: string | null;
+  validated_at: string | null;
+  rejection_reason: string | null;
+  cancel_reason: string | null;
+  notes?: string | null;
+  terms?: string | null;
+  items?: BillingLineItem[];
+  payments?: InvoicePaymentItem[];
+  deleted_at: string | null;
+  archive_reason: string | null;
+  created_at: string | null;
+}
+
+export interface InvoiceListResponse {
+  data: InvoiceItem[];
+  summary: {
+    total_invoiced_xaf: number;
+    total_paid_xaf: number;
+    total_due_xaf: number;
+    pending_validation_count: number;
+    unpaid_count: number;
+  };
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+}
+
+export interface QuoteListResponse {
+  data: QuoteItem[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
 }

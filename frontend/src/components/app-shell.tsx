@@ -15,6 +15,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  ReceiptText,
   Settings,
   Sun,
   UserRound,
@@ -120,6 +121,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       label: t("nav.contracts"),
       icon: FileSignature,
       show: hasPermission("contracts.view") || hasPermission("contracts.view_assigned"),
+    },
+    {
+      href: `/${locale}/billing`,
+      label: t("nav.billing"),
+      icon: ReceiptText,
+      show:
+        hasPermission("documents.view") ||
+        hasPermission("documents.view_assigned") ||
+        hasPermission("transactions.view") ||
+        hasPermission("contracts.view"),
     },
     {
       href: `/${locale}/treasury`,

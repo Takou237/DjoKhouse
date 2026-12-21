@@ -624,21 +624,21 @@ DjoKhouse/
 
 ### 11.7 Factures & Devis (modèle inspiré de PEKEGNO)
 **Backend**
-- [ ] Migrations `quotes` (Devis — `DJK-DEV-YYYY-0001`), `invoices` (Factures — `DJK-FAC-YYYY-0001`), `invoice_items` (lignes : bien/service, libellé, description, période début/fin optionnelle, prix unitaire `BIGINT`, quantité, total ligne `BIGINT`), `invoice_payments` (règlements complets/partiels, avance déclarée, moyen de paiement / caisse, référence Mobile Money, date de réception `received_at`, numéro de reçu imprimable `DJK-REC`), `invoice_payment_proofs` (justificatifs privés).
-- [ ] Reprendre exactement le workflow éprouvé de **PEKEGNO** :
+- [x] Migrations `quotes` (Devis — `DJK-DEV-YYYY-0001`), `invoices` (Factures — `DJK-FAC-YYYY-0001`), `invoice_items` (lignes : bien/service, libellé, description, période début/fin optionnelle, prix unitaire `BIGINT`, quantité, total ligne `BIGINT`), `invoice_payments` (règlements complets/partiels, avance déclarée, moyen de paiement / caisse, référence Mobile Money, date de réception `received_at`, numéro de reçu imprimable `DJK-REC`), `invoice_payment_proofs` (justificatifs privés stockés sur `invoice_payments`).
+- [x] Reprendre exactement le workflow éprouvé de **PEKEGNO** :
   - Statuts facture : `unpaid` (impayée) / `partial` (partielle) / `paid` (payée) / `cancelled` (annulée).
   - Workflow de validation : `pending` (en attente) / `validated` (validée) / `rejected` (rejetée avec `rejection_reason` obligatoire, `validated_by`, `validated_at`).
   - Origine (`source`) : `in_person` (bureau) / `commercial_online` (commercial terrain) / `client_self` ; rattachement commercial + calcul commission.
   - Calculs entiers `BIGINT` XAF : sous-total HT, remise (`discount`), **TVA paramétrable (`19,25 %`)** et **précompte (`10 %`)** résolus par date d'effet (`tax_rates`), Total TTC, Net à payer, reste dû (`balance_due`).
-  - Verrouillage anti-doublon & verrouillage de date en période clôturée (`RG-05`).
-- [ ] Conversion **Devis → Facture** en 1 clic avec conservation des lignes et du client/prospect.
-- [ ] Rendu **PDF imprimable brandé DjoKhouse (FR/EN)** façon `InvoicePrint` de PEKEGNO : en-tête légal (RCCM/NIU), bloc client, tableau lignes, récapitulatif taxes, comptes bancaires & Mobile Money de paiement, cachet + signature (uniquement après validation), montant en toutes lettres.
-- [ ] Génération automatique des écritures en **Trésorerie** lors de la validation d'un paiement.
+  - Verrouillage anti-doublon & verrouillage de date en période clôturée (`RG-05`). *(Contrôle période fiscale à brancher en § 6.6.)*
+- [x] Conversion **Devis → Facture** en 1 clic avec conservation des lignes et du client/prospect.
+- [x] Rendu **PDF imprimable brandé DjoKhouse (FR/EN)** façon `InvoicePrint` de PEKEGNO : en-tête légal (RCCM/NIU), bloc client, tableau lignes, récapitulatif taxes, comptes bancaires & Mobile Money de paiement, cachet + signature (uniquement après validation), montant en toutes lettres.
+- [x] Génération automatique des écritures en **Trésorerie** lors de la validation d'un paiement.
 
 **Frontend**
-- [ ] Entrée **Factures & Devis** (onglets : Devis, Factures, En attente de validation).
-- [ ] Formulaire multi-lignes dynamique inspiré de `InvoiceFormPage` (PEKEGNO) : choix client/prospect, ajout/suppression lignes, remise, calcul temps réel HT / TVA / Précompte / TTC / Net, commercial référent, avance éventuelle + preuve de paiement.
-- [ ] Fiche détail inspirée de `InvoiceDetailPage` (PEKEGNO) : badges statut & validation, historique des paiements partiels, ajout de règlement (génération reçu `DJK-REC`), actions Valider / Rejeter (avec motif) / Annuler / Imprimer PDF.
+- [x] Entrée **Factures & Devis** (onglets : Devis, Factures, En attente de validation).
+- [x] Formulaire multi-lignes dynamique inspiré de `InvoiceFormPage` (PEKEGNO) : choix client/prospect, ajout/suppression lignes, remise, calcul temps réel HT / TVA / Précompte / TTC / Net, commercial référent, avance éventuelle + preuve de paiement.
+- [x] Fiche détail inspirée de `InvoiceDetailPage` (PEKEGNO) : badges statut & validation, historique des paiements partiels, ajout de règlement (génération reçu `DJK-REC`), actions Valider / Rejeter (avec motif) / Annuler / Imprimer PDF.
 
 ### 11.8 Modèle de gestion foncière (inspiration sociétés immobilières)
 > **Principes clés à modéliser pour un opérateur foncier / promoteur (type DjoKhouse SARL) :**

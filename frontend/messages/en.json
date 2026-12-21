@@ -11,6 +11,7 @@
     "clients": "Clients / Parties",
     "projects": "Projects",
     "contracts": "Contracts & DMS",
+    "billing": "Invoices & Quotes",
     "finance": "Treasury & Finance",
     "maintenance": "Maintenance / Support",
     "admin": "Administration",
@@ -345,5 +346,18 @@
   "treasury": {
     "title": "Treasury & Accounting",
     "subtitle": "Multi-channel accounts (cash, bank, MoMo), XAF ledger, internal transfers and category report."
+  },
+  "billing": {
+    "title": "Invoices & Quotes",
+    "subtitle": "Client quotes, multi-line VAT/withholding invoicing, DG validation, partial payments and PDF receipts.",
+    "tabInvoices": "Invoices",
+    "tabQuotes": "Quotes",
+    "tabPending": "Pending validation",
+    "newInvoice": "New invoice",
+    "newQuote": "New quote",
+    "kpiInvoiced": "Total invoiced",
+    "kpiPaid": "Total collected",
+    "kpiDue": "Balance due",
+    "kpiPending": "Pending review"
   }
 }

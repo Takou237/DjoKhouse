@@ -7,8 +7,10 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\ContractController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\PropertyController;
+use App\Http\Controllers\Api\V1\QuoteController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\TaxRateController;
@@ -188,5 +190,34 @@ Route::prefix('v1')->group(function (): void {
 
         // Dashboard KPIs par rôle (Phase 1.8)
         Route::get('/dashboard/kpis', [DashboardController::class, 'kpis'])->name('api.v1.dashboard.kpis');
+
+        // Devis (§ 11.7 — modèle PEKEGNO)
+        Route::prefix('quotes')->group(function (): void {
+            Route::get('/', [QuoteController::class, 'index'])->name('api.v1.quotes.index');
+            Route::post('/', [QuoteController::class, 'store'])->name('api.v1.quotes.store');
+            Route::get('/{id}', [QuoteController::class, 'show'])->whereNumber('id')->name('api.v1.quotes.show');
+            Route::put('/{id}', [QuoteController::class, 'update'])->whereNumber('id')->name('api.v1.quotes.update');
+            Route::post('/{id}/status', [QuoteController::class, 'changeStatus'])->whereNumber('id')->name('api.v1.quotes.status');
+            Route::post('/{id}/convert', [QuoteController::class, 'convertToInvoice'])->whereNumber('id')->name('api.v1.quotes.convert');
+            Route::get('/{id}/pdf', [QuoteController::class, 'pdf'])->whereNumber('id')->name('api.v1.quotes.pdf');
+            Route::post('/{id}/archive', [QuoteController::class, 'archive'])->whereNumber('id')->name('api.v1.quotes.archive');
+            Route::post('/{id}/restore', [QuoteController::class, 'restore'])->whereNumber('id')->name('api.v1.quotes.restore');
+        });
+
+        // Factures & paiements partiels / reçus (§ 11.7 — modèle PEKEGNO)
+        Route::prefix('invoices')->group(function (): void {
+            Route::get('/', [InvoiceController::class, 'index'])->name('api.v1.invoices.index');
+            Route::post('/', [InvoiceController::class, 'store'])->name('api.v1.invoices.store');
+            Route::get('/{id}', [InvoiceController::class, 'show'])->whereNumber('id')->name('api.v1.invoices.show');
+            Route::put('/{id}', [InvoiceController::class, 'update'])->whereNumber('id')->name('api.v1.invoices.update');
+            Route::post('/{id}/validate', [InvoiceController::class, 'validateInvoice'])->whereNumber('id')->name('api.v1.invoices.validate');
+            Route::post('/{id}/reject', [InvoiceController::class, 'rejectInvoice'])->whereNumber('id')->name('api.v1.invoices.reject');
+            Route::post('/{id}/cancel', [InvoiceController::class, 'cancelInvoice'])->whereNumber('id')->name('api.v1.invoices.cancel');
+            Route::post('/{id}/payments', [InvoiceController::class, 'storePayment'])->whereNumber('id')->name('api.v1.invoices.payments.store');
+            Route::get('/{id}/pdf', [InvoiceController::class, 'pdf'])->whereNumber('id')->name('api.v1.invoices.pdf');
+            Route::get('/{id}/payments/{paymentId}/receipt', [InvoiceController::class, 'receiptPdf'])->whereNumber(['id', 'paymentId'])->name('api.v1.invoices.payments.receipt');
+            Route::post('/{id}/archive', [InvoiceController::class, 'archive'])->whereNumber('id')->name('api.v1.invoices.archive');
+            Route::post('/{id}/restore', [InvoiceController::class, 'restore'])->whereNumber('id')->name('api.v1.invoices.restore');
+        });
     });
 });
