@@ -14,6 +14,7 @@ import {
   FolderKanban,
   LayoutDashboard,
   LogOut,
+  MapPin,
   Menu,
   Moon,
   ReceiptText,
@@ -147,6 +148,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       href: `/${locale}/events`,
       label: t("nav.events"),
       icon: CalendarRange,
+      show: true,
+    },
+    {
+      href: `/${locale}/map`,
+      label: t("nav.map"),
+      icon: MapPin,
       show: true,
     },
     {

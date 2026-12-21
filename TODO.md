@@ -589,13 +589,13 @@ DjoKhouse/
 
 ### 11.3 Cartographie Google Maps (Terrains, Biens & Services)
 **Backend**
-- [ ] Extension géospatiale des données : vérification/complétion `latitude`, `longitude` (et polygone GeoJSON optionnel pour délimiter les parcelles/lotissements) sur `properties`, ainsi que `service_locations` (siège social, agences, points de vente, bureaux commerciaux, zones de déploiement).
-- [ ] Endpoint léger `GET /api/v1/map/markers` retournant en une requête les marqueurs filtrés (type : terrain, maison, immeuble, appartement, local commercial, entrepôt, bureau/service DjoKhouse ; statut ; ville/quartier ; propre/mandat ; disponibilité).
+- [x] Extension géospatiale des données : vérification/complétion `latitude`, `longitude` (et polygone GeoJSON optionnel pour délimiter les parcelles/lotissements) sur `properties`, ainsi que `service_locations` (siège social, agences, points de vente, bureaux commerciaux, zones de déploiement).
+- [x] Endpoint léger `GET /api/v1/map/markers` retournant en une requête les marqueurs filtrés (type : terrain, maison, immeuble, appartement, local commercial, entrepôt, bureau/service DjoKhouse ; statut ; ville/quartier ; propre/mandat ; disponibilité).
 
 **Frontend**
-- [ ] Menu **Cartographie** intégré avec **Google Maps** (`@react-google-maps/api` ou Google Maps JavaScript API, clé `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`).
-- [ ] Marqueurs différenciés par couleur/icône (terrains disponibles, réservés, vendus, loués, en chantier, agences/services de l'entreprise) + affichage des limites de parcelles (polygones) quand disponibles.
-- [ ] Filtres dynamiques (type, statut, ville, service), recherche par quartier/titre foncier, info-bulle au clic avec photo, superficie, prix/loyer et lien direct vers la fiche détail / itinéraire Google Maps.
+- [x] Menu **Cartographie** intégré avec **Google Maps** (`@react-google-maps/api` ou Google Maps JavaScript API, clé `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`).
+- [x] Marqueurs différenciés par couleur/icône (terrains disponibles, réservés, vendus, loués, en chantier, agences/services de l'entreprise) + affichage des limites de parcelles (polygones) quand disponibles.
+- [x] Filtres dynamiques (type, statut, ville, service), recherche par quartier/titre foncier, info-bulle au clic avec photo, superficie, prix/loyer et lien direct vers la fiche détail / itinéraire Google Maps.
 
 ### 11.4 Menu Rapports (Dépôt, Suivi & Exports)
 **Backend**

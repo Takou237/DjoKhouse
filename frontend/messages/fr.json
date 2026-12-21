@@ -14,6 +14,7 @@
     "contracts": "Contrats & GED",
     "billing": "Factures & Devis",
     "events": "Événements & Zones",
+    "map": "Cartographie",
     "finance": "Trésorerie & Finances",
     "maintenance": "Maintenance / SAV",
     "admin": "Administration",
@@ -378,5 +379,11 @@
     "listView": "Liste",
     "kanbanView": "Kanban",
     "convert": "Convertir en client"
+  },
+  "map": {
+    "title": "Cartographie & Parcelles",
+    "subtitle": "Terrains, biens immobiliers, agences DjoKhouse et zones commerciales géolocalisés.",
+    "addService": "Ajouter un service / agence",
+    "directions": "Itinéraire Google Maps"
   }
 }

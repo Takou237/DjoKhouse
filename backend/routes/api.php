@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\CommercialFieldController;
 use App\Http\Controllers\Api\V1\ContractController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\InvoiceController;
+use App\Http\Controllers\Api\V1\MapController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\ProspectController;
@@ -253,6 +254,13 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{id}/convert', [ProspectController::class, 'convert'])->whereNumber('id')->name('api.v1.prospects.convert');
             Route::post('/{id}/archive', [ProspectController::class, 'archive'])->whereNumber('id')->name('api.v1.prospects.archive');
             Route::post('/{id}/restore', [ProspectController::class, 'restore'])->whereNumber('id')->name('api.v1.prospects.restore');
+        });
+
+        // Cartographie Google Maps (§ 11.3)
+        Route::prefix('map')->group(function (): void {
+            Route::get('/markers', [MapController::class, 'markers'])->name('api.v1.map.markers');
+            Route::post('/services', [MapController::class, 'storeService'])->name('api.v1.map.services.store');
+            Route::delete('/services/{id}', [MapController::class, 'deleteService'])->whereNumber('id')->name('api.v1.map.services.delete');
         });
     });
 });

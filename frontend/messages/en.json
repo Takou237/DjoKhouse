@@ -14,6 +14,7 @@
     "contracts": "Contracts & DMS",
     "billing": "Invoices & Quotes",
     "events": "Events & Zones",
+    "map": "Map",
     "finance": "Treasury & Finance",
     "maintenance": "Maintenance / Support",
     "admin": "Administration",
@@ -378,5 +379,11 @@
     "listView": "List",
     "kanbanView": "Kanban",
     "convert": "Convert to client"
+  },
+  "map": {
+    "title": "Map & Parcels",
+    "subtitle": "Geolocated plots, properties, DjoKhouse offices and commercial deployment zones.",
+    "addService": "Add service / agency",
+    "directions": "Google Maps directions"
   }
 }

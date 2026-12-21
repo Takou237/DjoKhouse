@@ -1168,3 +1168,36 @@ export interface ProspectListResponse {
     conversion_rate: number;
   };
 }
+
+export interface MapMarkerItem {
+  kind: "property" | "service" | "zone";
+  id: number;
+  reference: string;
+  title: string;
+  category: string;
+  status: string;
+  ownership_type?: string;
+  city: string | null;
+  district: string | null;
+  address: string | null;
+  phone?: string | null;
+  email?: string | null;
+  description?: string | null;
+  latitude: number;
+  longitude: number;
+  area_sqm?: number | null;
+  reference_rent_xaf?: number | null;
+  reference_sale_price_xaf?: number | null;
+  land_title_number?: string | null;
+  parcel_geojson?: Record<string, unknown> | null;
+}
+
+export interface MapMarkersResponse {
+  markers: MapMarkerItem[];
+  summary: {
+    properties_count: number;
+    services_count: number;
+    zones_count: number;
+    unmapped_properties_count: number;
+  };
+}
